@@ -31,18 +31,26 @@ class NotificationReceiver : BroadcastReceiver() {
         val title = intent.getStringExtra(EXTRA_TITLE) ?: "FITNESS 1.2"
         val message = intent.getStringExtra(EXTRA_MESSAGE) ?: "Time for your daily discipline check-in!"
 
+        val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
-            val prefs = UserPreferencesRepository(context).preferencesFlow.first()
-            if (!prefs.isNotificationsEnabled) return@launch
+            try {
+                val prefs = UserPreferencesRepository(context).preferencesFlow.first()
+                if (!prefs.isNotificationsEnabled) return@launch
 
-            // Check Quiet Hours
-            if (prefs.isQuietHoursEnabled) {
-                if (isInQuietHours(prefs.quietHoursStart, prefs.quietHoursEnd)) {
-                    return@launch // Suppress notification during quiet hours
+                // Reschedule next day's reminder since alarms are one-shot
+                NotificationScheduler.rescheduleAll(context)
+
+                // Check Quiet Hours
+                if (prefs.isQuietHoursEnabled) {
+                    if (isInQuietHours(prefs.quietHoursStart, prefs.quietHoursEnd)) {
+                        return@launch // Suppress notification during quiet hours
+                    }
                 }
-            }
 
-            postNotification(context, reminderId, title, message)
+                postNotification(context, reminderId, title, message)
+            } finally {
+                pendingResult.finish()
+            }
         }
     }
 

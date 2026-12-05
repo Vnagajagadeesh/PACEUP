@@ -56,9 +56,9 @@ class BackupManager(
         runCatching {
             val backup = json.decodeFromString<FitnessExportBackup>(backupJson)
             val db = database
-            db.runInTransaction {
-                // Restore challenge
-                backup.challenge?.let { db.openHelper.writableDatabase.execSQL("INSERT OR REPLACE INTO challenges (id, title, startDate, endDate, totalDays, milestone1Day, milestone1Title, milestone2Day, milestone2Title, milestone3Day, milestone3Title, brandInitials) VALUES (${it.id}, '${it.title}', '${it.startDate}', '${it.endDate}', ${it.totalDays}, ${it.milestone1Day}, '${it.milestone1Title}', ${it.milestone2Day}, '${it.milestone2Title}', ${it.milestone3Day}, '${it.milestone3Title}', '${it.brandInitials}')") }
+            backup.challenge?.let { db.challengeDao().insertOrUpdate(it) }
+            if (backup.userName.isNotBlank()) {
+                preferencesRepository.updateUserName(backup.userName)
             }
             if (backup.habits.isNotEmpty()) {
                 db.habitDao().insertHabits(backup.habits)

@@ -11,9 +11,9 @@
 
 CREATE TABLE IF NOT EXISTS public.season10_progress (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id TEXT NOT NULL DEFAULT 'JD',
+    user_id TEXT NOT NULL UNIQUE DEFAULT 'JD',
     data TEXT NOT NULL, -- Serialized JSON containing all 17 tables (SyncPayload v2)
-    device_info TEXT DEFAULT 'POCO X7 Pro - FITNESS 1.2',
+    device_info TEXT DEFAULT 'Android - FITNESS 1.2',
     version INT DEFAULT 2,
     updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
@@ -33,27 +33,25 @@ DROP POLICY IF EXISTS "fitness_v2_anon_select" ON public.season10_progress;
 DROP POLICY IF EXISTS "fitness_v2_anon_insert" ON public.season10_progress;
 DROP POLICY IF EXISTS "fitness_v2_anon_update" ON public.season10_progress;
 
--- Allow anon public read access (scoped by anon key)
-CREATE POLICY "fitness_v2_anon_select"
+-- Scoped authenticated RLS policies (require Supabase Auth JWT matching user_id)
+CREATE POLICY "fitness_v2_auth_select"
 ON public.season10_progress
 FOR SELECT
-TO anon, authenticated
-USING (true);
+TO authenticated
+USING (auth.uid()::text = user_id);
 
--- Allow anon insert access
-CREATE POLICY "fitness_v2_anon_insert"
+CREATE POLICY "fitness_v2_auth_insert"
 ON public.season10_progress
 FOR INSERT
-TO anon, authenticated
-WITH CHECK (true);
+TO authenticated
+WITH CHECK (auth.uid()::text = user_id);
 
--- Allow anon update access
-CREATE POLICY "fitness_v2_anon_update"
+CREATE POLICY "fitness_v2_auth_update"
 ON public.season10_progress
 FOR UPDATE
-TO anon, authenticated
-USING (true)
-WITH CHECK (true);
+TO authenticated
+USING (auth.uid()::text = user_id)
+WITH CHECK (auth.uid()::text = user_id);
 
 -- Optional: Auto-update updated_at timestamp on row modification
 CREATE OR REPLACE FUNCTION public.handle_updated_at()

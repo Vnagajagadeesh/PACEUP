@@ -2,7 +2,7 @@
 ### Native Android Fitness, Health-Habit, Productivity, Recovery & Intelligent Personal Companion
 
 [![Platform](https://img.shields.io/badge/Platform-Android%2014%2B%20(API%2034)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
-[![Language](https://img.shields.io/badge/Language-Kotlin%201.9.23-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Language](https://img.shields.io/badge/Language-Kotlin%201.9.24-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![UI](https://img.shields.io/badge/UI-Jetpack%20Compose%20%2B%20Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
 [![Database](https://img.shields.io/badge/Database-Room%20SQLite%20(v2)-00599C?style=for-the-badge&logo=sqlite&logoColor=white)](https://developer.android.com/training/data-storage/room)
 [![Health](https://img.shields.io/badge/Health-Health%20Connect%20SDK-EA4335?style=for-the-badge&logo=googlefit&logoColor=white)](https://developer.android.com/health-and-fitness/guides/health-connect)
@@ -48,7 +48,7 @@ flowchart TD
     UI -->|Back/Home Routing| NAV
     VM -->|Observes State| UI
     VM -->|Business Operations| REPO
-    REPO -->|17 DAOs & Reactive Flows| ROOM
+    REPO -->|13 DAOs & Reactive Flows| ROOM
     ROOM -->|Schema Migration v1->v2| MIG
     REPO -->|Settings & Quiet Hours| DS
     REPO -->|Step Aggregation| HC
@@ -69,7 +69,7 @@ flowchart TD
 - **Safety**: Underage safety notices and zero-penalty cancellation.
 
 ### 2. Recovery Centre
-- **Overtraining Prevention**: Detects 5+ consecutive workout days and proactively recommends rest.
+- **Overtraining Prevention**: Detects 3+ consecutive workout days and proactively recommends rest.
 - **Rest Day Logging**: Dedicated toggle to record active rest days.
 - **Sleep & Energy Sliders**: Track sleep duration (hours) and perceived energy (1-5 chips).
 - **Evidence-Based Guidance**: Non-medical recovery suggestions for stretching, hydration, and sleep hygiene.
@@ -136,7 +136,7 @@ d:\FITNESS
 │       │       ├── data/
 │       │       │   ├── local/
 │       │       │   │   ├── FitnessDatabase.kt (Room v2, MIGRATION_1_2)
-│       │       │   │   ├── dao/ (17 DAOs)
+│       │       │   │   ├── dao/ (13 DAOs)
 │       │       │   │   └── entity/ (17 Entities)
 │       │       │   ├── backup/ (BackupManager, BackupModels v2)
 │       │       │   ├── sync/ (SupabaseManager, SyncModels v2)
@@ -164,9 +164,7 @@ d:\FITNESS
 │       │               ├── calendar/
 │       │               ├── analytics/
 │       │               └── settings/
-│       └── test/ (Unit tests: Streak, Migration, Fasting, Recovery, Milestones, Reports, Coach)
-├── FITNESS-1.2-release.apk (Signed production release APK)
-├── FITNESS-1.2-debug.apk (Debug APK)
+│       └── test/ (Unit tests: Streak, Migration, Fasting, Recovery, Milestones, Reports, Coach, ProductionCoreTests)
 ```
 
 ---

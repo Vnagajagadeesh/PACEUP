@@ -29,6 +29,8 @@ data class AppUserPreferences(
     val isUnderageNoticeAccepted: Boolean = false,
     val supabaseUrl: String = "",
     val supabaseAnonKey: String = "",
+    val supabaseAccessToken: String = "",
+    val supabaseAuthUserId: String = "",
     val lastSyncTimestamp: Long = 0L,
 
     // Centralized Smart Notification Intelligence preferences
@@ -65,6 +67,8 @@ class UserPreferencesRepository(private val context: Context) {
         val UNDERAGE_NOTICE = booleanPreferencesKey("underage_notice")
         val SUPABASE_URL = stringPreferencesKey("supabase_url")
         val SUPABASE_ANON_KEY = stringPreferencesKey("supabase_anon_key")
+        val SUPABASE_ACCESS_TOKEN = stringPreferencesKey("supabase_access_token")
+        val SUPABASE_AUTH_USER_ID = stringPreferencesKey("supabase_auth_user_id")
         val LAST_SYNC_TIME = longPreferencesKey("last_sync_time")
 
         val MORNING_MOTIVATION_ENABLED = booleanPreferencesKey("morning_motivation_enabled")
@@ -99,6 +103,8 @@ class UserPreferencesRepository(private val context: Context) {
             isUnderageNoticeAccepted = prefs[PreferencesKeys.UNDERAGE_NOTICE] ?: false,
             supabaseUrl = prefs[PreferencesKeys.SUPABASE_URL] ?: "",
             supabaseAnonKey = prefs[PreferencesKeys.SUPABASE_ANON_KEY] ?: "",
+            supabaseAccessToken = prefs[PreferencesKeys.SUPABASE_ACCESS_TOKEN] ?: "",
+            supabaseAuthUserId = prefs[PreferencesKeys.SUPABASE_AUTH_USER_ID] ?: "",
             lastSyncTimestamp = prefs[PreferencesKeys.LAST_SYNC_TIME] ?: 0L,
 
             isMorningMotivationEnabled = prefs[PreferencesKeys.MORNING_MOTIVATION_ENABLED] ?: true,
@@ -177,6 +183,13 @@ class UserPreferencesRepository(private val context: Context) {
         context.dataStore.edit { prefs ->
             prefs[PreferencesKeys.SUPABASE_URL] = url
             prefs[PreferencesKeys.SUPABASE_ANON_KEY] = anonKey
+        }
+    }
+
+    suspend fun updateSupabaseAuth(accessToken: String, authUserId: String) {
+        context.dataStore.edit { prefs ->
+            prefs[PreferencesKeys.SUPABASE_ACCESS_TOKEN] = accessToken
+            prefs[PreferencesKeys.SUPABASE_AUTH_USER_ID] = authUserId
         }
     }
 

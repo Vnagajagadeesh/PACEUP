@@ -88,10 +88,21 @@ class HealthConnectManager(private val context: Context) {
             val response = client.readRecords(request)
             if (response.records.isEmpty()) return 0L
 
-            // Group by data source / device or sum non-overlapping windows
+            // Deduplicate overlapping intervals by sorting and discarding fully/partially overlapping windows
+            val sorted = response.records.sortedBy { it.startTime }
             var sum = 0L
-            response.records.forEach { record ->
-                sum += record.count
+            var coveredEnd: Instant? = null
+            for (record in sorted) {
+                val prevEnd = coveredEnd
+                if (prevEnd == null || !record.startTime.isBefore(prevEnd)) {
+                    sum += record.count
+                    coveredEnd = record.endTime
+                } else if (record.endTime.isAfter(prevEnd)) {
+                    val totalMs = (record.endTime.toEpochMilli() - record.startTime.toEpochMilli()).coerceAtLeast(1L)
+                    val nonOverlapMs = record.endTime.toEpochMilli() - prevEnd.toEpochMilli()
+                    sum += (record.count * nonOverlapMs) / totalMs
+                    coveredEnd = record.endTime
+                }
             }
             sum
         } catch (e: Exception) {
