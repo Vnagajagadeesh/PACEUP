@@ -8,6 +8,26 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+object BackupJsonValidator {
+    private const val MAX_BACKUP_BYTES = 10 * 1024 * 1024 // 10 MB
+
+    private val json = Json {
+        prettyPrint = true
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
+
+    fun parseAndValidate(backupJson: String): Result<FitnessExportBackup> = runCatching {
+        require(backupJson.isNotBlank()) { "Backup JSON is empty." }
+        require(backupJson.toByteArray(Charsets.UTF_8).size <= MAX_BACKUP_BYTES) {
+            "Backup JSON exceeds 10 MB safety limit."
+        }
+        val parsed = json.decodeFromString<FitnessExportBackup>(backupJson)
+        require(parsed.exportVersion >= 1) { "Unsupported backup export version: ${parsed.exportVersion}." }
+        parsed
+    }
+}
+
 class BackupManager(
     private val database: FitnessDatabase,
     private val preferencesRepository: UserPreferencesRepository
@@ -52,13 +72,8 @@ class BackupManager(
     /**
      * Validates and parses a native backup JSON payload safely.
      */
-    fun parseAndValidateBackup(backupJson: String): Result<FitnessExportBackup> = runCatching {
-        require(backupJson.isNotBlank()) { "Backup JSON is empty." }
-        require(backupJson.length <= 10 * 1024 * 1024) { "Backup JSON exceeds 10 MB safety limit." }
-        val parsed = json.decodeFromString<FitnessExportBackup>(backupJson)
-        require(parsed.exportVersion >= 1) { "Unsupported backup export version." }
-        parsed
-    }
+    fun parseAndValidateBackup(backupJson: String): Result<FitnessExportBackup> =
+        BackupJsonValidator.parseAndValidate(backupJson)
 
     /**
      * Safely restores a complete native backup JSON into the database.

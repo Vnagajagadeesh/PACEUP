@@ -1,8 +1,10 @@
 package com.jd.fitness.data.worker
 
 import android.content.Context
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequest
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -21,29 +23,56 @@ class DailySyncWorker(
 
     override suspend fun doWork(): Result {
         val app = applicationContext as? FitnessApp ?: return Result.failure()
-        return try {
-            if (app.healthConnectManager.hasPermissions()) {
-                val today = LocalDate.now()
-                val steps = app.healthConnectManager.readStepsForDate(today).toInt()
-                if (steps > 0) {
-                    app.fitnessRepository.saveStepCount(today.toString(), steps, "HEALTH_CONNECT")
-                }
+        return executeSync(
+            hasPermission = { app.healthConnectManager.hasPermissions() },
+            readSteps = { date -> app.healthConnectManager.readStepsForDate(date).toInt() },
+            saveSteps = { dateStr, steps, source ->
+                app.fitnessRepository.saveStepCount(dateStr, steps, source)
             }
-            Result.success()
-        } catch (_: Exception) {
-            Result.retry()
-        }
+        )
     }
 
     companion object {
-        private const val WORK_NAME = "cadence_daily_health_sync"
+        internal const val WORK_NAME = "cadence_daily_health_sync"
+        internal const val SYNC_INTERVAL_HOURS = 6L
+
+        internal suspend fun executeSync(
+            hasPermission: suspend () -> Boolean,
+            readSteps: suspend (LocalDate) -> Int,
+            saveSteps: suspend (String, Int, String) -> Unit,
+            today: LocalDate = LocalDate.now()
+        ): Result {
+            return try {
+                if (!hasPermission()) {
+                    return Result.success()
+                }
+                val steps = readSteps(today)
+                if (steps > 0) {
+                    saveSteps(today.toString(), steps, "HEALTH_CONNECT")
+                }
+                Result.success()
+            } catch (_: Exception) {
+                Result.retry()
+            }
+        }
+
+        internal fun buildPeriodicWorkRequest(): PeriodicWorkRequest {
+            val constraints = Constraints.Builder()
+                .setRequiresBatteryNotLow(true)
+                .build()
+            return PeriodicWorkRequestBuilder<DailySyncWorker>(
+                SYNC_INTERVAL_HOURS,
+                TimeUnit.HOURS
+            )
+                .setConstraints(constraints)
+                .build()
+        }
 
         fun schedulePeriodicSync(context: Context) {
-            val request = PeriodicWorkRequestBuilder<DailySyncWorker>(6, TimeUnit.HOURS).build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 WORK_NAME,
                 ExistingPeriodicWorkPolicy.KEEP,
-                request
+                buildPeriodicWorkRequest()
             )
         }
     }
