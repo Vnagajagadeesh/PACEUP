@@ -107,7 +107,7 @@ class MotivationViewModel(
     }
 
     fun shareQuote(context: Context, quote: String, category: String) {
-        val shareText = "\"$quote\"\n\n— Cadence ($category)"
+        val shareText = "\"$quote\"\n\n— PACEUP ($category)"
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, shareText)

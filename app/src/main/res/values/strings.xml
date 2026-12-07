@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Cadence</string>
-    <string name="app_subtitle">Personal Wellness &amp; Discipline</string>
-    <string name="brand_initials">C</string>
-    <string name="health_connect_rationale">Cadence uses Health Connect to optionally read your daily step count from your device and display progress toward your movement goal. Data stays on your device.</string>
+    <string name="app_name">PACEUP</string>
+    <string name="app_subtitle">Your pace. Your progress.</string>
+    <string name="brand_initials">P</string>
+    <string name="health_connect_rationale">PACEUP uses Health Connect to optionally read your daily step count, sleep, and exercise sessions from your device and display progress toward your goals. Data stays on your device.</string>
+    <string name="widget_label">PACEUP Daily Summary</string>
 </resources>

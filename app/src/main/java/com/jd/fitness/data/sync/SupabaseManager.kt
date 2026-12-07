@@ -51,7 +51,7 @@ class SupabaseManager(
         SyncPayload(
             version = 3,
             userId = userId,
-            deviceInfo = "Android - Cadence 3.0.0",
+            deviceInfo = "Android - PACEUP 3.0.0",
             updatedAt = System.currentTimeMillis(),
             challenge = database.challengeDao().getChallengeConfigOnce(),
             habits = database.habitDao().getAllHabitsOnce(),

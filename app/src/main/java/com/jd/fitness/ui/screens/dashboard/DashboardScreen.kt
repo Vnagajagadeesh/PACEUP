@@ -1,6 +1,7 @@
 package com.jd.fitness.ui.screens.dashboard
 
 import androidx.compose.material3.MaterialTheme
+import com.jd.fitness.ui.components.PaceUpBrandLockup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -97,25 +98,12 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column {
-                    Text(
-                        text = "CADENCE",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Black,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        letterSpacing = 1.sp
-                    )
-                    Text(
-                        text = "PERSONAL WELLNESS & DISCIPLINE",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        letterSpacing = 1.2.sp
-                    )
+                    PaceUpBrandLockup(logoSize = 34.dp, fontSize = 22.sp, showTagline = true)
                     Text(
                         text = state.currentDateFormatted,
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 2.dp)
+                        modifier = Modifier.padding(top = 4.dp)
                     )
                 }
 

@@ -44,7 +44,7 @@ class BackupManager(
     suspend fun generateBackupJson(): String = withContext(Dispatchers.IO) {
         val prefs = preferencesRepository.preferencesFlow.first()
         val backup = FitnessExportBackup(
-            app = "Cadence",
+            app = "PACEUP",
             exportVersion = 3,
             exportedAt = System.currentTimeMillis(),
             userName = prefs.userName,

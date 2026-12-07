@@ -1,19 +1,19 @@
-# Cadence — Personal Wellness & Discipline
-### Native Android Habit, Fitness, Daily Planning, Recovery & Editable Fasting Companion
+# PACEUP — Your pace. Your progress.
+### Native Android Fitness, Habits, Workouts, Nutrition, Goals & Editable Fasting Companion
 
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2026--34)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
-[![Language](https://img.shields.io/badge/Language-Kotlin%201.9.23-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Language](https://img.shields.io/badge/Language-Kotlin%201.9.24-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![UI](https://img.shields.io/badge/UI-Jetpack%20Compose%20%2B%20Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
-[![Database](https://img.shields.io/badge/Database-Room%20SQLite%20(v3)-00599C?style=for-the-badge&logo=sqlite&logoColor=white)](https://developer.android.com/training/data-storage/room)
+[![Database](https://img.shields.io/badge/Database-Room%20SQLite%20(v4)-00599C?style=for-the-badge&logo=sqlite&logoColor=white)](https://developer.android.com/training/data-storage/room)
 [![License](https://img.shields.io/badge/License-MIT-00E5FF?style=for-the-badge)](LICENSE)
 
-> **Migration Note:** **Cadence (v2.0.0)** is the public-release evolution of **FITNESS 1.x**. It preserves the `com.jd.fitness` application ID, signing compatibility, and user database via safe Room migrations (`MIGRATION_1_2` and `MIGRATION_2_3`) so existing users can upgrade in-place without losing data.
+> **Migration Note:** **PACEUP (v3.0.0)** is the rebranded evolution of **Cadence (v2.x)** and **FITNESS (1.x)**. It preserves the `com.jd.fitness` application ID, signing certificate, and user database via safe, non-destructive Room migrations (`MIGRATION_1_2`, `MIGRATION_2_3`, and `MIGRATION_3_4`) so existing users can upgrade in-place without losing any data.
 
 ---
 
 ## Overview
 
-**Cadence** is an offline-first, privacy-respecting native Android personal companion engineered with **Kotlin**, **Jetpack Compose**, **Material 3**, and **Room SQLite**.
+**PACEUP** is an offline-first, privacy-respecting native Android fitness and wellness companion engineered with **Kotlin**, **Jetpack Compose**, **Material 3**, and **Room SQLite**.
 
 - **Privacy-First & Local by Default:** No forced account creation, no telemetry, and a local-only Private Journal excluded from cloud sync unless explicitly opted in.
 - **Multi-Theme Material 3 Design:** Instant switching between **System Default**, **Light**, **Dark**, and **AMOLED Black** themes, 5 curated accent colors, and **Android 12+ Dynamic Color**.

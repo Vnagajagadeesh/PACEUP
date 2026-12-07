@@ -145,7 +145,9 @@ class LegacyMigrationManager(
         runCatching {
             val rootObj = json.parseToJsonElement(rawJson).jsonObject
             val appTag = rootObj["app"]?.jsonPrimitive?.content ?: ""
-            val isModern = appTag.startsWith("FITNESS", ignoreCase = true) || appTag.equals("Cadence", ignoreCase = true)
+            val isModern = appTag.startsWith("FITNESS", ignoreCase = true) ||
+                appTag.equals("Cadence", ignoreCase = true) ||
+                appTag.equals("PACEUP", ignoreCase = true)
 
             if (isModern) {
                 val modernBackup = json.decodeFromString<FitnessExportBackup>(rawJson)

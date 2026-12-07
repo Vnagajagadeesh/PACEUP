@@ -52,6 +52,7 @@ import com.jd.fitness.ui.screens.fasting.FastingScreen
 import com.jd.fitness.ui.screens.fasting.FastingViewModel
 import com.jd.fitness.ui.screens.goals.GoalViewModel
 import com.jd.fitness.ui.screens.goals.GoalsScreen
+import com.jd.fitness.ui.components.PaceUpSplashView
 import com.jd.fitness.ui.screens.habits.HabitListScreen
 import com.jd.fitness.ui.screens.habits.HabitViewModel
 import com.jd.fitness.ui.screens.journal.JournalScreen
@@ -114,7 +115,7 @@ fun AppNavigation(
     val motivationViewModel = rememberViewModel { MotivationViewModel(repository) }
     val coachViewModel = rememberViewModel { CoachViewModel(repository) }
 
-    // Cadence 3.0 ViewModels
+    // PACEUP 3.0 ViewModels
     val workoutViewModel = rememberViewModel { WorkoutViewModel(repository.db, preferencesRepository) }
     val nutritionViewModel = rememberViewModel { NutritionViewModel(repository.db, preferencesRepository) }
     val goalViewModel = rememberViewModel { GoalViewModel(repository.db) }
@@ -136,7 +137,7 @@ fun AppNavigation(
 
     val prefs = userPrefs
     if (prefs == null) {
-        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        PaceUpSplashView()
         return
     }
 

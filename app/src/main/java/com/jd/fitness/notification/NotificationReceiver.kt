@@ -31,7 +31,7 @@ class NotificationReceiver : BroadcastReceiver() {
         }
 
         val reminderId = intent.getIntExtra(EXTRA_REMINDER_ID, 0)
-        val title = intent.getStringExtra(EXTRA_TITLE) ?: "Cadence"
+        val title = intent.getStringExtra(EXTRA_TITLE) ?: "PACEUP"
         val message = intent.getStringExtra(EXTRA_MESSAGE) ?: "Time for your daily check-in!"
 
         val pendingResult = goAsync()
@@ -88,7 +88,7 @@ class NotificationReceiver : BroadcastReceiver() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
-                "Cadence Reminders",
+                "PACEUP Reminders",
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
                 description = "Daily discipline, motivation, habits, planner, and recovery reminders"

@@ -55,6 +55,29 @@ class BackupValidationTest {
     }
 
     @Test
+    fun testValidPaceUpV3BackupPassesValidation() {
+        val paceUpJson = """
+            {
+              "app": "PACEUP",
+              "export_version": 3,
+              "exported_at": 1733500000000,
+              "user_name": "Jordan",
+              "goals": [
+                { "id": 1, "title": "Run 10K", "category": "Fitness", "targetValue": 10, "currentValue": 4, "unitLabel": "km", "milestonesCount": 4, "createdAt": 1733500000000, "syncId": "g-1", "updatedAt": 1733500000000 }
+              ]
+            }
+        """.trimIndent()
+
+        val result = BackupJsonValidator.parseAndValidate(paceUpJson)
+        assertTrue(result.isSuccess)
+        val parsed = result.getOrThrow()
+        assertEquals("PACEUP", parsed.app)
+        assertEquals(3, parsed.exportVersion)
+        assertEquals("Jordan", parsed.userName)
+        assertEquals(1, parsed.goals.size)
+    }
+
+    @Test
     fun testMalformedJsonRejected() {
         val malformed = """{"app": "Cadence", "export_version": 2, "habits": [BROKEN"""
         assertTrue(BackupJsonValidator.parseAndValidate(malformed).isFailure)

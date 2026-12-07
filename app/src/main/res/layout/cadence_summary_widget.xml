@@ -18,7 +18,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="CADENCE"
+            android:letterSpacing="0.08"
+            android:text="PACEUP"
             android:textColor="@color/neon_blue"
             android:textSize="13sp"
             android:textStyle="bold" />

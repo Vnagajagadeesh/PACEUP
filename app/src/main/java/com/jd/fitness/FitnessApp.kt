@@ -69,7 +69,7 @@ class FitnessApp : Application() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 "fitness_reminders_channel",
-                "Cadence Reminders",
+                "PACEUP Reminders",
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
                 description = "Daily discipline notifications for habits, skincare, workout, and steps"

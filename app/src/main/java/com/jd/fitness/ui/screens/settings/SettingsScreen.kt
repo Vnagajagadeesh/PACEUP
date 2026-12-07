@@ -104,7 +104,7 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(12.dp))
             SubScreenHeader(
                 title = "SETTINGS & PRIVACY",
-                subtitle = "Cadence v2.0.0  •  Themes, Units & Data Controls",
+                subtitle = "PACEUP v3.0.0  •  Your pace. Your progress.",
                 onBack = onBack,
                 onHome = onHome
             )
@@ -692,7 +692,7 @@ fun SettingsScreen(
             title = { Text("Export Complete Backup", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
             text = {
                 Column {
-                    Text("Your complete Cadence backup JSON is generated. You can copy it to your clipboard.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Your complete PACEUP backup JSON is generated. You can copy it to your clipboard.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(10.dp))
                     OutlinedTextField(
                         value = state.exportedJson!!,
@@ -709,7 +709,7 @@ fun SettingsScreen(
                     text = "Copy to Clipboard",
                     onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("Cadence Backup", state.exportedJson))
+                        clipboard.setPrimaryClip(ClipData.newPlainText("PACEUP Backup", state.exportedJson))
                         Toast.makeText(context, "Backup copied to clipboard!", Toast.LENGTH_SHORT).show()
                         viewModel.closeExportDialog()
                     }
