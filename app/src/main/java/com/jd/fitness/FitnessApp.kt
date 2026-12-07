@@ -12,6 +12,7 @@ import com.jd.fitness.data.local.FitnessDatabase
 import com.jd.fitness.data.preferences.UserPreferencesRepository
 import com.jd.fitness.data.repository.FitnessRepository
 import com.jd.fitness.data.sync.SupabaseManager
+import com.jd.fitness.data.worker.DailySyncWorker
 import com.jd.fitness.notification.NotificationScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,9 +58,10 @@ class FitnessApp : Application() {
         // Create Notification Channel
         createNotificationChannels()
 
-        // Schedule Daily Discipline Reminders
+        // Schedule Daily Discipline Reminders & Periodic Health Connect Sync
         CoroutineScope(Dispatchers.IO).launch {
             NotificationScheduler.rescheduleAll(this@FitnessApp)
+            DailySyncWorker.schedulePeriodicSync(this@FitnessApp)
         }
     }
 
