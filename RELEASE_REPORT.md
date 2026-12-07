@@ -14,7 +14,7 @@
 | Gate / Category | Status | Measured Evidence |
 | :--- | :--- | :--- |
 | **Functional Correctness & Build** | ✅ Passed | `assembleRelease` and `assembleDebug` succeeded (`BUILD SUCCESSFUL in 3m 30s`, 96 actionable tasks). |
-| **Unit Test Suite** | ✅ Passed | `testDebugUnitTest`: **34 tests, 0 failures, 0 ignored** (0.105s) covering Fasting intervals/DST/timezones/overlaps, Recovery, Milestones, Weekly Reports, Adaptive Coach, Streaks, Challenge, and Legacy Migration. |
+| **Unit Test Suite** | ✅ Passed | `testDebugUnitTest`: **35 tests, 0 failures, 0 ignored** (0.181s) covering Fasting intervals/DST/timezones/overlaps, Recovery, Milestones, Weekly Reports, Adaptive Coach, Streaks, Challenge, and v1.2->v2.0.0 Backup/Legacy Migration. |
 | **Static Analysis & Lint** | ✅ Passed | `lintVitalRelease` completed with 0 fatal release-blocking errors. |
 | **Security Findings** | ✅ Passed (Client) | 0 known Critical or High client findings remaining. `allowBackup="false"`, `usesCleartextTraffic="false"`, `AndroidKeyStore` AES-256-GCM encryption, HTTPS enforcement, `kotlinx.serialization` upload body. See `SECURITY_REPORT.md`. |
 | **Data Migration & Upgrade** | ✅ Verified | `com.jd.fitness` package ID and release signing certificate (`SHA-256: 0057ce15...71408b7`) preserved. `MIGRATION_2_3` adds fasting timezone/audit columns and removes alcohol/smoking default trackers without dropping unrelated tables. |
@@ -29,12 +29,11 @@
 
 Inspected `Cadence-2.0.0-release.apk` using Android SDK `aapt2` and `apksigner`:
 - **File:** `Cadence-2.0.0-release.apk` (13,468,053 bytes)
-- **Debug File:** `Cadence-2.0.0-debug.apk` (20,203,178 bytes)
 - **Package:** `com.jd.fitness`
 - **Version:** `versionCode='3'`, `versionName='2.0.0'`
 - **Application Label:** `Cadence`
 - **SDK:** `minSdkVersion='26'`, `targetSdkVersion='34'`
-- **Certificate SHA-256:** `0057ce1587080d1466227d97389d09b42711eb240ae82aa112deadabc71408b7` (verified valid)
+- **Certificate SHA-256:** `0057ce1587080d1466227d97389d09b42711eb240ae82aa112deadabc71408b7` (verified identical to `FITNESS-1.2-release.apk`)
 
 ---
 

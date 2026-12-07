@@ -74,7 +74,7 @@ fun ChallengeScreen(
                         letterSpacing = 1.sp
                     )
                     Text(
-                        text = "FITNESS 1.0 — THE BEGINNING",
+                        text = "90-Day Discipline Challenge",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = NeonElectricBlue,

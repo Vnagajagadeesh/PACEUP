@@ -84,7 +84,7 @@ fun CoachScreen(
         item {
             Spacer(modifier = Modifier.height(12.dp))
             SubScreenHeader(
-                title = "FITNESS AI COACH",
+                title = "CADENCE COACH",
                 subtitle = "Adaptive personal intelligence & accountability",
                 onBack = onBack,
                 onHome = onHome,

@@ -132,7 +132,7 @@ fun FastingScreen(
         item {
             Spacer(modifier = Modifier.height(12.dp))
             SubScreenHeader(
-                title = "FASTING TRACKER 2.0",
+                title = "FASTING TRACKER",
                 subtitle = "Metabolic regulation & disciplined schedule tracking",
                 onBack = onBack,
                 onHome = onHome

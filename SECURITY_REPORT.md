@@ -23,6 +23,8 @@ A comprehensive security audit was performed on the existing `FITNESS 1.2` codeb
 | **SEC-05** | **Medium** | Private journal entries were unconditionally included in cloud backup snapshots. | Added `isJournalCloudSyncEnabled` preference (default `false`); `SupabaseManager` omits `journalEntries` unless explicitly opted in by the user. | ✅ Fixed |
 | **SEC-06** | **Medium** | `USE_EXACT_ALARM` permission in `AndroidManifest.xml` violates Play Store policy for non-alarm/calendar apps. | Removed `USE_EXACT_ALARM`; retained `SCHEDULE_EXACT_ALARM` with safe `canScheduleExactAlarms()` runtime check and WorkManager/inexact fallback. | ✅ Fixed |
 | **SEC-07** | **Low** | Personal-project `fitness-release-key.jks` exists locally in workspace root. | Verified `.gitignore` excludes `*.jks`, `*.keystore`, `*.key`, `.env`, and `app/src_backup_fitness_1_0/`. Added CI secret scanning to `.github/workflows/android-ci.yml`. | ✅ Verified |
+| **SEC-08** | **High** | `BackupManager.restoreNativeBackup` executed raw SQL string interpolation for `challenges` table (`execSQL("INSERT OR REPLACE ... '${it.title}' ...")`), risking SQL injection or crashes on apostrophes. | Replaced raw `execSQL` with parameterized Room DAO call `db.challengeDao().insertOrUpdate(it)`. | ✅ Fixed |
+| **SEC-09** | **Medium** | `NotificationReceiver.postNotification` called `notificationManager.notify()` without checking `POST_NOTIFICATIONS` permission on Android 13+ and lacked `goAsync()` lifecycle protection. | Added `goAsync()` with `try/finally` finish and explicit `Manifest.permission.POST_NOTIFICATIONS` guard on API 33+. | ✅ Fixed |
 
 ---
 

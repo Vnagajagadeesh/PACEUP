@@ -64,6 +64,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
@@ -142,7 +143,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "FITNESS 1.0 IDENTITY",
+                            text = "PROFILE & IDENTITY",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = NeonCyan
@@ -311,7 +312,7 @@ fun SettingsScreen(
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text(text = "NOTIFICATION INTELLIGENCE (FITNESS 1.2)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = NeonCyan)
+                    Text(text = "NOTIFICATION INTELLIGENCE", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = NeonCyan)
                     Spacer(modifier = Modifier.height(4.dp))
 
                     ReminderRow("Morning Motivation (${if (state.preferences.isMorningMotivationEnabled) "On" else "Off"})", state.preferences.morningMotivationTime) {
@@ -490,7 +491,7 @@ fun SettingsScreen(
                     Icon(imageVector = Icons.Default.Info, contentDescription = null, tint = NeonCyan)
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
-                        Text(text = "FITNESS 1.0 — THE BEGINNING", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text(text = "90-Day Discipline Challenge", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         Text(text = "Version 1.0.0 (Release-Ready Native Architecture)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(text = "Target Device: POCO X7 Pro (HyperOS / Android 14+)", fontSize = 11.sp, color = NeonCyan)
                     }
@@ -738,7 +739,7 @@ private fun ReminderRow(
                 focusedTextColor = MaterialTheme.colorScheme.onSurface,
                 unfocusedTextColor = MaterialTheme.colorScheme.onSurface
             ),
-            modifier = Modifier.width(90.dp)
+            modifier = Modifier.widthIn(min = 96.dp, max = 132.dp)
         )
     }
 }

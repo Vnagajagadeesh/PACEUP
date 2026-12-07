@@ -1,13 +1,16 @@
 package com.jd.fitness.notification
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.jd.fitness.MainActivity
 import com.jd.fitness.R
 import com.jd.fitness.data.preferences.UserPreferencesRepository
@@ -28,21 +31,26 @@ class NotificationReceiver : BroadcastReceiver() {
         }
 
         val reminderId = intent.getIntExtra(EXTRA_REMINDER_ID, 0)
-        val title = intent.getStringExtra(EXTRA_TITLE) ?: "FITNESS 1.2"
-        val message = intent.getStringExtra(EXTRA_MESSAGE) ?: "Time for your daily discipline check-in!"
+        val title = intent.getStringExtra(EXTRA_TITLE) ?: "Cadence"
+        val message = intent.getStringExtra(EXTRA_MESSAGE) ?: "Time for your daily check-in!"
 
+        val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
-            val prefs = UserPreferencesRepository(context).preferencesFlow.first()
-            if (!prefs.isNotificationsEnabled) return@launch
+            try {
+                val prefs = UserPreferencesRepository(context).preferencesFlow.first()
+                if (!prefs.isNotificationsEnabled) return@launch
 
-            // Check Quiet Hours
-            if (prefs.isQuietHoursEnabled) {
-                if (isInQuietHours(prefs.quietHoursStart, prefs.quietHoursEnd)) {
-                    return@launch // Suppress notification during quiet hours
+                // Check Quiet Hours
+                if (prefs.isQuietHoursEnabled) {
+                    if (isInQuietHours(prefs.quietHoursStart, prefs.quietHoursEnd)) {
+                        return@launch // Suppress notification during quiet hours
+                    }
                 }
-            }
 
-            postNotification(context, reminderId, title, message)
+                postNotification(context, reminderId, title, message)
+            } finally {
+                pendingResult.finish()
+            }
         }
     }
 
@@ -65,13 +73,19 @@ class NotificationReceiver : BroadcastReceiver() {
     }
 
     private fun postNotification(context: Context, reminderId: Int, title: String, message: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "fitness_reminders_channel"
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
-                "FITNESS 1.2 Reminders",
+                "Cadence Reminders",
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
                 description = "Daily discipline, motivation, habits, planner, and recovery reminders"

@@ -30,6 +30,8 @@ All notable changes to **Cadence** (formerly FITNESS) are documented in this fil
 - Disabled `android:allowBackup` and `usesCleartextTraffic` in `AndroidManifest.xml`; removed `USE_EXACT_ALARM`.
 - Added hardware-backed `AndroidKeyStore` AES-256-GCM encryption (`KeystoreHelper`) for stored Supabase anon keys.
 - Hardened `SupabaseManager` with `https://` enforcement, `kotlinx.serialization` request bodies, URL-encoded queries, and opt-in-only journal sync.
+- Replaced raw SQL string interpolation in `BackupManager.restoreNativeBackup` with parameterized Room DAO calls, and updated `LegacyMigrationManager` to recognize `Cadence` backups.
+- Hardened `NotificationReceiver` with `goAsync()` lifecycle handling and explicit Android 13+ `POST_NOTIFICATIONS` permission check.
 - Added GitHub Actions CI workflow (`.github/workflows/android-ci.yml`) and issue templates.
 
 ---
