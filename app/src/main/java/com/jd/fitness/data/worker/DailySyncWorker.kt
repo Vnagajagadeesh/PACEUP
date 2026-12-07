@@ -9,6 +9,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.jd.fitness.FitnessApp
+import com.jd.fitness.ui.widget.CadenceSummaryWidgetProvider
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
@@ -23,13 +24,15 @@ class DailySyncWorker(
 
     override suspend fun doWork(): Result {
         val app = applicationContext as? FitnessApp ?: return Result.failure()
-        return executeSync(
+        val res = executeSync(
             hasPermission = { app.healthConnectManager.hasPermissions() },
             readSteps = { date -> app.healthConnectManager.readStepsForDate(date).toInt() },
             saveSteps = { dateStr, steps, source ->
                 app.fitnessRepository.saveStepCount(dateStr, steps, source)
             }
         )
+        runCatching { CadenceSummaryWidgetProvider.refreshAllWidgets(applicationContext) }
+        return res
     }
 
     companion object {
