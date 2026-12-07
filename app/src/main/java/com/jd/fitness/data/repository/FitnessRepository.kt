@@ -62,6 +62,7 @@ data class StreakInfo(
 )
 
 class FitnessRepository(private val database: FitnessDatabase) {
+    val db: FitnessDatabase get() = database
 
     private val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 
