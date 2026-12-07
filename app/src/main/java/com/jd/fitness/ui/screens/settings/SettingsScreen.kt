@@ -400,9 +400,9 @@ fun SettingsScreen(
                     label = { Text("Supabase Account Email") },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonElectricBlue,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -414,9 +414,9 @@ fun SettingsScreen(
                     visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonElectricBlue,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
