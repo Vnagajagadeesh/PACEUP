@@ -50,11 +50,22 @@ class BackupManager(
     }
 
     /**
+     * Validates and parses a native backup JSON payload safely.
+     */
+    fun parseAndValidateBackup(backupJson: String): Result<FitnessExportBackup> = runCatching {
+        require(backupJson.isNotBlank()) { "Backup JSON is empty." }
+        require(backupJson.length <= 10 * 1024 * 1024) { "Backup JSON exceeds 10 MB safety limit." }
+        val parsed = json.decodeFromString<FitnessExportBackup>(backupJson)
+        require(parsed.exportVersion >= 1) { "Unsupported backup export version." }
+        parsed
+    }
+
+    /**
      * Safely restores a complete native backup JSON into the database.
      */
     suspend fun restoreNativeBackup(backupJson: String): Boolean = withContext(Dispatchers.IO) {
         runCatching {
-            val backup = json.decodeFromString<FitnessExportBackup>(backupJson)
+            val backup = parseAndValidateBackup(backupJson).getOrThrow()
             val db = database
             backup.challenge?.let { db.challengeDao().insertOrUpdate(it) }
             if (backup.userName.isNotBlank()) {

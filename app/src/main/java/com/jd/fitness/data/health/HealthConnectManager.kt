@@ -204,7 +204,6 @@ class HealthConnectManager(private val context: Context) {
             if (valid.isEmpty()) return 0L
 
             var total = 0L
-            var curStart = valid[0].startMillis
             var curEnd = valid[0].endMillis
             var curMaxCount = valid[0].count
 
@@ -216,7 +215,6 @@ class HealthConnectManager(private val context: Context) {
                     curMaxCount = maxOf(curMaxCount, next.count)
                 } else {
                     total += curMaxCount
-                    curStart = next.startMillis
                     curEnd = next.endMillis
                     curMaxCount = next.count
                 }
