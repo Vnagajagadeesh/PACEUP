@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.habits
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,17 +43,10 @@ import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.HabitCategory
 import com.jd.fitness.data.local.entity.HabitEntity
 import com.jd.fitness.ui.components.HolographicButton
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DarkNavySurface
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonMagenta
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextWhite
-
 @Composable
 fun HabitEditDialog(
     initialHabit: HabitEntity?,
@@ -67,14 +61,14 @@ fun HabitEditDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = DarkNavyCard,
+        containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(20.dp),
         title = {
             Text(
                 text = if (initialHabit == null) "Add Custom Habit" else "Edit Habit",
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = TextWhite
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
         text = {
@@ -85,9 +79,9 @@ fun HabitEditDialog(
                     label = { Text("Habit Title") },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonElectricBlue,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -100,15 +94,15 @@ fun HabitEditDialog(
                     label = { Text("Description / Notes (Optional)") },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonElectricBlue,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
-                Text("Category", fontSize = 12.sp, color = TextMuted, fontWeight = FontWeight.SemiBold)
+                Text("Category", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                 Spacer(modifier = Modifier.height(6.dp))
 
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -117,8 +111,8 @@ fun HabitEditDialog(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (isSelected) NeonElectricBlue.copy(alpha = 0.2f) else DarkNavySurface)
-                                .border(1.dp, if (isSelected) NeonElectricBlue else GlassBorder, RoundedCornerShape(10.dp))
+                                .background(if (isSelected) NeonElectricBlue.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant)
+                                .border(1.dp, if (isSelected) NeonElectricBlue else MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp))
                                 .clickable { selectedCategory = cat }
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
                         ) {
@@ -126,7 +120,7 @@ fun HabitEditDialog(
                                 text = cat.getDisplayName(),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (isSelected) NeonElectricBlue else TextMuted
+                                color = if (isSelected) NeonElectricBlue else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -139,8 +133,8 @@ fun HabitEditDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column {
-                        Text("Private Goal", fontSize = 13.sp, color = TextWhite, fontWeight = FontWeight.Medium)
-                        Text("Hide in public summaries", fontSize = 11.sp, color = TextMuted)
+                        Text("Private Goal", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+                        Text("Hide in public summaries", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(
                         checked = isPrivate,
@@ -173,7 +167,7 @@ fun HabitEditDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = TextMuted)
+                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     )

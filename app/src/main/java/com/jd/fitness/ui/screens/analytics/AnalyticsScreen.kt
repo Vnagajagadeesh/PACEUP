@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.analytics
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,15 +27,11 @@ import com.jd.fitness.ui.components.NeonProgressBar
 import com.jd.fitness.ui.components.StepBarChart
 import com.jd.fitness.ui.components.WeeklyConsistencyHeatmap
 import com.jd.fitness.ui.components.WeightLineChart
-import com.jd.fitness.ui.theme.DeepBlackNavy
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
 import java.util.Locale
 
 import com.jd.fitness.ui.components.SubScreenHeader
@@ -51,7 +48,7 @@ fun AnalyticsScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -106,7 +103,7 @@ fun AnalyticsScreen(
                         text = "WEEKLY CONSISTENCY OVERVIEW",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextSubtle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         letterSpacing = 1.sp
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -122,7 +119,7 @@ fun AnalyticsScreen(
                     text = "BODY WEIGHT HISTORY TREND",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextSubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.sp
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -137,7 +134,7 @@ fun AnalyticsScreen(
                     text = "STEP PERFORMANCE (HEALTH CONNECT)",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextSubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.sp
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -151,7 +148,7 @@ fun AnalyticsScreen(
                 text = "HABIT DISCIPLINE BREAKDOWN",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextSubtle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp
             )
         }
@@ -167,7 +164,7 @@ fun AnalyticsScreen(
                         text = item.habit.title,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = TextWhite
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "${item.completedDays} days",

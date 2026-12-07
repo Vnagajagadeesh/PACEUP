@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.skincare
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,19 +51,12 @@ import com.jd.fitness.data.local.entity.SkincareRoutineEntity
 import com.jd.fitness.data.local.entity.SkincareRoutineType
 import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicButton
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonMagenta
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
-
 import com.jd.fitness.ui.components.SubScreenHeader
 
 @Composable
@@ -76,7 +70,7 @@ fun SkincareScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -136,7 +130,7 @@ fun SkincareScreen(
                 Text(
                     text = "Morning and night skincare are tracked independently in your 13 daily habits. Never automatically marked completed: deliberate daily action builds authentic discipline.",
                     fontSize = 12.sp,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -169,7 +163,7 @@ private fun RoutineCard(
     onEditStep: (SkincareRoutineEntity) -> Unit
 ) {
     GlassCard(
-        borderColor = if (isCompleted) NeonGreen.copy(alpha = 0.5f) else GlassBorder,
+        borderColor = if (isCompleted) NeonGreen.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline,
         borderWidth = if (isCompleted) 1.5.dp else 1.dp
     ) {
         Row(
@@ -189,8 +183,8 @@ private fun RoutineCard(
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
-                    Text(text = title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextWhite)
-                    Text(text = subtitle, fontSize = 11.sp, color = TextMuted)
+                    Text(text = title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text(text = subtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -199,14 +193,14 @@ private fun RoutineCard(
                 onCheckedChange = onToggleCompleted,
                 colors = CheckboxDefaults.colors(
                     checkedColor = NeonGreen,
-                    uncheckedColor = TextSubtle,
-                    checkmarkColor = DeepBlackNavy
+                    uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    checkmarkColor = MaterialTheme.colorScheme.background
                 )
             )
         }
 
         Spacer(modifier = Modifier.height(14.dp))
-        Text(text = "ROUTINE STEPS", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextSubtle)
+        Text(text = "ROUTINE STEPS", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
 
         steps.forEachIndexed { index, step ->
@@ -226,15 +220,15 @@ private fun RoutineCard(
                         modifier = Modifier.width(20.dp)
                     )
                     Column {
-                        Text(text = step.stepTitle, fontSize = 14.sp, color = TextWhite, fontWeight = FontWeight.Medium)
+                        Text(text = step.stepTitle, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
                         if (step.defaultProduct.isNotBlank()) {
-                            Text(text = step.defaultProduct, fontSize = 11.sp, color = TextMuted)
+                            Text(text = step.defaultProduct, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
 
                 IconButton(onClick = { onEditStep(step) }, modifier = Modifier.size(28.dp)) {
-                    Icon(imageVector = Icons.Default.Edit, contentDescription = "Edit Step", tint = TextSubtle, modifier = Modifier.size(16.dp))
+                    Icon(imageVector = Icons.Default.Edit, contentDescription = "Edit Step", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -266,9 +260,9 @@ private fun EditStepDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = DarkNavyCard,
+        containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(20.dp),
-        title = { Text("Edit Skincare Step", color = TextWhite, fontWeight = FontWeight.Bold) },
+        title = { Text("Edit Skincare Step", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
         text = {
             Column {
                 OutlinedTextField(
@@ -277,9 +271,9 @@ private fun EditStepDialog(
                     label = { Text("Step Name (e.g. Toner, Serum)") },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonElectricBlue,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -290,9 +284,9 @@ private fun EditStepDialog(
                     label = { Text("Product / Brand Name") },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonElectricBlue,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -315,7 +309,7 @@ private fun EditStepDialog(
             )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel", color = TextMuted) }
+            TextButton(onClick = onDismiss) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     )
 }

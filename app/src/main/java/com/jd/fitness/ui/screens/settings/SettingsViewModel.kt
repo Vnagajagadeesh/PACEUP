@@ -7,7 +7,10 @@ import com.jd.fitness.data.backup.BackupManager
 import com.jd.fitness.data.backup.LegacyMigrationManager
 import com.jd.fitness.data.backup.MigrationSummary
 import com.jd.fitness.data.local.entity.ChallengeEntity
+import com.jd.fitness.data.preferences.AccentColor
 import com.jd.fitness.data.preferences.AppUserPreferences
+import com.jd.fitness.data.preferences.ThemeMode
+import com.jd.fitness.data.preferences.UnitSystem
 import com.jd.fitness.data.preferences.UserPreferencesRepository
 import com.jd.fitness.data.repository.FitnessRepository
 import com.jd.fitness.data.sync.SupabaseManager
@@ -114,8 +117,55 @@ class SettingsViewModel(
 
     fun saveSupabaseConfig(url: String, anonKey: String) {
         viewModelScope.launch {
-            preferencesRepository.updateSupabaseConfig(url, anonKey)
-            _uiState.value = _uiState.value.copy(statusMessage = "Supabase configuration saved.")
+            if (url.isNotBlank() && !url.trim().startsWith("https://", ignoreCase = true)) {
+                _uiState.value = _uiState.value.copy(statusMessage = "Supabase URL must use HTTPS.")
+                return@launch
+            }
+            preferencesRepository.updateSupabaseConfig(url.trim(), anonKey.trim())
+            _uiState.value = _uiState.value.copy(statusMessage = "Cloud sync configuration saved securely.")
+        }
+    }
+
+    fun clearSupabaseConfig() {
+        viewModelScope.launch {
+            preferencesRepository.clearSupabaseConfig()
+            _uiState.value = _uiState.value.copy(statusMessage = "Cloud credentials cleared from device.")
+        }
+    }
+
+    fun updateThemeMode(mode: ThemeMode) {
+        viewModelScope.launch { preferencesRepository.updateThemeMode(mode) }
+    }
+
+    fun updateAccentColor(accent: AccentColor) {
+        viewModelScope.launch { preferencesRepository.updateAccentColor(accent) }
+    }
+
+    fun updateUnitSystem(unitSystem: UnitSystem) {
+        viewModelScope.launch { preferencesRepository.updateUnitSystem(unitSystem) }
+    }
+
+    fun setUse24HourTime(use24h: Boolean) {
+        viewModelScope.launch { preferencesRepository.setUse24HourTime(use24h) }
+    }
+
+    fun setFastingEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setFastingEnabled(enabled) }
+    }
+
+    fun setAiCoachEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setAiCoachEnabled(enabled) }
+    }
+
+    fun setJournalCloudSyncEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setJournalCloudSyncEnabled(enabled) }
+    }
+
+    fun deleteAllLocalData() {
+        viewModelScope.launch {
+            repository.clearAllLocalData()
+            preferencesRepository.resetAllPreferences()
+            _uiState.value = _uiState.value.copy(statusMessage = "All local data and preferences cleared.")
         }
     }
 

@@ -60,7 +60,11 @@ class SupabaseManager(
             plannerTasks = database.plannerDao().getAllTasksOnce(),
             achievementRecords = database.achievementDao().getAllAchievementsOnce(),
             weeklyReports = database.weeklyReportDao().getAllReportsOnce(),
-            journalEntries = database.journalDao().getAllEntriesOnce(),
+            journalEntries = if (preferencesRepository.preferencesFlow.first().isJournalCloudSyncEnabled) {
+                database.journalDao().getAllEntriesOnce()
+            } else {
+                emptyList()
+            },
             coachInsights = database.coachDao().getRecentInsights(30).first(),
             savedMotivation = database.motivationDao().getAllQuotesOnce()
         )
@@ -77,15 +81,25 @@ class SupabaseManager(
         }
 
         val baseUrl = prefs.supabaseUrl.trimEnd('/')
+        if (!baseUrl.startsWith("https://", ignoreCase = true)) {
+            return@withContext SyncResult.Error("Insecure URL rejected. Supabase URL must use HTTPS.")
+        }
         val anonKey = prefs.supabaseAnonKey.trim()
-        val userId = prefs.userName.ifBlank { "JD" }
+        val userId = prefs.userName.ifBlank { "Member" }
 
         try {
             val localPayload = buildLocalPayload(userId)
             val payloadJsonString = json.encodeToString(localPayload)
 
             val endpoint = "$baseUrl/rest/v1/season10_progress"
-            val bodyJson = """[{"user_id":"$userId","data":${json.encodeToString(payloadJsonString)},"updated_at":"${System.currentTimeMillis()}"}]"""
+            val rowUpload = listOf(
+                Season10CloudRow(
+                    userId = userId,
+                    data = payloadJsonString,
+                    updatedAt = java.time.Instant.now().toString()
+                )
+            )
+            val bodyJson = json.encodeToString(rowUpload)
 
             val request = Request.Builder()
                 .url(endpoint)
@@ -119,11 +133,15 @@ class SupabaseManager(
         }
 
         val baseUrl = prefs.supabaseUrl.trimEnd('/')
+        if (!baseUrl.startsWith("https://", ignoreCase = true)) {
+            return@withContext SyncResult.Error("Insecure URL rejected. Supabase URL must use HTTPS.")
+        }
         val anonKey = prefs.supabaseAnonKey.trim()
-        val userId = prefs.userName.ifBlank { "JD" }
+        val userId = prefs.userName.ifBlank { "Member" }
+        val encodedUserId = java.net.URLEncoder.encode(userId, "UTF-8")
 
         try {
-            val endpoint = "$baseUrl/rest/v1/season10_progress?user_id=eq.$userId&select=*&order=updated_at.desc&limit=1"
+            val endpoint = "$baseUrl/rest/v1/season10_progress?user_id=eq.$encodedUserId&select=*&order=updated_at.desc&limit=1"
             val request = Request.Builder()
                 .url(endpoint)
                 .addHeader("apikey", anonKey)

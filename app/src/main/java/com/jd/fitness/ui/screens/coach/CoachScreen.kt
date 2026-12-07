@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.coach
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,19 +46,12 @@ import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.SubScreenHeader
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonMagenta
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
-
 @Composable
 fun CoachScreen(
     viewModel: CoachViewModel,
@@ -83,7 +77,7 @@ fun CoachScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -131,7 +125,7 @@ fun CoachScreen(
                                 text = "COACH STATE",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = TextMuted,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 letterSpacing = 1.sp
                             )
                             Text(
@@ -166,7 +160,7 @@ fun CoachScreen(
                     },
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = TextWhite,
+                    color = MaterialTheme.colorScheme.onSurface,
                     lineHeight = 22.sp
                 )
 
@@ -176,7 +170,7 @@ fun CoachScreen(
                 Text(
                     text = "Engine mode: Deterministic on-device rule engine. Zero external data transmission unless enabled.",
                     fontSize = 10.sp,
-                    color = TextSubtle
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -205,7 +199,7 @@ fun CoachScreen(
                                 "Calculated directly from your genuine database logs (habits, steps, weights, recovery)."
                             },
                             fontSize = 12.sp,
-                            color = TextWhite,
+                            color = MaterialTheme.colorScheme.onSurface,
                             lineHeight = 17.sp
                         )
                     }
@@ -220,7 +214,7 @@ fun CoachScreen(
                     text = "ACTIONABLE TARGETS FOR TODAY",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextSubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.sp
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -240,7 +234,7 @@ fun CoachScreen(
                                     text = goal,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = TextWhite
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -262,12 +256,12 @@ fun CoachScreen(
                             text = "Journal-Based AI Insights",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextWhite
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "Allow AI coach to read journal reflections to contextualize guidance. Off by default for privacy.",
                             fontSize = 11.sp,
-                            color = TextMuted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 15.sp
                         )
                     }
@@ -276,10 +270,10 @@ fun CoachScreen(
                         checked = state.allowJournalConsent,
                         onCheckedChange = { viewModel.setJournalConsent(it) },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = DeepBlackNavy,
+                            checkedThumbColor = MaterialTheme.colorScheme.background,
                             checkedTrackColor = NeonPurple,
-                            uncheckedThumbColor = TextMuted,
-                            uncheckedTrackColor = DarkNavyCard
+                            uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            uncheckedTrackColor = MaterialTheme.colorScheme.surface
                         )
                     )
                 }
@@ -293,7 +287,7 @@ fun CoachScreen(
                     text = "PREVIOUS COACH INSIGHTS",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextSubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.sp
                 )
             }
@@ -321,7 +315,7 @@ fun CoachScreen(
                                 text = history.personalityState.replace("_", " "),
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = TextMuted
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -329,7 +323,7 @@ fun CoachScreen(
                     Text(
                         text = history.guidanceText,
                         fontSize = 12.sp,
-                        color = TextWhite,
+                        color = MaterialTheme.colorScheme.onSurface,
                         lineHeight = 16.sp
                     )
                 }

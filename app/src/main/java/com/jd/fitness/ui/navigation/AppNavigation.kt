@@ -10,12 +10,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,9 +33,11 @@ import androidx.navigation.compose.rememberNavController
 import com.jd.fitness.data.backup.BackupManager
 import com.jd.fitness.data.backup.LegacyMigrationManager
 import com.jd.fitness.data.health.HealthConnectManager
+import com.jd.fitness.data.preferences.AppUserPreferences
 import com.jd.fitness.data.preferences.UserPreferencesRepository
 import com.jd.fitness.data.repository.FitnessRepository
 import com.jd.fitness.data.sync.SupabaseManager
+import com.jd.fitness.ui.screens.onboarding.OnboardingScreen
 import com.jd.fitness.ui.screens.analytics.AnalyticsScreen
 import com.jd.fitness.ui.screens.analytics.AnalyticsViewModel
 import com.jd.fitness.ui.screens.calendar.CalendarScreen
@@ -67,11 +72,6 @@ import com.jd.fitness.ui.screens.steps.StepTrackingScreen
 import com.jd.fitness.ui.screens.steps.StepViewModel
 import com.jd.fitness.ui.screens.weight.WeightScreen
 import com.jd.fitness.ui.screens.weight.WeightViewModel
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
-import com.jd.fitness.ui.theme.NeonElectricBlue
-import com.jd.fitness.ui.theme.TextMuted
 
 @Composable
 fun AppNavigation(
@@ -85,6 +85,7 @@ fun AppNavigation(
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val userPrefs by preferencesRepository.preferencesFlow.collectAsState(initial = null)
 
     // ViewModel instances
     val dashboardViewModel = rememberViewModel { DashboardViewModel(repository, preferencesRepository, healthConnectManager) }
@@ -122,73 +123,95 @@ fun AppNavigation(
         }
     }
 
+    val prefs = userPrefs
+    if (prefs == null) {
+        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        return
+    }
+
+    val startDest = if (prefs.hasCompletedOnboarding) Screen.Dashboard.route else Screen.Onboarding.route
+
     Scaffold(
         bottomBar = {
-            // Futuristic Holographic Bottom Navigation Bar
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(DarkNavyCard)
-                    .border(1.dp, GlassBorder, RoundedCornerShape(22.dp))
-            ) {
-                NavigationBar(
-                    containerColor = Color.Transparent,
-                    tonalElevation = 0.dp,
-                    modifier = Modifier.height(64.dp)
+            if (currentRoute != Screen.Onboarding.route) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(22.dp))
                 ) {
-                    BottomNavItems.forEach { screen ->
-                        val isSelected = currentRoute == screen.route
-                        NavigationBarItem(
-                            icon = {
-                                Icon(
-                                    imageVector = screen.icon,
-                                    contentDescription = screen.title,
-                                    tint = if (isSelected) NeonElectricBlue else TextMuted,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                            },
-                            label = {
-                                Text(
-                                    text = screen.title,
-                                    fontSize = 10.sp,
-                                    color = if (isSelected) NeonElectricBlue else TextMuted
-                                )
-                            },
-                            selected = isSelected,
-                            colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = Color(0x3300E5FF)
-                            ),
-                            onClick = {
-                                if (screen.route == Screen.Dashboard.route) {
-                                    goHome()
-                                } else {
-                                    if (currentRoute != screen.route) {
-                                        navController.navigate(screen.route) {
-                                            popUpTo(navController.graph.findStartDestination().id) {
-                                                saveState = true
+                    NavigationBar(
+                        containerColor = Color.Transparent,
+                        tonalElevation = 0.dp,
+                        modifier = Modifier.height(64.dp)
+                    ) {
+                        BottomNavItems.forEach { screen ->
+                            val isSelected = currentRoute == screen.route
+                            val primary = MaterialTheme.colorScheme.primary
+                            val muted = MaterialTheme.colorScheme.onSurfaceVariant
+                            NavigationBarItem(
+                                icon = {
+                                    Icon(
+                                        imageVector = screen.icon,
+                                        contentDescription = screen.title,
+                                        tint = if (isSelected) primary else muted,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = screen.title,
+                                        fontSize = 10.sp,
+                                        color = if (isSelected) primary else muted
+                                    )
+                                },
+                                selected = isSelected,
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = primary.copy(alpha = 0.14f)
+                                ),
+                                onClick = {
+                                    if (screen.route == Screen.Dashboard.route) {
+                                        goHome()
+                                    } else {
+                                        if (currentRoute != screen.route) {
+                                            navController.navigate(screen.route) {
+                                                popUpTo(navController.graph.findStartDestination().id) {
+                                                    saveState = true
+                                                }
+                                                launchSingleTop = true
+                                                restoreState = true
                                             }
-                                            launchSingleTop = true
-                                            restoreState = true
                                         }
                                     }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
                 }
             }
         },
-        containerColor = DeepBlackNavy
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = Screen.Dashboard.route,
+            startDestination = startDest,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
         ) {
+            composable(Screen.Onboarding.route) {
+                OnboardingScreen(
+                    currentPrefs = prefs,
+                    preferencesRepository = preferencesRepository,
+                    onFinish = {
+                        navController.navigate(Screen.Dashboard.route) {
+                            popUpTo(Screen.Onboarding.route) { inclusive = true }
+                        }
+                    }
+                )
+            }
             composable(Screen.Dashboard.route) {
                 DashboardScreen(
                     viewModel = dashboardViewModel,

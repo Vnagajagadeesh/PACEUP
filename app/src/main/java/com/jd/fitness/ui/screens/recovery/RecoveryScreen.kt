@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.recovery
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,17 +49,11 @@ import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.SubScreenHeader
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
 import java.util.Locale
 
 @Composable
@@ -72,7 +67,7 @@ fun RecoveryScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -121,7 +116,7 @@ fun RecoveryScreen(
                                 "Loading smart recovery balance for today..."
                             },
                             fontSize = 13.sp,
-                            color = TextWhite,
+                            color = MaterialTheme.colorScheme.onSurface,
                             lineHeight = 18.sp
                         )
                     }
@@ -136,17 +131,17 @@ fun RecoveryScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 GlassCard(modifier = Modifier.weight(1f)) {
-                    Text("Avg Sleep", fontSize = 11.sp, color = TextMuted)
+                    Text("Avg Sleep", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "${String.format(Locale.US, "%.1f", state.averageSleepHours)}h",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Black,
-                        color = TextWhite
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 GlassCard(modifier = Modifier.weight(1f)) {
-                    Text("Rest Days", fontSize = 11.sp, color = TextMuted)
+                    Text("Rest Days", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "${state.weeklyRestDaysCount} days",
@@ -156,7 +151,7 @@ fun RecoveryScreen(
                     )
                 }
                 GlassCard(modifier = Modifier.weight(1f)) {
-                    Text("Consec. Workouts", fontSize = 11.sp, color = TextMuted)
+                    Text("Consec. Workouts", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "${state.consecutiveWorkoutDays} days",
@@ -174,7 +169,7 @@ fun RecoveryScreen(
                 text = "PERCEIVED ENERGY LEVEL",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextSubtle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -197,7 +192,7 @@ fun RecoveryScreen(
                                 PerceivedEnergy.TIRED -> NeonAmber
                                 PerceivedEnergy.NEED_REST -> Color(0xFFFF5555)
                             }
-                        } else GlassBorder,
+                        } else MaterialTheme.colorScheme.outline,
                         borderWidth = if (isSelected) 1.5.dp else 1.dp,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
                         onClick = { viewModel.setPerceivedEnergy(energy) }
@@ -211,7 +206,7 @@ fun RecoveryScreen(
                                 Icon(
                                     imageVector = Icons.Default.Bolt,
                                     contentDescription = null,
-                                    tint = if (isSelected) NeonCyan else TextMuted,
+                                    tint = if (isSelected) NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -219,7 +214,7 @@ fun RecoveryScreen(
                                     text = label,
                                     fontSize = 14.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) TextWhite else TextMuted
+                                    color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             if (isSelected) {
@@ -242,7 +237,7 @@ fun RecoveryScreen(
                 text = "SLEEP DURATION",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextSubtle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -256,7 +251,7 @@ fun RecoveryScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Bedtime, contentDescription = "Sleep", tint = NeonPurple, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Recorded Sleep", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextWhite)
+                        Text("Recorded Sleep", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                     }
                     Text(
                         text = "${String.format(Locale.US, "%.1f", state.sleepHours)} Hours",
@@ -283,7 +278,7 @@ fun RecoveryScreen(
                 Text(
                     text = "Note: Sleep duration is logged for recovery context. Sleep quality is not inferred from duration alone.",
                     fontSize = 10.sp,
-                    color = TextSubtle
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -294,7 +289,7 @@ fun RecoveryScreen(
                 text = "TRAINING & REST STATUS",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextSubtle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -306,17 +301,17 @@ fun RecoveryScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Official Rest Day", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextWhite)
-                        Text("Rest days do not negatively impact habit streak", fontSize = 11.sp, color = TextMuted)
+                        Text("Official Rest Day", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Rest days do not negatively impact habit streak", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(
                         checked = state.isRestDay,
                         onCheckedChange = { viewModel.setRestDay(it) },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = DeepBlackNavy,
+                            checkedThumbColor = MaterialTheme.colorScheme.background,
                             checkedTrackColor = NeonGreen,
-                            uncheckedThumbColor = TextMuted,
-                            uncheckedTrackColor = DarkNavyCard
+                            uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            uncheckedTrackColor = MaterialTheme.colorScheme.surface
                         )
                     )
                 }
@@ -329,28 +324,28 @@ fun RecoveryScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Workout Performed Today", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextWhite)
+                        Text("Workout Performed Today", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         Text(
                             text = if (state.workoutDone) "Type: ${state.workoutType}" else "No workout logged today",
                             fontSize = 11.sp,
-                            color = if (state.workoutDone) NeonCyan else TextMuted
+                            color = if (state.workoutDone) NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Switch(
                         checked = state.workoutDone,
                         onCheckedChange = { viewModel.setWorkoutDone(it) },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = DeepBlackNavy,
+                            checkedThumbColor = MaterialTheme.colorScheme.background,
                             checkedTrackColor = NeonCyan,
-                            uncheckedThumbColor = TextMuted,
-                            uncheckedTrackColor = DarkNavyCard
+                            uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            uncheckedTrackColor = MaterialTheme.colorScheme.surface
                         )
                     )
                 }
 
                 if (state.workoutDone) {
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text("Select Workout Discipline:", fontSize = 11.sp, color = TextMuted)
+                    Text("Select Workout Discipline:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -369,7 +364,7 @@ fun RecoveryScreen(
                                     text = type,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isChosen) DeepBlackNavy else TextWhite
+                                    color = if (isChosen) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -381,18 +376,18 @@ fun RecoveryScreen(
         // --- RECOVERY NOTES ---
         item {
             GlassCard {
-                Text("Recovery Notes / Physical Sensations", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextWhite)
+                Text("Recovery Notes / Physical Sensations", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = state.notes,
                     onValueChange = { viewModel.updateNotes(it) },
-                    placeholder = { Text("e.g., Slight shoulder tightness, good morning energy...", color = TextSubtle) },
+                    placeholder = { Text("e.g., Slight shoulder tightness, good morning energy...", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonElectricBlue,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -413,7 +408,7 @@ fun RecoveryScreen(
                     text = "RECENT RECOVERY LOGS",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextSubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.sp
                 )
             }
@@ -426,11 +421,11 @@ fun RecoveryScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text(text = entry.date, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextWhite)
+                            Text(text = entry.date, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                             Text(
                                 text = "Sleep: ${entry.sleepHours}h  •  Energy: ${entry.perceivedEnergy.replace("_", " ")}",
                                 fontSize = 11.sp,
-                                color = TextMuted
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         HolographicStatBadge(
@@ -441,7 +436,7 @@ fun RecoveryScreen(
                     }
                     if (entry.notes.isNotBlank()) {
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(text = entry.notes, fontSize = 11.sp, color = TextSubtle)
+                        Text(text = entry.notes, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

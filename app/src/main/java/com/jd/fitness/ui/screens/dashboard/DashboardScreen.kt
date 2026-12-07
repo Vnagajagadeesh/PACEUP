@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.dashboard
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,21 +52,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.CoachPersonalityState
+import com.jd.fitness.data.preferences.UnitSystem
 import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.JDLogoBadge
 import com.jd.fitness.ui.components.NeonProgressBar
 import com.jd.fitness.ui.navigation.Screen
-import com.jd.fitness.ui.theme.DeepBlackNavy
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonMagenta
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
 import java.util.Locale
 
 @Composable
@@ -83,7 +81,7 @@ fun DashboardScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -97,23 +95,23 @@ fun DashboardScreen(
             ) {
                 Column {
                     Text(
-                        text = "FITNESS 1.2",
+                        text = "CADENCE",
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Black,
-                        color = TextWhite,
+                        color = MaterialTheme.colorScheme.onBackground,
                         letterSpacing = 1.sp
                     )
                     Text(
-                        text = "JD EDITION — PERSONAL COMPANION",
+                        text = "PERSONAL WELLNESS & DISCIPLINE",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        color = NeonCyan,
-                        letterSpacing = 1.5.sp
+                        color = MaterialTheme.colorScheme.primary,
+                        letterSpacing = 1.2.sp
                     )
                     Text(
                         text = state.currentDateFormatted,
                         fontSize = 12.sp,
-                        color = TextMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }
@@ -123,21 +121,22 @@ fun DashboardScreen(
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Refresh",
-                            tint = NeonElectricBlue
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                     Spacer(modifier = Modifier.width(4.dp))
                     JDLogoBadge(
-                        size = 46.dp,
-                        initials = state.preferences.userName.take(2).uppercase().ifBlank { "JD" }
+                        size = 44.dp,
+                        initials = state.preferences.userName.take(2).uppercase().ifBlank { "C" }
                     )
                 }
             }
         }
 
-        // --- 1. FITNESS AI COACH INSIGHT HERO CARD ---
-        item {
-            val coach = state.coachInsight
+        // --- 1. ADAPTIVE COACH INSIGHT HERO CARD (OPTIONAL) ---
+        if (state.preferences.isAiCoachEnabled) {
+            item {
+                val coach = state.coachInsight
             val coachColor = when (coach?.personalityState) {
                 CoachPersonalityState.HIGH_PERFORMANCE.name -> NeonGreen
                 CoachPersonalityState.RECOVERY_NEEDED.name -> NeonAmber
@@ -181,7 +180,7 @@ fun DashboardScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
-                        tint = TextSubtle,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -192,10 +191,11 @@ fun DashboardScreen(
                     text = coach?.guidanceText ?: "Tap to calibrate today's adaptive discipline coaching.",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    color = TextWhite,
+                    color = MaterialTheme.colorScheme.onSurface,
                     lineHeight = 18.sp
                 )
             }
+        }
         }
 
         // --- 2. 90-DAY CHALLENGE PROGRESS CARD ---
@@ -222,7 +222,7 @@ fun DashboardScreen(
                             text = "Day ${challenge?.currentDay ?: 1} of ${challenge?.totalDays ?: 90}",
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Black,
-                            color = TextWhite
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     HolographicStatBadge(
@@ -249,7 +249,7 @@ fun DashboardScreen(
                     Text(
                         text = "${challenge?.daysRemaining ?: 90} Days Remaining",
                         fontSize = 12.sp,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -270,12 +270,12 @@ fun DashboardScreen(
                             text = "TODAY'S HABITS",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextWhite
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "${daySum?.completedHabits ?: 0} of ${daySum?.totalHabits ?: 13} Completed",
                             fontSize = 12.sp,
-                            color = TextMuted
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -312,15 +312,15 @@ fun DashboardScreen(
                             onCheckedChange = { viewModel.toggleHabit(habit.id, it) },
                             colors = CheckboxDefaults.colors(
                                 checkedColor = NeonGreen,
-                                uncheckedColor = TextSubtle,
-                                checkmarkColor = DeepBlackNavy
+                                uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                checkmarkColor = MaterialTheme.colorScheme.background
                             )
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = habit.title,
                             fontSize = 13.sp,
-                            color = if (isChecked) TextMuted else TextWhite,
+                            color = if (isChecked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                             fontWeight = if (isChecked) FontWeight.Normal else FontWeight.Medium
                         )
                     }
@@ -388,12 +388,12 @@ fun DashboardScreen(
                         text = "$completedTasks / $totalTasks Done",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Black,
-                        color = TextWhite
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "My Daily Plan",
                         fontSize = 11.sp,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -426,12 +426,12 @@ fun DashboardScreen(
                         text = if (recovery != null) "${recovery.sleepHours}h Sleep" else "Check in",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Black,
-                        color = TextWhite
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = recovery?.perceivedEnergy?.replace("_", " ") ?: "Recovery Centre",
                         fontSize = 11.sp,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -475,12 +475,12 @@ fun DashboardScreen(
                         text = "$currentSteps",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Black,
-                        color = TextWhite
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "of ${stepGoal / 1000}k steps",
                         fontSize = 11.sp,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -504,26 +504,34 @@ fun DashboardScreen(
                         Text(
                             text = "Latest",
                             fontSize = 11.sp,
-                            color = TextSubtle
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
+                    val isImperial = state.preferences.unitSystem == UnitSystem.IMPERIAL
+                    val displayWeight = if (weight != null) {
+                        val valNum = if (isImperial) weight.weightKg * 2.20462 else weight.weightKg
+                        "${String.format(Locale.US, "%.1f", valNum)} ${if (isImperial) "lb" else "kg"}"
+                    } else {
+                        if (isImperial) "-- lb" else "-- kg"
+                    }
                     Text(
-                        text = if (weight != null) "${String.format(Locale.US, "%.1f", weight.weightKg)} kg" else "-- kg",
+                        text = displayWeight,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Black,
-                        color = TextWhite
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = weight?.date ?: "Tap to log",
                         fontSize = 11.sp,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         }
 
-        // --- 6. FASTING SNAPSHOT ---
+        // --- 6. FASTING SNAPSHOT (OPTIONAL) ---
+        if (state.preferences.isFastingEnabled) {
         item {
             val activeFasting = state.activeFastingSession
             GlassCard(
@@ -546,7 +554,7 @@ fun DashboardScreen(
                             Icon(
                                 imageVector = Icons.Default.Timer,
                                 contentDescription = "Fasting",
-                                tint = if (activeFasting != null) NeonCyan else TextMuted,
+                                tint = if (activeFasting != null) NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -556,24 +564,25 @@ fun DashboardScreen(
                                 text = if (activeFasting?.isOMAD == true) "OMAD SESSION" else "FASTING TRACKER 2.0",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (activeFasting != null) NeonCyan else TextMuted
+                                color = if (activeFasting != null) NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = if (activeFasting != null) "Fast in progress (${activeFasting.targetHours}h Target)" else "No active fast • Tap to start",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = TextWhite
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
-                        tint = TextSubtle,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
                 }
             }
+        }
         }
 
         // --- 7. COMMAND MODULE SHORTCUTS GRID ---
@@ -582,7 +591,7 @@ fun DashboardScreen(
                 text = "COMMAND MODULES",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextSubtle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp,
                 modifier = Modifier.padding(vertical = 2.dp)
             )
@@ -643,7 +652,7 @@ private fun QuickCommandItem(
                 text = label,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = TextWhite
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }

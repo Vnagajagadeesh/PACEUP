@@ -39,7 +39,8 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
     object WeeklyReports : Screen("weekly_reports", "Reports", Icons.Default.Assessment)
     object Journal : Screen("journal", "Journal", Icons.AutoMirrored.Filled.MenuBook)
     object Motivation : Screen("motivation", "Motivation", Icons.Default.FormatQuote)
-    object Coach : Screen("coach", "AI Coach", Icons.Default.Psychology)
+    object Coach : Screen("coach", "Coach", Icons.Default.Psychology)
+    object Onboarding : Screen("onboarding", "Welcome", Icons.Default.Home)
 }
 
 val BottomNavItems = listOf(

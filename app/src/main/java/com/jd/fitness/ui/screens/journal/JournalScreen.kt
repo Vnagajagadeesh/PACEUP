@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.journal
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,18 +57,12 @@ import com.jd.fitness.data.local.entity.JournalMood
 import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.SubScreenHeader
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonMagenta
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -87,7 +82,7 @@ fun JournalScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -125,7 +120,7 @@ fun JournalScreen(
                         Text(
                             text = "Your journal entries are stored strictly on-device. They are NEVER sent to AI or cloud models without your explicit opt-in.",
                             fontSize = 11.sp,
-                            color = TextMuted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 15.sp
                         )
                     }
@@ -143,21 +138,21 @@ fun JournalScreen(
                 OutlinedTextField(
                     value = state.searchQuery,
                     onValueChange = { viewModel.onSearchQueryChanged(it) },
-                    placeholder = { Text("Search journal entries...", color = TextSubtle, fontSize = 13.sp) },
+                    placeholder = { Text("Search journal entries...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Search, null, tint = NeonElectricBlue, modifier = Modifier.size(18.dp)) },
                     trailingIcon = {
                         if (state.searchQuery.isNotBlank()) {
                             IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
-                                Icon(Icons.Default.Clear, "Clear", tint = TextMuted, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.Clear, "Clear", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                             }
                         }
                     },
                     modifier = Modifier.weight(1f),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonElectricBlue,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     singleLine = true
                 )
@@ -192,7 +187,7 @@ fun JournalScreen(
                         "4. What single thing can I improve tomorrow?",
                         "5. What am I genuinely grateful for?"
                     ).forEach { prompt ->
-                        Text(prompt, fontSize = 11.sp, color = TextWhite, lineHeight = 16.sp)
+                        Text(prompt, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface, lineHeight = 16.sp)
                     }
                 }
             }
@@ -204,7 +199,7 @@ fun JournalScreen(
                 text = if (state.isSearching) "SEARCH RESULTS (${state.entries.size})" else "YOUR JOURNAL ENTRIES (${state.entries.size})",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextSubtle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp
             )
         }
@@ -215,7 +210,7 @@ fun JournalScreen(
                     Text(
                         text = if (state.isSearching) "No journal entries match your search." else "No entries logged yet. Tap '+ New Entry' to capture your daily thoughts.",
                         fontSize = 13.sp,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -256,24 +251,24 @@ fun JournalScreen(
                                     text = entry.date,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = TextWhite
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = timeFormatter.format(Date(entry.timestamp)),
                                     fontSize = 10.sp,
-                                    color = TextMuted
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
 
                         Row {
                             IconButton(onClick = { viewModel.setEditingEntry(entry) }, modifier = Modifier.size(22.dp)) {
-                                Icon(Icons.Default.Edit, "Edit", tint = TextMuted, modifier = Modifier.size(15.dp))
+                                Icon(Icons.Default.Edit, "Edit", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(15.dp))
                             }
                             Spacer(modifier = Modifier.width(6.dp))
                             IconButton(onClick = { entryToDelete = entry }, modifier = Modifier.size(22.dp)) {
-                                Icon(Icons.Default.Delete, "Delete", tint = TextMuted, modifier = Modifier.size(15.dp))
+                                Icon(Icons.Default.Delete, "Delete", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(15.dp))
                             }
                         }
                     }
@@ -284,7 +279,7 @@ fun JournalScreen(
                             text = entry.title,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextWhite
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
@@ -335,8 +330,8 @@ fun JournalScreen(
 
         AlertDialog(
             onDismissRequest = { viewModel.setShowAddDialog(false) },
-            containerColor = DarkNavyCard,
-            title = { Text(if (editing == null) "New Journal Reflection" else "Edit Entry", color = TextWhite) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text(if (editing == null) "New Journal Reflection" else "Edit Entry", color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 LazyColumn(
                     modifier = Modifier.height(380.dp),
@@ -350,15 +345,15 @@ fun JournalScreen(
                             modifier = Modifier.fillMaxWidth(),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = NeonElectricBlue,
-                                unfocusedBorderColor = GlassBorder,
-                                focusedTextColor = TextWhite,
-                                unfocusedTextColor = TextWhite
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                             )
                         )
                     }
 
                     item {
-                        Text("Mood:", fontSize = 11.sp, color = TextMuted)
+                        Text("Mood:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(JournalMood.values()) { m ->
                                 val isSel = mood == m
@@ -373,7 +368,7 @@ fun JournalScreen(
                                         text = m.name,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isSel) DeepBlackNavy else TextWhite
+                                        color = if (isSel) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                             }
@@ -390,9 +385,9 @@ fun JournalScreen(
                                 .height(100.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = NeonElectricBlue,
-                                unfocusedBorderColor = GlassBorder,
-                                focusedTextColor = TextWhite,
-                                unfocusedTextColor = TextWhite
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                             )
                         )
                     }
@@ -405,9 +400,9 @@ fun JournalScreen(
                             modifier = Modifier.fillMaxWidth(),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = NeonGreen,
-                                unfocusedBorderColor = GlassBorder,
-                                focusedTextColor = TextWhite,
-                                unfocusedTextColor = TextWhite
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                             )
                         )
                     }
@@ -420,9 +415,9 @@ fun JournalScreen(
                             modifier = Modifier.fillMaxWidth(),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = NeonAmber,
-                                unfocusedBorderColor = GlassBorder,
-                                focusedTextColor = TextWhite,
-                                unfocusedTextColor = TextWhite
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                             )
                         )
                     }
@@ -435,9 +430,9 @@ fun JournalScreen(
                             modifier = Modifier.fillMaxWidth(),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = NeonCyan,
-                                unfocusedBorderColor = GlassBorder,
-                                focusedTextColor = TextWhite,
-                                unfocusedTextColor = TextWhite
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                             )
                         )
                     }
@@ -448,15 +443,15 @@ fun JournalScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Allow AI Coach Insights from this entry", fontSize = 11.sp, color = TextMuted, modifier = Modifier.weight(1f))
+                            Text("Allow AI Coach Insights from this entry", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                             Switch(
                                 checked = allowAi,
                                 onCheckedChange = { allowAi = it },
                                 colors = SwitchDefaults.colors(
-                                    checkedThumbColor = DeepBlackNavy,
+                                    checkedThumbColor = MaterialTheme.colorScheme.background,
                                     checkedTrackColor = NeonPurple,
-                                    uncheckedThumbColor = TextMuted,
-                                    uncheckedTrackColor = DarkNavyCard
+                                    uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    uncheckedTrackColor = MaterialTheme.colorScheme.surface
                                 )
                             )
                         }
@@ -474,7 +469,7 @@ fun JournalScreen(
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.setShowAddDialog(false) }) {
-                    Text("Cancel", color = TextMuted)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -484,9 +479,9 @@ fun JournalScreen(
     entryToDelete?.let { entry ->
         AlertDialog(
             onDismissRequest = { entryToDelete = null },
-            containerColor = DarkNavyCard,
-            title = { Text("Delete Journal Entry", color = TextWhite) },
-            text = { Text("Are you sure you want to delete this private reflection? This cannot be undone.", color = TextMuted) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Delete Journal Entry", color = MaterialTheme.colorScheme.onSurface) },
+            text = { Text("Are you sure you want to delete this private reflection? This cannot be undone.", color = MaterialTheme.colorScheme.onSurfaceVariant) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteEntry(entry)
@@ -497,7 +492,7 @@ fun JournalScreen(
             },
             dismissButton = {
                 TextButton(onClick = { entryToDelete = null }) {
-                    Text("Cancel", color = TextMuted)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )

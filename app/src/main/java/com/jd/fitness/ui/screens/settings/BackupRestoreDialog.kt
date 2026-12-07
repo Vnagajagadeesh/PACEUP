@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.settings
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,18 +32,11 @@ import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.backup.MigrationSummary
 import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicButton
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DarkNavySurface
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonMagenta
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextWhite
-
 @Composable
 fun BackupRestoreDialog(
     migrationSummary: MigrationSummary?,
@@ -56,14 +50,14 @@ fun BackupRestoreDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = DarkNavyCard,
+        containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(20.dp),
         title = {
             Text(
                 text = if (migrationSummary == null) "Import / Restore Backup" else "Review Migration Mapping",
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = TextWhite
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
         text = {
@@ -76,7 +70,7 @@ fun BackupRestoreDialog(
                     Text(
                         text = "Paste your exported JSON backup file content below (supports native FITNESS 1.0 exports or legacy season10-data-v1 from your phone).",
                         fontSize = 12.sp,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     OutlinedTextField(
@@ -86,9 +80,9 @@ fun BackupRestoreDialog(
                         maxLines = 8,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = NeonElectricBlue,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = TextWhite,
-                            unfocusedTextColor = TextWhite
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                         ),
                         modifier = Modifier.fillMaxWidth().height(160.dp)
                     )
@@ -104,33 +98,33 @@ fun BackupRestoreDialog(
                     Text(
                         text = "User Name: ${migrationSummary.detectedUserName ?: "JD"}",
                         fontSize = 12.sp,
-                        color = TextWhite
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "Historical Check-ins: ${migrationSummary.totalLogsCount} logs",
                         fontSize = 12.sp,
-                        color = TextWhite
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "Weight Records: ${migrationSummary.totalWeightEntries} entries",
                         fontSize = 12.sp,
-                        color = TextWhite
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "Challenge Dates: ${migrationSummary.challengeStartDate} → ${migrationSummary.challengeEndDate}",
                         fontSize = 12.sp,
-                        color = TextWhite
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
 
                     migrationSummary.notices.forEach { notice ->
                         GlassCard(
-                            borderColor = if (notice.contains("CRITICAL", ignoreCase = true)) NeonAmber else GlassBorder,
+                            borderColor = if (notice.contains("CRITICAL", ignoreCase = true)) NeonAmber else MaterialTheme.colorScheme.outline,
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp),
                             modifier = Modifier.padding(vertical = 3.dp)
                         ) {
-                            Text(text = notice, fontSize = 11.sp, color = TextWhite)
+                            Text(text = notice, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
 
@@ -149,13 +143,13 @@ fun BackupRestoreDialog(
                                 Text(
                                     text = "Split legacy skincare into separate Morning & Night check-ins",
                                     fontSize = 11.sp,
-                                    color = TextWhite,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
                                     text = "Default unchecked to avoid falsifying distinct routine completions.",
                                     fontSize = 10.sp,
-                                    color = TextMuted
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -178,7 +172,7 @@ fun BackupRestoreDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel", color = TextMuted) }
+            TextButton(onClick = onDismiss) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     )
 }

@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.settings
 
+import androidx.compose.material3.MaterialTheme
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -53,24 +54,25 @@ import com.jd.fitness.data.sync.SyncResult
 import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.JDLogoBadge
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonMagenta
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.FilterChip
+import com.jd.fitness.data.preferences.AccentColor
+import com.jd.fitness.data.preferences.ThemeMode
+import com.jd.fitness.data.preferences.UnitSystem
 import com.jd.fitness.ui.components.SubScreenHeader
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
@@ -91,15 +93,15 @@ fun SettingsScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             Spacer(modifier = Modifier.height(12.dp))
             SubScreenHeader(
-                title = "SETTINGS & DATA",
-                subtitle = "FITNESS 1.2 — JD EDITION  •  Configuration & Cloud Sync",
+                title = "SETTINGS & PRIVACY",
+                subtitle = "Cadence v2.0.0  •  Themes, Units & Data Controls",
                 onBack = onBack,
                 onHome = onHome
             )
@@ -119,7 +121,7 @@ fun SettingsScreen(
                     ) {
                         Text(text = state.statusMessage!!, fontSize = 12.sp, color = NeonCyan)
                         TextButton(onClick = { viewModel.clearStatusMessage() }) {
-                            Text("OK", color = TextWhite, fontSize = 11.sp)
+                            Text("OK", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp)
                         }
                     }
                 }
@@ -154,9 +156,9 @@ fun SettingsScreen(
                             label = { Text("Display Name / Initials") },
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = NeonElectricBlue,
-                                unfocusedBorderColor = GlassBorder,
-                                focusedTextColor = TextWhite,
-                                unfocusedTextColor = TextWhite
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                             ),
                             modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
                         )
@@ -172,12 +174,12 @@ fun SettingsScreen(
                     text = "90-DAY CHALLENGE DATES",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextWhite
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "Adjust start and target dates without destroying historical daily logs.",
                     fontSize = 11.sp,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -191,9 +193,9 @@ fun SettingsScreen(
                         label = { Text("Start Date") },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = NeonElectricBlue,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = TextWhite,
-                            unfocusedTextColor = TextWhite
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                         ),
                         modifier = Modifier.weight(1f)
                     )
@@ -203,9 +205,9 @@ fun SettingsScreen(
                         label = { Text("End Date") },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = NeonElectricBlue,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = TextWhite,
-                            unfocusedTextColor = TextWhite
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                         ),
                         modifier = Modifier.weight(1f)
                     )
@@ -226,12 +228,12 @@ fun SettingsScreen(
                     text = "DAILY STEP GOAL",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextWhite
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "Health Connect sensor tracking target",
                     fontSize = 11.sp,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
@@ -245,9 +247,9 @@ fun SettingsScreen(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonCyan,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -272,8 +274,8 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
-                            Text(text = "DAILY DISCIPLINE REMINDERS", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextWhite)
-                            Text(text = "Scheduled local reminders for habits", fontSize = 11.sp, color = TextMuted)
+                            Text(text = "DAILY DISCIPLINE REMINDERS", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text(text = "Scheduled local reminders for habits", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
 
@@ -341,7 +343,7 @@ fun SettingsScreen(
                     text = "SUPABASE CLOUD SYNC",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextWhite
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "Project: Fitness-season-1 • Table: season10_progress",
@@ -351,7 +353,7 @@ fun SettingsScreen(
                 Text(
                     text = "Zero service-role keys exposed. Connects securely via Supabase Anon REST API.",
                     fontSize = 11.sp,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -361,9 +363,9 @@ fun SettingsScreen(
                     label = { Text("Supabase URL (https://xxxx.supabase.co)") },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonElectricBlue,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -375,9 +377,9 @@ fun SettingsScreen(
                     label = { Text("Supabase Public Anon Key") },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonElectricBlue,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -412,7 +414,7 @@ fun SettingsScreen(
                     Text(
                         text = "Last synced: $dateStr",
                         fontSize = 11.sp,
-                        color = TextSubtle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp)
                     )
                 }
@@ -426,12 +428,12 @@ fun SettingsScreen(
                     text = "DATA BACKUP & LEGACY IMPORT",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextWhite
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "Export complete JSON backup or import legacy season10-data-v1 from your phone.",
                     fontSize = 11.sp,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -467,7 +469,7 @@ fun SettingsScreen(
                 Text(
                     text = "Reset all stored habit check-ins, weight entries, and fasting sessions. Default habit definitions and challenge settings are preserved.",
                     fontSize = 11.sp,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 TextButton(
@@ -488,10 +490,135 @@ fun SettingsScreen(
                     Icon(imageVector = Icons.Default.Info, contentDescription = null, tint = NeonCyan)
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
-                        Text(text = "FITNESS 1.0 — THE BEGINNING", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextWhite)
-                        Text(text = "Version 1.0.0 (Release-Ready Native Architecture)", fontSize = 11.sp, color = TextMuted)
+                        Text(text = "FITNESS 1.0 — THE BEGINNING", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text(text = "Version 1.0.0 (Release-Ready Native Architecture)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(text = "Target Device: POCO X7 Pro (HyperOS / Android 14+)", fontSize = 11.sp, color = NeonCyan)
                     }
+                }
+            }
+        }
+
+        // --- APPEARANCE & THEME ---
+        item {
+            GlassCard {
+                Text(
+                    text = "APPEARANCE & THEME",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    letterSpacing = 1.sp
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Text("Theme Mode", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
+                Spacer(modifier = Modifier.height(6.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    ThemeMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = state.preferences.themeMode == mode,
+                            onClick = { viewModel.updateThemeMode(mode) },
+                            label = { Text(mode.label, fontSize = 12.sp) }
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Text("Accent Color", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
+                Spacer(modifier = Modifier.height(6.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    AccentColor.entries.forEach { accent ->
+                        FilterChip(
+                            selected = state.preferences.accentColor == accent,
+                            onClick = { viewModel.updateAccentColor(accent) },
+                            label = { Text(accent.label, fontSize = 12.sp) }
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Text("Units & Time Format", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
+                Spacer(modifier = Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    UnitSystem.entries.forEach { unit ->
+                        FilterChip(
+                            selected = state.preferences.unitSystem == unit,
+                            onClick = { viewModel.updateUnitSystem(unit) },
+                            label = { Text(unit.label, fontSize = 12.sp) }
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Use 24-Hour Time", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
+                    Switch(
+                        checked = state.preferences.use24HourTime,
+                        onCheckedChange = { viewModel.setUse24HourTime(it) }
+                    )
+                }
+            }
+        }
+
+        // --- OPTIONAL MODULES & PRIVACY ---
+        item {
+            GlassCard {
+                Text(
+                    text = "MODULES & PRIVACY",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    letterSpacing = 1.sp
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                        Text("Fasting Tracker", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Optional fasting window & history tracking", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(
+                        checked = state.preferences.isFastingEnabled,
+                        onCheckedChange = { viewModel.setFastingEnabled(it) }
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                        Text("Adaptive Local Coach", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
+                        Text("On-device deterministic guidance from your logs", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(
+                        checked = state.preferences.isAiCoachEnabled,
+                        onCheckedChange = { viewModel.setAiCoachEnabled(it) }
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                        Text("Include Journal in Cloud Backup", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Private by default; disabled unless opted in", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(
+                        checked = state.preferences.isJournalCloudSyncEnabled,
+                        onCheckedChange = { viewModel.setJournalCloudSyncEnabled(it) }
+                    )
                 }
             }
         }
@@ -505,19 +632,19 @@ fun SettingsScreen(
     if (state.showExportDialog && state.exportedJson != null) {
         AlertDialog(
             onDismissRequest = { viewModel.closeExportDialog() },
-            containerColor = DarkNavyCard,
+            containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(20.dp),
-            title = { Text("Export Complete Backup", color = TextWhite, fontWeight = FontWeight.Bold) },
+            title = { Text("Export Complete Backup", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
             text = {
                 Column {
-                    Text("Your complete FITNESS 1.0 backup JSON is generated. You can copy it to your clipboard.", fontSize = 12.sp, color = TextMuted)
+                    Text("Your complete Cadence backup JSON is generated. You can copy it to your clipboard.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(10.dp))
                     OutlinedTextField(
                         value = state.exportedJson!!,
                         onValueChange = {},
                         readOnly = true,
                         maxLines = 6,
-                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = TextWhite, unfocusedTextColor = TextWhite),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface),
                         modifier = Modifier.fillMaxWidth().height(140.dp)
                     )
                 }
@@ -527,14 +654,14 @@ fun SettingsScreen(
                     text = "Copy to Clipboard",
                     onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("FITNESS 1.0 Backup", state.exportedJson))
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Cadence Backup", state.exportedJson))
                         Toast.makeText(context, "Backup copied to clipboard!", Toast.LENGTH_SHORT).show()
                         viewModel.closeExportDialog()
                     }
                 )
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.closeExportDialog() }) { Text("Close", color = TextMuted) }
+                TextButton(onClick = { viewModel.closeExportDialog() }) { Text("Close", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         )
     }
@@ -554,13 +681,13 @@ fun SettingsScreen(
     if (state.showResetConfirm) {
         AlertDialog(
             onDismissRequest = { viewModel.cancelResetData() },
-            containerColor = DarkNavyCard,
+            containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(20.dp),
             title = { Text("Are you absolutely sure?", color = NeonMagenta, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     text = "This will permanently delete all daily habit check-ins, weight logs, skincare logs, fasting sessions, and step records from your phone's database. This action cannot be undone.",
-                    color = TextWhite,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 13.sp
                 )
             },
@@ -574,7 +701,7 @@ fun SettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.cancelResetData() }) {
-                    Text("Cancel", color = TextMuted)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -596,7 +723,7 @@ private fun ReminderRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = title, fontSize = 13.sp, color = TextWhite)
+        Text(text = title, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
         OutlinedTextField(
             value = timeInput,
             onValueChange = {
@@ -607,9 +734,9 @@ private fun ReminderRow(
             },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = NeonElectricBlue,
-                unfocusedBorderColor = GlassBorder,
-                focusedTextColor = TextWhite,
-                unfocusedTextColor = TextWhite
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
             ),
             modifier = Modifier.width(90.dp)
         )

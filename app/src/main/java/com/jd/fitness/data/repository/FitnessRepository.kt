@@ -415,6 +415,8 @@ class FitnessRepository(private val database: FitnessDatabase) {
                 )
             )
         }
+        val now = System.currentTimeMillis()
+        val zoneId = java.time.ZoneId.systemDefault().id
         return database.fastingDao().insertSession(
             FastingEntity(
                 startTime = plannedStartTime,
@@ -423,12 +425,52 @@ class FitnessRepository(private val database: FitnessDatabase) {
                 targetHours = targetHours,
                 isOMAD = isOMAD,
                 state = FastingState.ACTIVE,
-                notes = notes
+                notes = notes,
+                timeZoneId = zoneId,
+                isManualEntry = false,
+                createdAt = now,
+                updatedAt = now
             )
         )
     }
 
-    suspend fun updateFastingSession(session: FastingEntity) = database.fastingDao().updateSession(session)
+    suspend fun addManualFastingSession(
+        startTime: Long,
+        endTime: Long,
+        targetHours: Int,
+        notes: String = "",
+        timeZoneId: String = java.time.ZoneId.systemDefault().id
+    ): Long {
+        val now = System.currentTimeMillis()
+        return database.fastingDao().insertSession(
+            FastingEntity(
+                startTime = startTime,
+                endTime = endTime,
+                plannedStartTime = startTime,
+                plannedEndTime = endTime,
+                targetHours = targetHours.coerceAtLeast(1),
+                isOMAD = targetHours >= 23,
+                state = FastingState.COMPLETED,
+                notes = notes,
+                timeZoneId = timeZoneId,
+                isManualEntry = true,
+                createdAt = now,
+                updatedAt = now
+            )
+        )
+    }
+
+    suspend fun updateFastingSession(session: FastingEntity) =
+        database.fastingDao().updateSession(session.copy(updatedAt = System.currentTimeMillis()))
+
+    suspend fun restoreFastingSession(session: FastingEntity): Long =
+        database.fastingDao().insertSession(session)
+
+    suspend fun clearAllLocalData() {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            database.clearAllTables()
+        }
+    }
 
     suspend fun deleteFastingSession(session: FastingEntity) = database.fastingDao().deleteSession(session)
 

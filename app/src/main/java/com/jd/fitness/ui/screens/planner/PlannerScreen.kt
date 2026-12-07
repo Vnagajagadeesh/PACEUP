@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.planner
 
+import androidx.compose.material3.MaterialTheme
 import android.app.TimePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -57,18 +58,12 @@ import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.NeonProgressBar
 import com.jd.fitness.ui.components.SubScreenHeader
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonMagenta
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -90,7 +85,7 @@ fun PlannerScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -120,7 +115,7 @@ fun PlannerScreen(
                     val isSelected = state.selectedDate == date
                     GlassCard(
                         modifier = Modifier.weight(1f),
-                        borderColor = if (isSelected) NeonCyan else GlassBorder,
+                        borderColor = if (isSelected) NeonCyan else MaterialTheme.colorScheme.outline,
                         borderWidth = if (isSelected) 1.5.dp else 1.dp,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(10.dp),
                         onClick = { viewModel.setSelectedDate(date) }
@@ -129,12 +124,12 @@ fun PlannerScreen(
                             text = label,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) NeonCyan else TextWhite
+                            color = if (isSelected) NeonCyan else MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = date,
                             fontSize = 11.sp,
-                            color = TextMuted
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -161,7 +156,7 @@ fun PlannerScreen(
                             text = "${state.completedCount} of ${state.totalCount} Tasks Done",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Black,
-                            color = TextWhite
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     HolographicStatBadge(
@@ -205,7 +200,7 @@ fun PlannerScreen(
                 text = "TODAY'S SCHEDULED TIMELINE",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextSubtle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp
             )
         }
@@ -216,7 +211,7 @@ fun PlannerScreen(
                     Text(
                         text = "No tasks planned for this date yet. Tap 'Smart Suggest' to populate an optimized schedule based on your habits.",
                         fontSize = 13.sp,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -234,7 +229,7 @@ fun PlannerScreen(
                 }
 
                 GlassCard(
-                    borderColor = if (task.isCompleted) NeonGreen.copy(alpha = 0.5f) else GlassBorder
+                    borderColor = if (task.isCompleted) NeonGreen.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -245,8 +240,8 @@ fun PlannerScreen(
                             onCheckedChange = { viewModel.toggleTask(task.id, it) },
                             colors = CheckboxDefaults.colors(
                                 checkedColor = NeonGreen,
-                                uncheckedColor = TextSubtle,
-                                checkmarkColor = DeepBlackNavy
+                                uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                checkmarkColor = MaterialTheme.colorScheme.background
                             )
                         )
 
@@ -272,7 +267,7 @@ fun PlannerScreen(
                                     text = "${task.startTime} – ${task.endTime}",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = TextMuted
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             Spacer(modifier = Modifier.height(4.dp))
@@ -280,13 +275,13 @@ fun PlannerScreen(
                                 text = task.title,
                                 fontSize = 14.sp,
                                 fontWeight = if (task.isCompleted) FontWeight.Normal else FontWeight.Bold,
-                                color = if (task.isCompleted) TextMuted else TextWhite
+                                color = if (task.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
                             )
                             if (task.notes.isNotBlank()) {
                                 Text(
                                     text = task.notes,
                                     fontSize = 11.sp,
-                                    color = TextSubtle
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -295,7 +290,7 @@ fun PlannerScreen(
                             onClick = { viewModel.setEditingTask(task) },
                             modifier = Modifier.size(24.dp)
                         ) {
-                            Icon(Icons.Default.Edit, "Edit", tint = TextMuted, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Edit, "Edit", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                         }
 
                         Spacer(modifier = Modifier.width(6.dp))
@@ -304,7 +299,7 @@ fun PlannerScreen(
                             onClick = { taskToDelete = task },
                             modifier = Modifier.size(24.dp)
                         ) {
-                            Icon(Icons.Default.Delete, "Delete", tint = TextMuted, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Delete, "Delete", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -328,8 +323,8 @@ fun PlannerScreen(
 
         AlertDialog(
             onDismissRequest = { viewModel.setShowAddDialog(false) },
-            containerColor = DarkNavyCard,
-            title = { Text(if (editing == null) "Add Daily Task" else "Edit Task", color = TextWhite) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text(if (editing == null) "Add Daily Task" else "Edit Task", color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
@@ -338,13 +333,13 @@ fun PlannerScreen(
                         label = { Text("Task Title") },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = NeonElectricBlue,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = TextWhite,
-                            unfocusedTextColor = TextWhite
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                         )
                     )
 
-                    Text("Category:", fontSize = 11.sp, color = TextMuted)
+                    Text("Category:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(TaskCategory.values()) { cat ->
                             val isSel = category == cat
@@ -359,7 +354,7 @@ fun PlannerScreen(
                                     text = cat.name.replace("_", " "),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isSel) DeepBlackNavy else TextWhite
+                                    color = if (isSel) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -373,9 +368,9 @@ fun PlannerScreen(
                             modifier = Modifier.weight(1f),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = NeonElectricBlue,
-                                unfocusedBorderColor = GlassBorder,
-                                focusedTextColor = TextWhite,
-                                unfocusedTextColor = TextWhite
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                             )
                         )
                         OutlinedTextField(
@@ -385,9 +380,9 @@ fun PlannerScreen(
                             modifier = Modifier.weight(1f),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = NeonElectricBlue,
-                                unfocusedBorderColor = GlassBorder,
-                                focusedTextColor = TextWhite,
-                                unfocusedTextColor = TextWhite
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                             )
                         )
                     }
@@ -398,9 +393,9 @@ fun PlannerScreen(
                         label = { Text("Notes (Optional)") },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = NeonElectricBlue,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = TextWhite,
-                            unfocusedTextColor = TextWhite
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                         )
                     )
                 }
@@ -416,7 +411,7 @@ fun PlannerScreen(
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.setShowAddDialog(false) }) {
-                    Text("Cancel", color = TextMuted)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -426,9 +421,9 @@ fun PlannerScreen(
     taskToDelete?.let { task ->
         AlertDialog(
             onDismissRequest = { taskToDelete = null },
-            containerColor = DarkNavyCard,
-            title = { Text("Delete Task", color = TextWhite) },
-            text = { Text("Delete \"${task.title}\"?", color = TextMuted) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Delete Task", color = MaterialTheme.colorScheme.onSurface) },
+            text = { Text("Delete \"${task.title}\"?", color = MaterialTheme.colorScheme.onSurfaceVariant) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteTask(task)
@@ -439,7 +434,7 @@ fun PlannerScreen(
             },
             dismissButton = {
                 TextButton(onClick = { taskToDelete = null }) {
-                    Text("Cancel", color = TextMuted)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )

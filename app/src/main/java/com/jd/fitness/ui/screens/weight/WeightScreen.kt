@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.weight
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,16 +46,10 @@ import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.WeightLineChart
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonMagenta
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Date
@@ -76,14 +71,14 @@ fun WeightScreen(
             FloatingActionButton(
                 onClick = { viewModel.openAddDialog() },
                 containerColor = NeonPurple,
-                contentColor = TextWhite,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.padding(bottom = 60.dp)
             ) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = "Log Weight")
             }
         },
-        containerColor = DeepBlackNavy
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         LazyColumn(
             modifier = Modifier
@@ -124,12 +119,12 @@ fun WeightScreen(
                                 text = if (latest != null) "${String.format(Locale.US, "%.1f", latest.weightKg)} kg" else "-- kg",
                                 fontSize = 34.sp,
                                 fontWeight = FontWeight.Black,
-                                color = TextWhite
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = if (latest != null) "Logged on ${latest.date} at ${timeFormat.format(Date(latest.timestamp))}" else "No entries recorded yet",
                                 fontSize = 12.sp,
-                                color = TextMuted
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         HolographicButton(
@@ -174,7 +169,7 @@ fun WeightScreen(
                         text = "WEIGHT PROGRESS TREND",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextSubtle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         letterSpacing = 1.sp
                     )
                     Spacer(modifier = Modifier.height(10.dp))
@@ -188,7 +183,7 @@ fun WeightScreen(
                     text = "ENTRY HISTORY (${state.allLogs.size})",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextSubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.sp
                 )
             }
@@ -207,7 +202,7 @@ fun WeightScreen(
                                     text = "${String.format(Locale.US, "%.1f", entry.weightKg)} kg",
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = TextWhite
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
@@ -219,13 +214,13 @@ fun WeightScreen(
                             Text(
                                 text = entry.date,
                                 fontSize = 12.sp,
-                                color = TextMuted
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             if (entry.notes.isNotBlank()) {
                                 Text(
                                     text = entry.notes,
                                     fontSize = 12.sp,
-                                    color = TextSubtle
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -235,7 +230,7 @@ fun WeightScreen(
                                 Icon(
                                     imageVector = Icons.Default.Edit,
                                     contentDescription = "Edit",
-                                    tint = TextSubtle,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -275,9 +270,9 @@ private fun AddEditWeightDialog(
     if (showDeleteConfirm && initialEntry != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            containerColor = DarkNavyCard,
-            title = { Text("Delete Weight Entry?", color = TextWhite) },
-            text = { Text("Are you sure you want to delete this weight log of ${initialEntry.weightKg} kg on ${initialEntry.date}?", color = TextMuted) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Delete Weight Entry?", color = MaterialTheme.colorScheme.onSurface) },
+            text = { Text("Are you sure you want to delete this weight log of ${initialEntry.weightKg} kg on ${initialEntry.date}?", color = MaterialTheme.colorScheme.onSurfaceVariant) },
             confirmButton = {
                 TextButton(onClick = { onDelete(initialEntry); showDeleteConfirm = false }) {
                     Text("Delete", color = NeonMagenta)
@@ -285,7 +280,7 @@ private fun AddEditWeightDialog(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("Cancel", color = TextMuted)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -293,14 +288,14 @@ private fun AddEditWeightDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = DarkNavyCard,
+        containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(20.dp),
         title = {
             Text(
                 text = if (initialEntry == null) "Log Body Weight" else "Edit Weight Entry",
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = TextWhite
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
         text = {
@@ -312,9 +307,9 @@ private fun AddEditWeightDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonPurple,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -327,9 +322,9 @@ private fun AddEditWeightDialog(
                     label = { Text("Date (YYYY-MM-DD)") },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonPurple,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -342,9 +337,9 @@ private fun AddEditWeightDialog(
                     label = { Text("Notes (e.g. Morning fasted, post-workout)") },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonPurple,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -373,7 +368,7 @@ private fun AddEditWeightDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = TextMuted)
+                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     )

@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.fasting
 
+import androidx.compose.material3.MaterialTheme
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import androidx.compose.animation.core.animateFloatAsState
@@ -40,11 +41,18 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,19 +74,12 @@ import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.NeonProgressBar
 import com.jd.fitness.ui.components.SubScreenHeader
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DarkNavySurface
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonMagenta
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
 import kotlinx.coroutines.flow.StateFlow
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -103,11 +104,28 @@ fun FastingScreen(
     var notesInput by remember { mutableStateOf("") }
     var sessionToDelete by remember { mutableStateOf<FastingEntity?>(null) }
     var showSaveScheduleDialog by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
 
+    LaunchedEffect(state.lastDeletedSession) {
+        if (state.lastDeletedSession != null) {
+            val result = snackbarHostState.showSnackbar(
+                message = "Fasting session deleted",
+                actionLabel = "Undo",
+                duration = SnackbarDuration.Short
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                viewModel.undoDeleteSession()
+            } else {
+                viewModel.clearLastDeleted()
+            }
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -143,7 +161,7 @@ fun FastingScreen(
                         Text(
                             text = "Fasting is entirely optional and not mandatory for fitness or health. Stages shown are approximate educational descriptions, not exact biological milestones. Stop or break your fast at any time if you feel unwell.",
                             fontSize = 11.sp,
-                            color = TextMuted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 16.sp
                         )
                     }
@@ -154,7 +172,7 @@ fun FastingScreen(
         // --- HERO ACTIVE FASTING TIMER ---
         item {
             GlassCard(
-                borderColor = if (activeSession != null) NeonCyan.copy(alpha = 0.6f) else GlassBorder
+                borderColor = if (activeSession != null) NeonCyan.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outline
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -173,7 +191,7 @@ fun FastingScreen(
                             },
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (activeSession != null) NeonCyan else TextMuted,
+                            color = if (activeSession != null) NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant,
                             letterSpacing = 1.sp
                         )
                         HolographicStatBadge(
@@ -200,16 +218,16 @@ fun FastingScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column {
-                                Text("Started", fontSize = 11.sp, color = TextMuted)
+                                Text("Started", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(
                                     text = timeFormatter.format(Date(activeSession.startTime)),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = TextWhite
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                             Column(horizontalAlignment = Alignment.End) {
-                                Text("Planned End", fontSize = 11.sp, color = TextMuted)
+                                Text("Planned End", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 val endMillis = activeSession.plannedEndTime ?: (activeSession.startTime + activeSession.targetHours * 3600L * 1000L)
                                 Text(
                                     text = timeFormatter.format(Date(endMillis)),
@@ -279,7 +297,7 @@ fun FastingScreen(
                 text = "FASTING SCHEDULES",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextSubtle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -300,7 +318,7 @@ fun FastingScreen(
                     val isSelected = state.targetHours == hours && state.isOMAD == omad
                     GlassCard(
                         modifier = Modifier.width(135.dp),
-                        borderColor = if (isSelected) NeonCyan else GlassBorder,
+                        borderColor = if (isSelected) NeonCyan else MaterialTheme.colorScheme.outline,
                         borderWidth = if (isSelected) 1.5.dp else 1.dp,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
                         onClick = { viewModel.setSchedule(hours, omad) }
@@ -309,13 +327,13 @@ fun FastingScreen(
                             text = title,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) NeonCyan else TextWhite
+                            color = if (isSelected) NeonCyan else MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "${hours}h Fast / ${24 - hours}h Eat",
                             fontSize = 11.sp,
-                            color = TextMuted
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -325,7 +343,7 @@ fun FastingScreen(
                     val isSelected = state.targetHours == schedule.fastingHours
                     GlassCard(
                         modifier = Modifier.width(140.dp),
-                        borderColor = if (isSelected) NeonPurple else GlassBorder,
+                        borderColor = if (isSelected) NeonPurple else MaterialTheme.colorScheme.outline,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
                         onClick = { viewModel.setSchedule(schedule.fastingHours, schedule.fastingHours >= 23) }
                     ) {
@@ -338,19 +356,19 @@ fun FastingScreen(
                                 text = schedule.name,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isSelected) NeonPurple else TextWhite
+                                color = if (isSelected) NeonPurple else MaterialTheme.colorScheme.onSurface
                             )
                             IconButton(
                                 onClick = { viewModel.deleteSchedule(schedule) },
                                 modifier = Modifier.size(18.dp)
                             ) {
-                                Icon(Icons.Default.Delete, "Delete", tint = TextMuted, modifier = Modifier.size(14.dp))
+                                Icon(Icons.Default.Delete, "Delete", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
                             }
                         }
                         Text(
                             text = "${schedule.fastingHours}:${schedule.eatingHours}",
                             fontSize = 11.sp,
-                            color = TextMuted
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -365,7 +383,7 @@ fun FastingScreen(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Icons.Default.Add, "Add schedule", tint = NeonCyan, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text("Save Schedule", fontSize = 11.sp, color = TextWhite)
+                            Text("Save Schedule", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -378,7 +396,7 @@ fun FastingScreen(
                 text = "APPROXIMATE METABOLIC STAGES (EDUCATIONAL)",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextSubtle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -397,33 +415,76 @@ fun FastingScreen(
                     text = "FASTING HISTORY",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextSubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.sp
                 )
-                Row {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(
+                        onClick = { viewModel.setShowManualEntryDialog(true) },
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Icon(Icons.Default.Add, null, modifier = Modifier.size(14.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Log Past", fontSize = 11.sp)
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
                     HolographicStatBadge(label = "7-DAY", value = "${String.format(Locale.US, "%.1f", state.weeklyTotalHours)}h", accentColor = NeonCyan)
                     Spacer(modifier = Modifier.width(6.dp))
                     HolographicStatBadge(label = "30-DAY", value = "${String.format(Locale.US, "%.1f", state.monthlyTotalHours)}h", accentColor = NeonPurple)
                 }
             }
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedTextField(
+                value = state.searchQuery,
+                onValueChange = { viewModel.setSearchQuery(it) },
+                placeholder = { Text("Search notes or date...", fontSize = 13.sp) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val filters = listOf("ALL" to "All", "COMPLETED" to "Completed", "CANCELLED" to "Cancelled", "MANUAL" to "Manual")
+                items(filters) { (key, label) ->
+                    FilterChip(
+                        selected = state.historyFilter == key,
+                        onClick = { viewModel.setHistoryFilter(key) },
+                        label = { Text(label, fontSize = 11.sp) }
+                    )
+                }
+            }
         }
 
-        if (state.pastSessions.isEmpty()) {
+        val filteredHistory = state.pastSessions.filter { s ->
+            val matchesFilter = when (state.historyFilter) {
+                "COMPLETED" -> s.state == FastingState.COMPLETED
+                "CANCELLED" -> s.state == FastingState.CANCELLED
+                "MANUAL" -> s.isManualEntry
+                else -> true
+            }
+            val q = state.searchQuery.trim()
+            val matchesQuery = q.isEmpty() ||
+                s.notes.contains(q, ignoreCase = true) ||
+                FastingCalculator.formatInZone(s.startTime, s.timeZoneId, state.use24HourTime).contains(q, ignoreCase = true)
+            matchesFilter && matchesQuery
+        }
+
+        if (filteredHistory.isEmpty()) {
             item {
                 GlassCard {
                     Text(
-                        text = "No completed fasting sessions recorded yet.",
+                        text = if (state.pastSessions.isEmpty()) "No completed fasting sessions recorded yet." else "No matching fasting sessions.",
                         fontSize = 13.sp,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         } else {
-            items(state.pastSessions.take(15)) { session ->
-                val durationHrs = if (session.endTime != null && session.endTime > session.startTime) {
-                    (session.endTime - session.startTime) / 3600000.0
+            items(filteredHistory.take(30), key = { it.id }) { session ->
+                val durationMillis = if (session.endTime != null && session.endTime > session.startTime) {
+                    FastingCalculator.calculateDurationMillis(session.startTime, session.endTime)
                 } else {
-                    0.0
+                    0L
                 }
 
                 GlassCard {
@@ -432,31 +493,43 @@ fun FastingScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(
+                                    text = FastingCalculator.formatInZone(session.startTime, session.timeZoneId, state.use24HourTime),
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = if (session.isManualEntry) "MANUAL" else "TIMED",
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (session.isManualEntry) NeonPurple else NeonCyan,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background((if (session.isManualEntry) NeonPurple else NeonCyan).copy(alpha = 0.14f))
+                                        .padding(horizontal = 5.dp, vertical = 2.dp)
+                                )
+                            }
                             Text(
-                                text = dateFormatter.format(Date(session.startTime)),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextWhite
-                            )
-                            Text(
-                                text = "${timeFormatter.format(Date(session.startTime))} — ${if (session.endTime != null) timeFormatter.format(Date(session.endTime)) else "Stopped"}",
+                                text = "End: ${if (session.endTime != null) FastingCalculator.formatInZone(session.endTime, session.timeZoneId, state.use24HourTime) else "Stopped"} • ${session.timeZoneId}",
                                 fontSize = 11.sp,
-                                color = TextMuted
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             HolographicStatBadge(
-                                label = if (session.state == FastingState.COMPLETED) "COMPLETED" else "CANCELLED",
-                                value = "${String.format(Locale.US, "%.1f", durationHrs)}h / ${session.targetHours}h",
+                                label = if (session.state == FastingState.COMPLETED) "DONE" else "STOPPED",
+                                value = FastingCalculator.formatDurationSummary(durationMillis),
                                 accentColor = if (session.state == FastingState.COMPLETED) NeonGreen else NeonAmber
                             )
                             IconButton(onClick = { viewModel.setEditingSession(session) }) {
-                                Icon(Icons.Default.Edit, "Edit", tint = TextMuted, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.Edit, "Edit", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                             }
                             IconButton(onClick = { sessionToDelete = session }) {
-                                Icon(Icons.Default.Delete, "Delete", tint = TextMuted, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.Delete, "Delete", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                             }
                         }
                     }
@@ -465,7 +538,7 @@ fun FastingScreen(
                         Text(
                             text = "Notes: ${session.notes}",
                             fontSize = 11.sp,
-                            color = TextSubtle
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -476,13 +549,18 @@ fun FastingScreen(
             Spacer(modifier = Modifier.height(80.dp))
         }
     }
+    SnackbarHost(
+        hostState = snackbarHostState,
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp)
+    )
+    }
 
     // --- START FAST NOTES DIALOG ---
     if (showStartNotesDialog) {
         AlertDialog(
             onDismissRequest = { showStartNotesDialog = false },
-            containerColor = DarkNavyCard,
-            title = { Text("Start Fasting Session", color = TextWhite) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Start Fasting Session", color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column {
                     Text("Target: ${state.targetHours} Hours", color = NeonCyan, fontSize = 13.sp)
@@ -493,9 +571,9 @@ fun FastingScreen(
                         label = { Text("Optional Notes") },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = NeonElectricBlue,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = TextWhite,
-                            unfocusedTextColor = TextWhite
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                         )
                     )
                 }
@@ -510,7 +588,7 @@ fun FastingScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showStartNotesDialog = false }) {
-                    Text("Cancel", color = TextMuted)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -520,8 +598,8 @@ fun FastingScreen(
     if (showEndNotesDialog) {
         AlertDialog(
             onDismissRequest = { showEndNotesDialog = false },
-            containerColor = DarkNavyCard,
-            title = { Text("Complete Fasting Session", color = TextWhite) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Complete Fasting Session", color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column {
                     Text("Great job on your discipline!", color = NeonGreen, fontSize = 13.sp)
@@ -532,9 +610,9 @@ fun FastingScreen(
                         label = { Text("Session Notes / Reflections") },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = NeonElectricBlue,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = TextWhite,
-                            unfocusedTextColor = TextWhite
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                         )
                     )
                 }
@@ -549,7 +627,7 @@ fun FastingScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showEndNotesDialog = false }) {
-                    Text("Cancel", color = TextMuted)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -559,9 +637,9 @@ fun FastingScreen(
     sessionToDelete?.let { session ->
         AlertDialog(
             onDismissRequest = { sessionToDelete = null },
-            containerColor = DarkNavyCard,
-            title = { Text("Delete Fasting Entry", color = TextWhite) },
-            text = { Text("Are you sure you want to delete this recorded fasting session? This cannot be undone.", color = TextMuted) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Delete Fasting Entry", color = MaterialTheme.colorScheme.onSurface) },
+            text = { Text("Are you sure you want to delete this recorded fasting session? This cannot be undone.", color = MaterialTheme.colorScheme.onSurfaceVariant) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deletePastSession(session)
@@ -572,7 +650,7 @@ fun FastingScreen(
             },
             dismissButton = {
                 TextButton(onClick = { sessionToDelete = null }) {
-                    Text("Cancel", color = TextMuted)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -586,8 +664,8 @@ fun FastingScreen(
 
         AlertDialog(
             onDismissRequest = { showSaveScheduleDialog = false },
-            containerColor = DarkNavyCard,
-            title = { Text("Save Custom Schedule", color = TextWhite) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Save Custom Schedule", color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
@@ -596,9 +674,9 @@ fun FastingScreen(
                         label = { Text("Schedule Name (e.g., Weekend Fast)") },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = NeonPurple,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = TextWhite,
-                            unfocusedTextColor = TextWhite
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                         )
                     )
                     OutlinedTextField(
@@ -607,9 +685,9 @@ fun FastingScreen(
                         label = { Text("Fasting Hours") },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = NeonPurple,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = TextWhite,
-                            unfocusedTextColor = TextWhite
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                         )
                     )
                     OutlinedTextField(
@@ -618,9 +696,9 @@ fun FastingScreen(
                         label = { Text("Eating Window Hours") },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = NeonPurple,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = TextWhite,
-                            unfocusedTextColor = TextWhite
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                         )
                     )
                 }
@@ -639,7 +717,7 @@ fun FastingScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showSaveScheduleDialog = false }) {
-                    Text("Cancel", color = TextMuted)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -647,54 +725,143 @@ fun FastingScreen(
 
     // --- EDIT PAST SESSION DIALOG ---
     state.editingSession?.let { session ->
-        var editNotes by remember { mutableStateOf(session.notes) }
-        var editTargetHours by remember { mutableStateOf(session.targetHours.toString()) }
+        var editStartMillis by remember(session.id) { mutableStateOf(session.startTime) }
+        var editEndMillis by remember(session.id) { mutableStateOf(session.endTime ?: (session.startTime + session.targetHours * 3600000L)) }
+        var editNotes by remember(session.id) { mutableStateOf(session.notes) }
+        var editTargetHours by remember(session.id) { mutableStateOf(session.targetHours.toString()) }
 
         AlertDialog(
-            onDismissRequest = { viewModel.setEditingSession(null) },
-            containerColor = DarkNavyCard,
-            title = { Text("Edit Fasting Session", color = TextWhite) },
+            onDismissRequest = {
+                viewModel.clearValidationError()
+                viewModel.setEditingSession(null)
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Edit Fasting Session", color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Session: ${dateFormatter.format(Date(session.startTime))}", color = NeonCyan, fontSize = 12.sp)
+                    GlassCard(onClick = {
+                        val c = Calendar.getInstance().apply { timeInMillis = editStartMillis }
+                        DatePickerDialog(context, { _, y, m, d ->
+                            TimePickerDialog(context, { _, hh, mm ->
+                                c.set(y, m, d, hh, mm, 0)
+                                editStartMillis = c.timeInMillis
+                                viewModel.clearValidationError()
+                            }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), state.use24HourTime).show()
+                        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
+                    }) {
+                        Text("Start: ${dateFormatter.format(Date(editStartMillis))} ${timeFormatter.format(Date(editStartMillis))}", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+                    }
+                    GlassCard(onClick = {
+                        val c = Calendar.getInstance().apply { timeInMillis = editEndMillis }
+                        DatePickerDialog(context, { _, y, m, d ->
+                            TimePickerDialog(context, { _, hh, mm ->
+                                c.set(y, m, d, hh, mm, 0)
+                                editEndMillis = c.timeInMillis
+                                viewModel.clearValidationError()
+                            }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), state.use24HourTime).show()
+                        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
+                    }) {
+                        Text("End: ${dateFormatter.format(Date(editEndMillis))} ${timeFormatter.format(Date(editEndMillis))}", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+                    }
                     OutlinedTextField(
                         value = editTargetHours,
                         onValueChange = { editTargetHours = it },
                         label = { Text("Planned Target Hours") },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = NeonElectricBlue,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = TextWhite,
-                            unfocusedTextColor = TextWhite
-                        )
+                        singleLine = true
                     )
                     OutlinedTextField(
                         value = editNotes,
                         onValueChange = { editNotes = it },
-                        label = { Text("Session Notes") },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = NeonElectricBlue,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = TextWhite,
-                            unfocusedTextColor = TextWhite
-                        )
+                        label = { Text("Session Notes") }
                     )
+                    state.validationError?.let { err ->
+                        Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                    }
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     val updatedHours = editTargetHours.toIntOrNull() ?: session.targetHours
                     viewModel.updatePastSession(
-                        session.copy(targetHours = updatedHours, notes = editNotes)
+                        session.copy(
+                            startTime = editStartMillis,
+                            endTime = editEndMillis,
+                            targetHours = updatedHours,
+                            notes = editNotes
+                        )
                     )
-                    viewModel.setEditingSession(null)
                 }) {
-                    Text("Save Changes", color = NeonCyan)
+                    Text("Save Changes", color = MaterialTheme.colorScheme.primary)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.setEditingSession(null) }) {
-                    Text("Cancel", color = TextMuted)
+                TextButton(onClick = {
+                    viewModel.clearValidationError()
+                    viewModel.setEditingSession(null)
+                }) {
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        )
+    }
+
+    // --- LOG MANUAL PAST FAST DIALOG ---
+    if (state.showManualEntryDialog) {
+        var manualEndMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+        var manualStartMillis by remember { mutableStateOf(System.currentTimeMillis() - 16 * 3600000L) }
+        var manualNotes by remember { mutableStateOf("") }
+
+        AlertDialog(
+            onDismissRequest = { viewModel.setShowManualEntryDialog(false) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Log Past Fasting Session", color = MaterialTheme.colorScheme.onSurface) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Enter a completed fast from earlier. Marked as Manual Entry.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    GlassCard(onClick = {
+                        val c = Calendar.getInstance().apply { timeInMillis = manualStartMillis }
+                        DatePickerDialog(context, { _, y, m, d ->
+                            TimePickerDialog(context, { _, hh, mm ->
+                                c.set(y, m, d, hh, mm, 0)
+                                manualStartMillis = c.timeInMillis
+                                viewModel.clearValidationError()
+                            }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), state.use24HourTime).show()
+                        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
+                    }) {
+                        Text("Start: ${dateFormatter.format(Date(manualStartMillis))} ${timeFormatter.format(Date(manualStartMillis))}", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+                    }
+                    GlassCard(onClick = {
+                        val c = Calendar.getInstance().apply { timeInMillis = manualEndMillis }
+                        DatePickerDialog(context, { _, y, m, d ->
+                            TimePickerDialog(context, { _, hh, mm ->
+                                c.set(y, m, d, hh, mm, 0)
+                                manualEndMillis = c.timeInMillis
+                                viewModel.clearValidationError()
+                            }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), state.use24HourTime).show()
+                        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
+                    }) {
+                        Text("End: ${dateFormatter.format(Date(manualEndMillis))} ${timeFormatter.format(Date(manualEndMillis))}", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+                    }
+                    OutlinedTextField(
+                        value = manualNotes,
+                        onValueChange = { manualNotes = it },
+                        label = { Text("Optional Notes") }
+                    )
+                    state.validationError?.let { err ->
+                        Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.addManualSession(manualStartMillis, manualEndMillis, manualNotes)
+                }) {
+                    Text("Save Session", color = MaterialTheme.colorScheme.primary)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.setShowManualEntryDialog(false) }) {
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -707,11 +874,11 @@ fun FastingScreen(
 
         AlertDialog(
             onDismissRequest = { viewModel.setShowCustomTimeDialog(false) },
-            containerColor = DarkNavyCard,
-            title = { Text("Configure Custom Times", color = TextWhite) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Configure Custom Times", color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Select independent starting and ending timestamps for your fast.", color = TextMuted, fontSize = 12.sp)
+                    Text("Select independent starting and ending timestamps for your fast.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
 
                     // Start time picker trigger
                     GlassCard(
@@ -727,7 +894,7 @@ fun FastingScreen(
                             }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
                         }
                     ) {
-                        Text("Start Date & Time:", fontSize = 11.sp, color = TextMuted)
+                        Text("Start Date & Time:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(SimpleDateFormat("MMM d, yyyy  hh:mm a", Locale.US).format(Date(startMillis)), fontSize = 13.sp, color = NeonCyan)
                     }
 
@@ -745,7 +912,7 @@ fun FastingScreen(
                             }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
                         }
                     ) {
-                        Text("Planned End Date & Time:", fontSize = 11.sp, color = TextMuted)
+                        Text("Planned End Date & Time:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(SimpleDateFormat("MMM d, yyyy  hh:mm a", Locale.US).format(Date(endMillis)), fontSize = 13.sp, color = NeonElectricBlue)
                     }
 
@@ -763,7 +930,7 @@ fun FastingScreen(
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.setShowCustomTimeDialog(false) }) {
-                    Text("Cancel", color = TextMuted)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -820,7 +987,7 @@ fun FastingLiveTimerWidget(
                     text = timerString,
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Black,
-                    color = TextWhite,
+                    color = MaterialTheme.colorScheme.onSurface,
                     letterSpacing = 1.sp
                 )
                 Text(
@@ -832,7 +999,7 @@ fun FastingLiveTimerWidget(
                 Text(
                     text = "${remainingHours}h ${remainingMinutes}m remaining",
                     fontSize = 10.sp,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -862,7 +1029,7 @@ fun EducationalStagesList(
             val borderColor = when {
                 stage.isCurrent -> NeonCyan
                 stage.isCompleted -> NeonGreen.copy(alpha = 0.5f)
-                else -> GlassBorder
+                else -> MaterialTheme.colorScheme.outline
             }
 
             GlassCard(
@@ -891,7 +1058,7 @@ fun EducationalStagesList(
                             color = when {
                                 stage.isCompleted -> NeonGreen
                                 stage.isCurrent -> NeonCyan
-                                else -> TextMuted
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
                             }
                         )
                     }
@@ -907,7 +1074,7 @@ fun EducationalStagesList(
                                 text = "${stage.rangeText}: ${stage.title}",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (stage.isCurrent) NeonCyan else TextWhite
+                                color = if (stage.isCurrent) NeonCyan else MaterialTheme.colorScheme.onSurface
                             )
                             if (stage.isCurrent) {
                                 Text(
@@ -921,7 +1088,7 @@ fun EducationalStagesList(
                         Text(
                             text = stage.description,
                             fontSize = 10.sp,
-                            color = TextMuted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 14.sp
                         )
                     }

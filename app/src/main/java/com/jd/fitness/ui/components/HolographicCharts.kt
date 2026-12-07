@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -36,14 +37,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jd.fitness.ui.theme.DeepBlackNavy
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
 import java.util.Locale
 
 @Composable
@@ -62,7 +59,7 @@ fun WeightLineChart(
         ) {
             Text(
                 text = "No weight logs recorded yet.",
-                color = TextMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp
             )
         }
@@ -95,7 +92,7 @@ fun WeightLineChart(
                 Text(
                     text = selected.first,
                     fontSize = 12.sp,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -205,7 +202,7 @@ fun StepBarChart(
                 .height(160.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = "No step data available", color = TextMuted, fontSize = 13.sp)
+            Text(text = "No step data available", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
         }
         return
     }
@@ -227,7 +224,7 @@ fun StepBarChart(
             Text(
                 text = "Health Connect Sync",
                 fontSize = 11.sp,
-                color = TextSubtle
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
@@ -286,7 +283,7 @@ fun StepBarChart(
                 Text(
                     text = label.takeLast(5),
                     fontSize = 10.sp,
-                    color = TextMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -328,14 +325,14 @@ fun WeeklyConsistencyHeatmap(
                         text = if (score > 0f) "${score.toInt()}%" else "—",
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (score > 0f) DeepBlackNavy else TextSubtle
+                        color = if (score > 0f) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = day,
                     fontSize = 11.sp,
-                    color = TextMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.SemiBold
                 )
             }
