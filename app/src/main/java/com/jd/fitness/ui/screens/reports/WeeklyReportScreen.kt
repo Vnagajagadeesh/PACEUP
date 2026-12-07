@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.reports
 
+import androidx.compose.material3.MaterialTheme
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -50,17 +51,11 @@ import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.NeonProgressBar
 import com.jd.fitness.ui.components.SubScreenHeader
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
 import java.util.Locale
 
 @Composable
@@ -77,7 +72,7 @@ fun WeeklyReportScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -103,7 +98,7 @@ fun WeeklyReportScreen(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (isSelected) NeonElectricBlue else DarkNavyCard)
+                                .background(if (isSelected) NeonElectricBlue else MaterialTheme.colorScheme.surface)
                                 .clickable { viewModel.selectReport(r) }
                                 .padding(horizontal = 12.dp, vertical = 6.dp)
                         ) {
@@ -111,7 +106,7 @@ fun WeeklyReportScreen(
                                 text = "${r.weekStartDate} to ${r.weekEndDate}",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isSelected) DeepBlackNavy else TextWhite
+                                color = if (isSelected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -125,7 +120,7 @@ fun WeeklyReportScreen(
                     Text(
                         text = "Calculating and gathering weekly intelligence from your records...",
                         fontSize = 13.sp,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -152,7 +147,7 @@ fun WeeklyReportScreen(
                                 text = "${report.overallHabitPercentage.toInt()}% Compliance",
                                 fontSize = 24.sp,
                                 fontWeight = FontWeight.Black,
-                                color = TextWhite
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
@@ -184,11 +179,11 @@ fun WeeklyReportScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("Best Habit", fontSize = 10.sp, color = TextMuted)
+                            Text("Best Habit", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(report.bestHabitTitle, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = NeonGreen)
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("Needs Attention", fontSize = 10.sp, color = TextMuted)
+                            Text("Needs Attention", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(report.worstHabitTitle, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = NeonAmber)
                         }
                     }
@@ -201,7 +196,7 @@ fun WeeklyReportScreen(
                     text = "PERFORMANCE METRICS",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextSubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.sp
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -214,20 +209,20 @@ fun WeeklyReportScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, tint = NeonCyan, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Avg Steps", fontSize = 11.sp, color = TextMuted)
+                            Text("Avg Steps", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("${report.averageDailySteps}", fontSize = 18.sp, fontWeight = FontWeight.Black, color = TextWhite)
+                        Text("${report.averageDailySteps}", fontSize = 18.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                     }
 
                     GlassCard(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.FitnessCenter, null, tint = NeonGreen, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Workouts", fontSize = 11.sp, color = TextMuted)
+                            Text("Workouts", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("${report.totalWorkouts}", fontSize = 18.sp, fontWeight = FontWeight.Black, color = TextWhite)
+                        Text("${report.totalWorkouts}", fontSize = 18.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
 
@@ -241,20 +236,20 @@ fun WeeklyReportScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Face, null, tint = NeonPurple, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Skincare", fontSize = 11.sp, color = TextMuted)
+                            Text("Skincare", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("${report.skincareRate.toInt()}%", fontSize = 18.sp, fontWeight = FontWeight.Black, color = TextWhite)
+                        Text("${report.skincareRate.toInt()}%", fontSize = 18.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                     }
 
                     GlassCard(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.SelfImprovement, null, tint = NeonAmber, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Rest Days", fontSize = 11.sp, color = TextMuted)
+                            Text("Rest Days", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("${report.restDaysCount}", fontSize = 18.sp, fontWeight = FontWeight.Black, color = TextWhite)
+                        Text("${report.restDaysCount}", fontSize = 18.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }
@@ -266,7 +261,7 @@ fun WeeklyReportScreen(
                         text = "ACTIONABLE SUGGESTIONS FOR NEXT WEEK",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextSubtle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         letterSpacing = 1.sp
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -284,7 +279,7 @@ fun WeeklyReportScreen(
                                     Text(
                                         text = "${idx + 1}. $sug",
                                         fontSize = 12.sp,
-                                        color = TextWhite,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         lineHeight = 16.sp
                                     )
                                 }

@@ -67,7 +67,11 @@ class SupabaseManager(
             plannerTasks = database.plannerDao().getAllTasksOnce(),
             achievementRecords = database.achievementDao().getAllAchievementsOnce(),
             weeklyReports = database.weeklyReportDao().getAllReportsOnce(),
-            journalEntries = database.journalDao().getAllEntriesOnce(),
+            journalEntries = if (preferencesRepository.preferencesFlow.first().isJournalCloudSyncEnabled) {
+                database.journalDao().getAllEntriesOnce()
+            } else {
+                emptyList()
+            },
             coachInsights = database.coachDao().getRecentInsights(30).first(),
             savedMotivation = database.motivationDao().getAllQuotesOnce()
         )
@@ -139,6 +143,9 @@ class SupabaseManager(
         }
 
         val baseUrl = prefs.supabaseUrl.trimEnd('/')
+        if (!baseUrl.startsWith("https://", ignoreCase = true)) {
+            return@withContext SyncResult.Error("Insecure URL rejected. Supabase URL must use HTTPS.")
+        }
         val anonKey = prefs.supabaseAnonKey.trim()
         val accessToken = prefs.supabaseAccessToken.trim()
         val userId = prefs.supabaseAuthUserId.trim()
@@ -170,13 +177,14 @@ class SupabaseManager(
                 .post(bodyJson.toRequestBody("application/json".toMediaType()))
                 .build()
 
-            val response = httpClient.newCall(request).execute()
-            if (response.isSuccessful) {
-                val now = System.currentTimeMillis()
-                preferencesRepository.updateLastSyncTime(now)
-                SyncResult.Success("Cloud backup successful to table season10_progress", now)
-            } else {
-                SyncResult.Error("Cloud error (${response.code}): ${response.message}")
+            httpClient.newCall(request).execute().use { response ->
+                if (response.isSuccessful) {
+                    val now = System.currentTimeMillis()
+                    preferencesRepository.updateLastSyncTime(now)
+                    SyncResult.Success("Cloud backup successful to table season10_progress", now)
+                } else {
+                    SyncResult.Error("Cloud error (${response.code}): ${response.message}")
+                }
             }
         } catch (e: Exception) {
             SyncResult.Error("Network error during sync: ${e.localizedMessage ?: "Unknown error"}")
@@ -196,6 +204,9 @@ class SupabaseManager(
         }
 
         val baseUrl = prefs.supabaseUrl.trimEnd('/')
+        if (!baseUrl.startsWith("https://", ignoreCase = true)) {
+            return@withContext SyncResult.Error("Insecure URL rejected. Supabase URL must use HTTPS.")
+        }
         val anonKey = prefs.supabaseAnonKey.trim()
         val accessToken = prefs.supabaseAccessToken.trim()
         val userId = prefs.supabaseAuthUserId.trim()
@@ -211,25 +222,26 @@ class SupabaseManager(
                 .get()
                 .build()
 
-            val response = httpClient.newCall(request).execute()
-            if (!response.isSuccessful) {
-                return@withContext SyncResult.Error("Cloud fetch failed (${response.code}): ${response.message}")
+            httpClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    return@withContext SyncResult.Error("Cloud fetch failed (${response.code}): ${response.message}")
+                }
+
+                val body = response.body?.string() ?: ""
+                if (body.isBlank() || body == "[]") {
+                    return@withContext SyncResult.Error("No existing backup found on cloud for user $userId.")
+                }
+
+                val rows = json.decodeFromString<List<Season10CloudRow>>(body)
+                val latestRow = rows.firstOrNull() ?: return@withContext SyncResult.Error("Empty record returned from cloud.")
+
+                val payload = json.decodeFromString<SyncPayload>(latestRow.data)
+                applyPayloadToDatabase(payload)
+
+                val now = System.currentTimeMillis()
+                preferencesRepository.updateLastSyncTime(now)
+                SyncResult.Success("Successfully restored ${payload.habits.size} habits & ${payload.habitLogs.size} logs from cloud.", now)
             }
-
-            val body = response.body?.string() ?: ""
-            if (body.isBlank() || body == "[]") {
-                return@withContext SyncResult.Error("No existing backup found on cloud for user $userId.")
-            }
-
-            val rows = json.decodeFromString<List<Season10CloudRow>>(body)
-            val latestRow = rows.firstOrNull() ?: return@withContext SyncResult.Error("Empty record returned from cloud.")
-
-            val payload = json.decodeFromString<SyncPayload>(latestRow.data)
-            applyPayloadToDatabase(payload)
-
-            val now = System.currentTimeMillis()
-            preferencesRepository.updateLastSyncTime(now)
-            SyncResult.Success("Successfully restored ${payload.habits.size} habits & ${payload.habitLogs.size} logs from cloud.", now)
         } catch (e: Exception) {
             SyncResult.Error("Error parsing cloud restore: ${e.localizedMessage ?: "Unknown error"}")
         }

@@ -19,8 +19,12 @@ data class FastingEntity(
     val endTime: Long? = null, // epoch millis when completed/stopped
     val plannedStartTime: Long = startTime,
     val plannedEndTime: Long? = null,
-    val targetHours: Int = 16, // 16, 18, 20, 23 (OMAD) or custom
+    val targetHours: Int = 16, // 12, 14, 16, 18, 20, 23 or custom
     val isOMAD: Boolean = false,
     val state: FastingState = FastingState.ACTIVE,
-    val notes: String = ""
+    val notes: String = "",
+    val timeZoneId: String = "UTC",
+    val isManualEntry: Boolean = false,
+    val createdAt: Long = startTime,
+    val updatedAt: Long = endTime ?: startTime
 )

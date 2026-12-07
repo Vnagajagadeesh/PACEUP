@@ -43,8 +43,14 @@ data class FastingUiState(
     val isUnderageNoticeAccepted: Boolean = false,
     val showScheduleDialog: Boolean = false,
     val showCustomTimeDialog: Boolean = false,
+    val showManualEntryDialog: Boolean = false,
     val showMealDialog: Boolean = false,
     val editingSession: FastingEntity? = null,
+    val searchQuery: String = "",
+    val historyFilter: String = "ALL", // ALL, COMPLETED, CANCELLED, MANUAL
+    val validationError: String? = null,
+    val lastDeletedSession: FastingEntity? = null,
+    val use24HourTime: Boolean = true,
     val weeklyTotalHours: Float = 0f,
     val monthlyTotalHours: Float = 0f
 )
@@ -118,10 +124,12 @@ class FastingViewModel(
 
         // Preferences
         viewModelScope.launch {
-            val prefs = preferencesRepository.preferencesFlow.first()
-            _uiState.value = _uiState.value.copy(
-                isUnderageNoticeAccepted = prefs.isUnderageNoticeAccepted
-            )
+            preferencesRepository.preferencesFlow.collect { prefs ->
+                _uiState.value = _uiState.value.copy(
+                    isUnderageNoticeAccepted = prefs.isUnderageNoticeAccepted,
+                    use24HourTime = prefs.use24HourTime
+                )
+            }
         }
     }
 
@@ -223,16 +231,84 @@ class FastingViewModel(
         }
     }
 
-    fun updatePastSession(session: FastingEntity) {
+    fun addManualSession(startMillis: Long, endMillis: Long, notes: String): Boolean {
+        val validation = FastingCalculator.validateInterval(startMillis, endMillis)
+        if (validation is FastingIntervalValidation.Invalid) {
+            _uiState.value = _uiState.value.copy(validationError = validation.reason)
+            return false
+        }
+        val allSessions = _uiState.value.pastSessions + listOfNotNull(_uiState.value.activeSession)
+        if (FastingCalculator.hasOverlap(startMillis, endMillis, allSessions)) {
+            _uiState.value = _uiState.value.copy(validationError = "This interval overlaps an existing fasting session.")
+            return false
+        }
+        val targetHours = ((endMillis - startMillis) / 3600000.0).toInt().coerceAtLeast(1)
+        viewModelScope.launch {
+            repository.addManualFastingSession(
+                startTime = startMillis,
+                endTime = endMillis,
+                targetHours = targetHours,
+                notes = notes
+            )
+            _uiState.value = _uiState.value.copy(
+                showManualEntryDialog = false,
+                validationError = null
+            )
+        }
+        return true
+    }
+
+    fun updatePastSession(session: FastingEntity): Boolean {
+        val validation = FastingCalculator.validateInterval(session.startTime, session.endTime)
+        if (validation is FastingIntervalValidation.Invalid) {
+            _uiState.value = _uiState.value.copy(validationError = validation.reason)
+            return false
+        }
+        val allSessions = _uiState.value.pastSessions + listOfNotNull(_uiState.value.activeSession)
+        if (FastingCalculator.hasOverlap(session.startTime, session.endTime, allSessions, excludeSessionId = session.id)) {
+            _uiState.value = _uiState.value.copy(validationError = "Edited interval overlaps another fasting session.")
+            return false
+        }
         viewModelScope.launch {
             repository.updateFastingSession(session)
+            _uiState.value = _uiState.value.copy(editingSession = null, validationError = null)
         }
+        return true
     }
 
     fun deletePastSession(session: FastingEntity) {
         viewModelScope.launch {
             repository.deleteFastingSession(session)
+            _uiState.value = _uiState.value.copy(lastDeletedSession = session)
         }
+    }
+
+    fun undoDeleteSession() {
+        val deleted = _uiState.value.lastDeletedSession ?: return
+        viewModelScope.launch {
+            repository.restoreFastingSession(deleted)
+            _uiState.value = _uiState.value.copy(lastDeletedSession = null)
+        }
+    }
+
+    fun clearLastDeleted() {
+        _uiState.value = _uiState.value.copy(lastDeletedSession = null)
+    }
+
+    fun clearValidationError() {
+        _uiState.value = _uiState.value.copy(validationError = null)
+    }
+
+    fun setSearchQuery(query: String) {
+        _uiState.value = _uiState.value.copy(searchQuery = query)
+    }
+
+    fun setHistoryFilter(filter: String) {
+        _uiState.value = _uiState.value.copy(historyFilter = filter)
+    }
+
+    fun setShowManualEntryDialog(show: Boolean) {
+        _uiState.value = _uiState.value.copy(showManualEntryDialog = show, validationError = null)
     }
 
     fun setEditingSession(session: FastingEntity?) {

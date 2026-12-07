@@ -1,22 +1,27 @@
 package com.jd.fitness.ui.screens.analytics
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,15 +31,11 @@ import com.jd.fitness.ui.components.NeonProgressBar
 import com.jd.fitness.ui.components.StepBarChart
 import com.jd.fitness.ui.components.WeeklyConsistencyHeatmap
 import com.jd.fitness.ui.components.WeightLineChart
-import com.jd.fitness.ui.theme.DeepBlackNavy
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
 import java.util.Locale
 
 import com.jd.fitness.ui.components.SubScreenHeader
@@ -51,7 +52,7 @@ fun AnalyticsScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -106,7 +107,7 @@ fun AnalyticsScreen(
                         text = "WEEKLY CONSISTENCY OVERVIEW",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextSubtle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         letterSpacing = 1.sp
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -122,7 +123,7 @@ fun AnalyticsScreen(
                     text = "BODY WEIGHT HISTORY TREND",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextSubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.sp
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -137,11 +138,64 @@ fun AnalyticsScreen(
                     text = "STEP PERFORMANCE (HEALTH CONNECT)",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextSubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.sp
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 StepBarChart(stepDays = state.stepTrend)
+            }
+        }
+
+        // 30-Day Consistency Heatmap
+        if (state.monthlyHeatmap.isNotEmpty()) {
+            item {
+                GlassCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "30-DAY CONSISTENCY HEATMAP",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            letterSpacing = 1.sp
+                        )
+                        Text(
+                            text = "${state.monthlyConsistencyScore.toInt()}% avg",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    val rows = state.monthlyHeatmap.chunked(6)
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        rows.forEach { rowItems ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                rowItems.forEach { (_, pct) ->
+                                    val alpha = when {
+                                        pct >= 80f -> 0.95f
+                                        pct >= 50f -> 0.60f
+                                        pct > 0f -> 0.30f
+                                        else -> 0.08f
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .aspectRatio(1.4f)
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = alpha))
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -151,7 +205,7 @@ fun AnalyticsScreen(
                 text = "HABIT DISCIPLINE BREAKDOWN",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextSubtle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp
             )
         }
@@ -167,7 +221,7 @@ fun AnalyticsScreen(
                         text = item.habit.title,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = TextWhite
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "${item.completedDays} days",

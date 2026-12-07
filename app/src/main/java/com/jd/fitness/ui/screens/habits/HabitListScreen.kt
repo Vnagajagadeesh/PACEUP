@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.habits
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -45,19 +46,12 @@ import com.jd.fitness.data.local.entity.HabitCategory
 import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.NeonProgressBar
-import com.jd.fitness.ui.theme.DarkNavySurface
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.HolographicButtonGradient
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
-
 import com.jd.fitness.ui.components.SubScreenHeader
 
 @Composable
@@ -77,14 +71,14 @@ fun HabitListScreen(
             FloatingActionButton(
                 onClick = { viewModel.openAddHabit() },
                 containerColor = NeonElectricBlue,
-                contentColor = DeepBlackNavy,
+                contentColor = MaterialTheme.colorScheme.background,
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.padding(bottom = 60.dp)
             ) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = "Add Habit")
             }
         },
-        containerColor = DeepBlackNavy
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         LazyColumn(
             modifier = Modifier
@@ -119,14 +113,14 @@ fun HabitListScreen(
                             text = if (state.isToday) "TODAY" else state.selectedDate,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (state.isToday) NeonCyan else TextMuted,
+                            color = if (state.isToday) NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant,
                             letterSpacing = 1.sp
                         )
                         Text(
                             text = state.selectedDateDisplay,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextWhite
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
@@ -150,13 +144,13 @@ fun HabitListScreen(
                                 text = "DAILY SCORE",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = TextSubtle
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = "${sum?.completedHabits ?: 0} / ${sum?.totalHabits ?: 13} Habits",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Black,
-                                color = TextWhite
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         HolographicStatBadge(
@@ -201,7 +195,7 @@ fun HabitListScreen(
                 val isChecked = item.isCompleted
 
                 GlassCard(
-                    borderColor = if (isChecked) NeonGreen.copy(alpha = 0.4f) else GlassBorder,
+                    borderColor = if (isChecked) NeonGreen.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outline,
                     borderWidth = if (isChecked) 1.2.dp else 0.8.dp,
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
                     onClick = { viewModel.toggleHabit(habit.id, !isChecked) }
@@ -215,8 +209,8 @@ fun HabitListScreen(
                             onCheckedChange = { viewModel.toggleHabit(habit.id, it) },
                             colors = CheckboxDefaults.colors(
                                 checkedColor = NeonGreen,
-                                uncheckedColor = TextSubtle,
-                                checkmarkColor = DeepBlackNavy
+                                uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                checkmarkColor = MaterialTheme.colorScheme.background
                             )
                         )
 
@@ -228,7 +222,7 @@ fun HabitListScreen(
                                     text = habit.title,
                                     fontSize = 15.sp,
                                     fontWeight = if (isChecked) FontWeight.Normal else FontWeight.SemiBold,
-                                    color = if (isChecked) TextMuted else TextWhite
+                                    color = if (isChecked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
                                 )
                                 if (habit.isPrivate) {
                                     Spacer(modifier = Modifier.width(6.dp))
@@ -245,7 +239,7 @@ fun HabitListScreen(
                                 Text(
                                     text = habit.description,
                                     fontSize = 12.sp,
-                                    color = TextSubtle
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
 
@@ -263,7 +257,7 @@ fun HabitListScreen(
                                         HabitCategory.FITNESS -> NeonGreen
                                         HabitCategory.NUTRITION -> NeonElectricBlue
                                         HabitCategory.MINDSET -> NeonPurple
-                                        HabitCategory.CUSTOM -> TextMuted
+                                        HabitCategory.CUSTOM -> MaterialTheme.colorScheme.onSurfaceVariant
                                     }
                                 )
                                 if (habit.isSkincareSpecific) {
@@ -283,7 +277,7 @@ fun HabitListScreen(
                             Icon(
                                 imageVector = Icons.Default.Edit,
                                 contentDescription = "Edit Habit",
-                                tint = TextSubtle,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -316,8 +310,8 @@ private fun CategoryChip(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(if (isSelected) NeonElectricBlue.copy(alpha = 0.2f) else DarkNavySurface)
-            .border(1.dp, if (isSelected) NeonElectricBlue else GlassBorder, RoundedCornerShape(10.dp))
+            .background(if (isSelected) NeonElectricBlue.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, if (isSelected) NeonElectricBlue else MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp)
     ) {
@@ -325,7 +319,7 @@ private fun CategoryChip(
             text = title,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
-            color = if (isSelected) NeonElectricBlue else TextMuted
+            color = if (isSelected) NeonElectricBlue else MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

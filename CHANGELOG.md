@@ -1,23 +1,52 @@
-# Changelog — FITNESS 1.0 — THE BEGINNING
+# Changelog
 
-All notable changes to this project will be documented in this file.
+All notable changes to **Cadence** (formerly FITNESS) are documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [2.0.0] — 2026-12-07 (Public Release)
+
+### Brand & Design
+- Rebranded application to **Cadence — Personal Wellness & Discipline** with new vector launcher icon, adaptive monochrome icon, and refined UI typography.
+- Preserved application ID (`com.jd.fitness`) and signing identity for seamless in-place upgrades from `1.x`.
+
+### Themes & Customization
+- Added full multi-theme support: **System Default**, **Light**, **Dark**, and **AMOLED Black**.
+- Added 6 accent color palettes: **Cobalt Blue**, **Emerald**, **Violet**, **Amber**, **Coral**, and **System Dynamic** (Android 12+).
+- Added **Metric (kg/km)** and **Imperial (lb/mi)** unit system support plus 12/24-hour time format toggle.
+- Updated all screens, dialogs, navigation bars, and cards to read from `MaterialTheme.colorScheme`.
+
+### Universal Onboarding & Privacy
+- Added 3-step first-launch onboarding (`OnboardingScreen`) with optional display name, theme/unit selection, and optional module toggles.
+- Made **Fasting Tracker** optional and disabled by default for new users.
+- **Removed Alcohol and Smoking trackers** completely from default habit templates, legacy migration mappings, and active database records via safe `MIGRATION_2_3`.
+
+### Custom Fasting Tracker 3.0
+- Added `timeZoneId`, `isManualEntry`, `createdAt`, and `updatedAt` to `fasting_sessions` via `MIGRATION_2_3`.
+- Added **Log Past Fasting Session** modal with independent Start and End date/time pickers.
+- Upgraded **Edit Fasting Session** modal to allow editing start date/time, end date/time, target hours, and notes.
+- Added interval validation (preventing negative durations, zero durations, and >168h bounds) and overlap detection.
+- Added search bar, status filter chips (`All`, `Completed`, `Cancelled`, `Manual`), `MANUAL`/`TIMED` badges, and **Undo** snackbar on delete.
+
+### Reliability, Health Connect & Analytics
+- Fixed Health Connect step fallback interval deduplication (`HealthConnectManager.deduplicateStepIntervals`) to merge overlapping multi-source intervals instead of double-counting.
+- Added Health Connect `SleepSessionRecord` (`READ_SLEEP`) and `ExerciseSessionRecord` (`READ_EXERCISE`) read support with graceful permission-denied fallbacks.
+- Added Metric/Imperial (`kg` / `lb`) unit conversion across `WeightViewModel` and `WeightScreen` (display, averages, chart, and entry dialog).
+- Fixed OkHttp response closing (`.use {}`) in `SupabaseManager` backup and restore calls.
+- Added 30-day Consistency Heatmap and live per-habit 30-day completion metrics in `AnalyticsScreen` / `AnalyticsViewModel`.
+- Enhanced `FitnessRepository.generateAdaptiveCoachInsight` with 7-day vs 30-day consistency comparison.
+- Enabled Room `exportSchema = true` (`app/schemas/com.jd.fitness.data.local.FitnessDatabase/3.json`).
+
+### Security & Quality
+- Disabled `android:allowBackup` and `usesCleartextTraffic` in `AndroidManifest.xml`; removed `USE_EXACT_ALARM`.
+- Added hardware-backed `AndroidKeyStore` AES-256-GCM encryption (`KeystoreHelper`) for stored Supabase anon keys.
+- Hardened `SupabaseManager` with `https://` enforcement, `kotlinx.serialization` request bodies, URL-encoded queries, and opt-in-only journal sync.
+- Replaced raw SQL string interpolation in `BackupManager.restoreNativeBackup` with parameterized Room DAO calls, and updated `LegacyMigrationManager` to recognize `Cadence` backups.
+- Hardened `NotificationReceiver` with `goAsync()` lifecycle handling and explicit Android 13+ `POST_NOTIFICATIONS` permission check.
+- Added GitHub Actions CI workflow (`.github/workflows/android-ci.yml`) and issue templates.
 
 ---
 
-## [1.0.0] - 2026-11-08
+## [1.2.0] — 2026-11-12
+- Added Fasting Tracker 2.0, Recovery Centre, My Daily Plan, Discipline Milestones, Weekly Intelligence Reports (PDF), Private Journal, Motivation Hub, Adaptive Coach, and Room `MIGRATION_1_2`.
 
-### Added
-- **Core Visual Identity**: Holographic Command Center theme in dark navy with neon blue, cyan, purple, amber, and green accents. Glassmorphism cards with subtle glowing borders and custom JD logo badge.
-- **The 90-Day Challenge**: Configurable start/end dates (default 3 Nov 2026 – 31 Jan 2027), daily progress percentage, milestone trackers (Day 30 Foundation, Day 60 Momentum, Day 90 Transformation).
-- **Daily Habit Tracker**: Pre-configured with the 13 original discipline habits across 6 categories (Personal Care, Study, Fitness, Nutrition, Mindset, Custom). Fully editable, dynamic streaks, and automatic date rollover.
-- **Body Weight Tracker**: Multi-entry per day logging in kilograms with timestamp notes, interactive Compose line charts, and auto-calculated daily, weekly, monthly, and all-time averages.
-- **Skincare Routine Tracker**: Independent morning (Face wash, Moisturizer, Sunscreen) and night (Face wash, Moisturizer, Optional treatment) routines with step checklist.
-- **Intermittent Fasting Module**: Real-time fasting timer supporting 16:8, 18:6, 20:4, and Custom protocols, progress ring, stage breakdown (Anabolic, Catabolic, Fat Burning, Ketosis, Autophagy), and eating window meal logging.
-- **Step Tracking & Health Connect**: Native Android Health Connect SDK integration for deduplicated daily step count reading, 10,000-step auto-check off, and manual fallback logging.
-- **Interactive Calendar**: Full-month view displaying habit completion dots, date selection, historical record inspection, and editing past days without data loss.
-- **Analytics & Trends**: Multi-habit consistency heatmaps, 7-day completion bar charts, and overall discipline score calculation.
-- **Cloud Sync & Legacy Migration**: Supabase REST integration for `Fitness-season-1` project (`season10_progress` table) with JSON backup/restore and safe legacy migration preserving historical skincare records.
-- **Local Toolchain & Build Automation**: Zero-admin OpenJDK 17 + Android SDK 34 portable setup with `build-debug-apk.bat` for one-click APK generation.
+## [1.0.0] — 2026-11-08
+- Initial native Android Kotlin/Jetpack Compose release with 90-day challenge, 13 habits, Health Connect steps, skincare, weight, and Supabase sync.

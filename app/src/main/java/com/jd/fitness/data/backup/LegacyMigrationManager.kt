@@ -144,8 +144,8 @@ class LegacyMigrationManager(
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             val rootObj = json.parseToJsonElement(rawJson).jsonObject
-            val appName = rootObj["app"]?.jsonPrimitive?.content ?: ""
-            val isModern = rootObj.containsKey("app") && appName.startsWith("FITNESS")
+            val appTag = rootObj["app"]?.jsonPrimitive?.content ?: ""
+            val isModern = appTag.startsWith("FITNESS", ignoreCase = true) || appTag.equals("Cadence", ignoreCase = true)
 
             if (isModern) {
                 val modernBackup = json.decodeFromString<FitnessExportBackup>(rawJson)
@@ -219,7 +219,7 @@ class LegacyMigrationManager(
                             dayElement.forEach { (key, value) ->
                                 val isChecked = value.jsonPrimitive.booleanOrNull == true || value.jsonPrimitive.intOrNull == 1
                                 if (isChecked) {
-                                    val habitIndex = parseLegacyHabitKey(key)
+                                    val habitIndex = parseLegacyHabitKey(key) ?: return@forEach
                                     val mappedHabit = habitIdMap[habitIndex]
                                     if (mappedHabit != null) {
                                         logsToInsert.add(
@@ -308,10 +308,19 @@ class LegacyMigrationManager(
         }
     }
 
-    private fun parseLegacyHabitKey(key: String): Int {
+    private fun parseLegacyHabitKey(key: String): Int? {
+        // Deprecated trackers removed in public release
+        if (key.contains("alcohol", ignoreCase = true) ||
+            key.contains("smok", ignoreCase = true) ||
+            key.contains("porn", ignoreCase = true)
+        ) {
+            return null
+        }
         val digits = key.filter { it.isDigit() }
         val num = digits.toIntOrNull()
-        if (num != null) return num
+        if (num != null) {
+            return if (num in 10..12) null else num
+        }
 
         return when {
             key.contains("teeth", ignoreCase = true) -> 1
@@ -322,9 +331,6 @@ class LegacyMigrationManager(
             key.contains("workout", ignoreCase = true) -> 7
             key.contains("sugar", ignoreCase = true) -> 8
             key.contains("step", ignoreCase = true) -> 9
-            key.contains("porn", ignoreCase = true) -> 10
-            key.contains("smok", ignoreCase = true) -> 11
-            key.contains("alcohol", ignoreCase = true) -> 12
             key.contains("discipline", ignoreCase = true) || key.contains("goal", ignoreCase = true) -> 13
             else -> 1
         }

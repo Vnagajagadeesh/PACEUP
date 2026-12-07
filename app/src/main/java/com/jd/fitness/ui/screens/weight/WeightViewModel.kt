@@ -3,6 +3,8 @@ package com.jd.fitness.ui.screens.weight
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jd.fitness.data.local.entity.WeightEntity
+import com.jd.fitness.data.preferences.UnitSystem
+import com.jd.fitness.data.preferences.UserPreferencesRepository
 import com.jd.fitness.data.repository.FitnessRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,12 +20,14 @@ data class WeightUiState(
     val weeklyAverage: Double? = null,
     val monthlyAverage: Double? = null,
     val chartDataPoints: List<Pair<String, Double>> = emptyList(),
+    val unitSystem: UnitSystem = UnitSystem.METRIC,
     val showAddDialog: Boolean = false,
     val editingWeight: WeightEntity? = null
 )
 
 class WeightViewModel(
-    private val repository: FitnessRepository
+    private val repository: FitnessRepository,
+    private val preferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WeightUiState())
@@ -34,6 +38,12 @@ class WeightViewModel(
     }
 
     private fun loadWeightData() {
+        viewModelScope.launch {
+            preferencesRepository.preferencesFlow.collect { prefs ->
+                _uiState.value = _uiState.value.copy(unitSystem = prefs.unitSystem)
+            }
+        }
+
         viewModelScope.launch {
             repository.getLatestWeight().collect { latest ->
                 _uiState.value = _uiState.value.copy(latestWeight = latest)
@@ -85,13 +95,18 @@ class WeightViewModel(
         _uiState.value = _uiState.value.copy(editingWeight = null, showAddDialog = false)
     }
 
-    fun saveWeight(weightKg: Double, notes: String, date: String) {
+    fun saveWeight(displayValue: Double, notes: String, date: String) {
         viewModelScope.launch {
+            val kg = if (_uiState.value.unitSystem == UnitSystem.IMPERIAL) {
+                displayValue / 2.20462
+            } else {
+                displayValue
+            }
             val editing = _uiState.value.editingWeight
             if (editing == null) {
-                repository.insertWeight(kg = weightKg, notes = notes, date = date)
+                repository.insertWeight(kg = kg, notes = notes, date = date)
             } else {
-                repository.updateWeight(editing.copy(weightKg = weightKg, notes = notes, date = date))
+                repository.updateWeight(editing.copy(weightKg = kg, notes = notes, date = date))
             }
             closeDialog()
         }

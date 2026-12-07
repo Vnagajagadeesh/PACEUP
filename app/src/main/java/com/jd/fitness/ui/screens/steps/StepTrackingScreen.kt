@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.steps
 
+import androidx.compose.material3.MaterialTheme
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -48,17 +49,11 @@ import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.NeonProgressBar
 import com.jd.fitness.ui.components.StepBarChart
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
 import java.util.Locale
 
 import com.jd.fitness.ui.components.SubScreenHeader
@@ -83,7 +78,7 @@ fun StepTrackingScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -123,7 +118,7 @@ fun StepTrackingScreen(
                             text = "${state.todaySteps}",
                             fontSize = 38.sp,
                             fontWeight = FontWeight.Black,
-                            color = TextWhite
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
@@ -159,7 +154,7 @@ fun StepTrackingScreen(
                     Text(
                         text = "Auto-completes Daily Habit #9",
                         fontSize = 11.sp,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -181,19 +176,19 @@ fun StepTrackingScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "POCO X7 Pro • Health Connect",
+                            text = "Android Health Connect",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextWhite
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = if (state.hasPermission) {
-                                "Permission active. Automatic step sync running."
+                                "Permission active. Steps, sleep & exercise sync enabled."
                             } else {
-                                "Health Connect permission needed to read steps."
+                                "Health Connect permission needed to read steps, sleep & exercise."
                             },
                             fontSize = 11.sp,
-                            color = TextMuted
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -226,6 +221,29 @@ fun StepTrackingScreen(
             }
         }
 
+        // Health Connect Sleep & Exercise Snapshot
+        if (state.sleepHoursToday != null || state.exerciseSessionsToday > 0) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    HolographicStatBadge(
+                        label = "SLEEP (HC)",
+                        value = state.sleepHoursToday?.let { "${String.format(Locale.US, "%.1f", it)}h" } ?: "—",
+                        accentColor = NeonCyan,
+                        modifier = Modifier.weight(1f)
+                    )
+                    HolographicStatBadge(
+                        label = "EXERCISE (HC)",
+                        value = "${state.exerciseSessionsToday} (${state.exerciseMinutesToday}m)",
+                        accentColor = NeonGreen,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+
         // 7-Day Step Bar Chart
         item {
             GlassCard {
@@ -233,7 +251,7 @@ fun StepTrackingScreen(
                     text = "7-DAY STEP PERFORMANCE",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextSubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.sp
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -265,15 +283,15 @@ private fun ManualStepEntryDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = DarkNavyCard,
+        containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(20.dp),
-        title = { Text("Manual Step Fallback", color = TextWhite, fontWeight = FontWeight.Bold) },
+        title = { Text("Manual Step Fallback", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
         text = {
             Column {
                 Text(
                     text = "If Health Connect is temporarily unavailable or permission is disabled, you can manually log today's total steps.",
                     fontSize = 12.sp,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 OutlinedTextField(
@@ -283,9 +301,9 @@ private fun ManualStepEntryDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonCyan,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -299,7 +317,7 @@ private fun ManualStepEntryDialog(
             )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel", color = TextMuted) }
+            TextButton(onClick = onDismiss) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     )
 }

@@ -9,14 +9,44 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.jd.fitness.data.security.KeystoreHelper
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+
+enum class ThemeMode(val label: String) {
+    SYSTEM("System Default"),
+    LIGHT("Light"),
+    DARK("Dark"),
+    AMOLED("AMOLED Black")
+}
+
+enum class AccentColor(val label: String) {
+    COBALT("Cobalt Blue"),
+    EMERALD("Emerald"),
+    VIOLET("Violet"),
+    AMBER("Amber"),
+    CORAL("Coral"),
+    DYNAMIC("System Dynamic")
+}
+
+enum class UnitSystem(val label: String, val weightUnit: String, val distanceUnit: String) {
+    METRIC("Metric (kg / km)", "kg", "km"),
+    IMPERIAL("Imperial (lb / mi)", "lb", "mi")
+}
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
 
 data class AppUserPreferences(
-    val userName: String = "JD",
+    val userName: String = "Member",
     val stepGoal: Int = 10000,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val accentColor: AccentColor = AccentColor.COBALT,
+    val unitSystem: UnitSystem = UnitSystem.METRIC,
+    val use24HourTime: Boolean = true,
+    val hasCompletedOnboarding: Boolean = false,
+    val isFastingEnabled: Boolean = false,
+    val isAiCoachEnabled: Boolean = true,
+    val isJournalCloudSyncEnabled: Boolean = false,
     val isNotificationsEnabled: Boolean = true,
     val morningSkincareReminder: String = "08:00",
     val nightSkincareReminder: String = "21:30",
@@ -85,12 +115,41 @@ class UserPreferencesRepository(private val context: Context) {
         val JOURNAL_REMINDER_TIME = stringPreferencesKey("journal_reminder_time")
         val RECOVERY_REMINDER_ENABLED = booleanPreferencesKey("recovery_reminder_enabled")
         val RECOVERY_REMINDER_TIME = stringPreferencesKey("recovery_reminder_time")
+
+        val THEME_MODE = stringPreferencesKey("theme_mode")
+        val ACCENT_COLOR = stringPreferencesKey("accent_color")
+        val UNIT_SYSTEM = stringPreferencesKey("unit_system")
+        val USE_24_HOUR_TIME = booleanPreferencesKey("use_24_hour_time")
+        val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        val FASTING_ENABLED = booleanPreferencesKey("fasting_enabled")
+        val AI_COACH_ENABLED = booleanPreferencesKey("ai_coach_enabled")
+        val JOURNAL_CLOUD_SYNC_ENABLED = booleanPreferencesKey("journal_cloud_sync_enabled")
     }
 
     val preferencesFlow: Flow<AppUserPreferences> = context.dataStore.data.map { prefs ->
+        val rawAnonKey = prefs[PreferencesKeys.SUPABASE_ANON_KEY] ?: ""
+        val decryptedAnonKey = if (rawAnonKey.isNotBlank()) KeystoreHelper.decrypt(rawAnonKey) else ""
+        val themeMode = runCatching {
+            ThemeMode.valueOf(prefs[PreferencesKeys.THEME_MODE] ?: ThemeMode.SYSTEM.name)
+        }.getOrDefault(ThemeMode.SYSTEM)
+        val accentColor = runCatching {
+            AccentColor.valueOf(prefs[PreferencesKeys.ACCENT_COLOR] ?: AccentColor.COBALT.name)
+        }.getOrDefault(AccentColor.COBALT)
+        val unitSystem = runCatching {
+            UnitSystem.valueOf(prefs[PreferencesKeys.UNIT_SYSTEM] ?: UnitSystem.METRIC.name)
+        }.getOrDefault(UnitSystem.METRIC)
+
         AppUserPreferences(
-            userName = prefs[PreferencesKeys.USER_NAME] ?: "JD",
+            userName = prefs[PreferencesKeys.USER_NAME] ?: "Member",
             stepGoal = prefs[PreferencesKeys.STEP_GOAL] ?: 10000,
+            themeMode = themeMode,
+            accentColor = accentColor,
+            unitSystem = unitSystem,
+            use24HourTime = prefs[PreferencesKeys.USE_24_HOUR_TIME] ?: true,
+            hasCompletedOnboarding = prefs[PreferencesKeys.ONBOARDING_COMPLETED] ?: false,
+            isFastingEnabled = prefs[PreferencesKeys.FASTING_ENABLED] ?: false,
+            isAiCoachEnabled = prefs[PreferencesKeys.AI_COACH_ENABLED] ?: true,
+            isJournalCloudSyncEnabled = prefs[PreferencesKeys.JOURNAL_CLOUD_SYNC_ENABLED] ?: false,
             isNotificationsEnabled = prefs[PreferencesKeys.NOTIFICATIONS_ENABLED] ?: true,
             morningSkincareReminder = prefs[PreferencesKeys.REMINDER_MORNING_SKINCARE] ?: "08:00",
             nightSkincareReminder = prefs[PreferencesKeys.REMINDER_NIGHT_SKINCARE] ?: "21:30",
@@ -102,8 +161,8 @@ class UserPreferencesRepository(private val context: Context) {
             defaultFastingHours = prefs[PreferencesKeys.FASTING_HOURS] ?: 16,
             isUnderageNoticeAccepted = prefs[PreferencesKeys.UNDERAGE_NOTICE] ?: false,
             supabaseUrl = prefs[PreferencesKeys.SUPABASE_URL] ?: "",
-            supabaseAnonKey = prefs[PreferencesKeys.SUPABASE_ANON_KEY] ?: "",
-            supabaseAccessToken = prefs[PreferencesKeys.SUPABASE_ACCESS_TOKEN] ?: "",
+            supabaseAnonKey = decryptedAnonKey,
+            supabaseAccessToken = (prefs[PreferencesKeys.SUPABASE_ACCESS_TOKEN] ?: "").let { if (it.isNotBlank()) KeystoreHelper.decrypt(it) else "" },
             supabaseAuthUserId = prefs[PreferencesKeys.SUPABASE_AUTH_USER_ID] ?: "",
             lastSyncTimestamp = prefs[PreferencesKeys.LAST_SYNC_TIME] ?: 0L,
 
@@ -180,19 +239,66 @@ class UserPreferencesRepository(private val context: Context) {
     }
 
     suspend fun updateSupabaseConfig(url: String, anonKey: String) {
+        val encryptedKey = if (anonKey.isNotBlank()) KeystoreHelper.encrypt(anonKey) else ""
         context.dataStore.edit { prefs ->
             prefs[PreferencesKeys.SUPABASE_URL] = url
-            prefs[PreferencesKeys.SUPABASE_ANON_KEY] = anonKey
+            prefs[PreferencesKeys.SUPABASE_ANON_KEY] = encryptedKey
         }
+    }
+
+    suspend fun clearSupabaseConfig() {
+        context.dataStore.edit { prefs ->
+            prefs.remove(PreferencesKeys.SUPABASE_URL)
+            prefs.remove(PreferencesKeys.SUPABASE_ANON_KEY)
+            prefs.remove(PreferencesKeys.SUPABASE_ACCESS_TOKEN)
+            prefs.remove(PreferencesKeys.SUPABASE_AUTH_USER_ID)
+            prefs.remove(PreferencesKeys.LAST_SYNC_TIME)
+        }
+    }
+
+    suspend fun updateThemeMode(mode: ThemeMode) {
+        context.dataStore.edit { it[PreferencesKeys.THEME_MODE] = mode.name }
+    }
+
+    suspend fun updateAccentColor(accent: AccentColor) {
+        context.dataStore.edit { it[PreferencesKeys.ACCENT_COLOR] = accent.name }
+    }
+
+    suspend fun updateUnitSystem(unitSystem: UnitSystem) {
+        context.dataStore.edit { it[PreferencesKeys.UNIT_SYSTEM] = unitSystem.name }
+    }
+
+    suspend fun setUse24HourTime(use24Hour: Boolean) {
+        context.dataStore.edit { it[PreferencesKeys.USE_24_HOUR_TIME] = use24Hour }
+    }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        context.dataStore.edit { it[PreferencesKeys.ONBOARDING_COMPLETED] = completed }
+    }
+
+    suspend fun setFastingEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[PreferencesKeys.FASTING_ENABLED] = enabled }
+    }
+
+    suspend fun setAiCoachEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[PreferencesKeys.AI_COACH_ENABLED] = enabled }
+    }
+
+    suspend fun setJournalCloudSyncEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[PreferencesKeys.JOURNAL_CLOUD_SYNC_ENABLED] = enabled }
+    }
+
+    suspend fun resetAllPreferences() {
+        context.dataStore.edit { it.clear() }
     }
 
     suspend fun updateSupabaseAuth(accessToken: String, authUserId: String) {
+        val encryptedToken = if (accessToken.isNotBlank()) KeystoreHelper.encrypt(accessToken) else ""
         context.dataStore.edit { prefs ->
-            prefs[PreferencesKeys.SUPABASE_ACCESS_TOKEN] = accessToken
+            prefs[PreferencesKeys.SUPABASE_ACCESS_TOKEN] = encryptedToken
             prefs[PreferencesKeys.SUPABASE_AUTH_USER_ID] = authUserId
         }
     }
-
     suspend fun updateLastSyncTime(timestamp: Long) {
         context.dataStore.edit { it[PreferencesKeys.LAST_SYNC_TIME] = timestamp }
     }

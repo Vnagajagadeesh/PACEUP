@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.calendar
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,18 +39,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicStatBadge
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DarkNavySurface
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
 import com.jd.fitness.ui.components.SubScreenHeader
-import com.jd.fitness.ui.theme.TextWhite
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -66,7 +60,7 @@ fun CalendarScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -97,7 +91,7 @@ fun CalendarScreen(
                         text = monthTitle.uppercase(),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextWhite,
+                        color = MaterialTheme.colorScheme.onSurface,
                         letterSpacing = 1.sp
                     )
 
@@ -116,7 +110,7 @@ fun CalendarScreen(
                             text = day,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextSubtle,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.width(36.dp),
                             textAlign = TextAlign.Center
                         )
@@ -168,7 +162,7 @@ fun CalendarScreen(
                                             text = "$dayNumber",
                                             fontSize = 13.sp,
                                             fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (isSelected) NeonElectricBlue else if (isToday) NeonCyan else TextWhite
+                                            color = if (isSelected) NeonElectricBlue else if (isToday) NeonCyan else MaterialTheme.colorScheme.onSurface
                                         )
                                     }
                                 }
@@ -204,7 +198,7 @@ fun CalendarScreen(
                             text = selectedDateStr,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextWhite
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
@@ -231,15 +225,15 @@ fun CalendarScreen(
                             onCheckedChange = { viewModel.toggleHabitForSelectedDate(habit.id, it) },
                             colors = CheckboxDefaults.colors(
                                 checkedColor = NeonGreen,
-                                uncheckedColor = TextSubtle,
-                                checkmarkColor = DeepBlackNavy
+                                uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                checkmarkColor = MaterialTheme.colorScheme.background
                             )
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = habit.title,
                             fontSize = 13.sp,
-                            color = if (isChecked) TextMuted else TextWhite
+                            color = if (isChecked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }

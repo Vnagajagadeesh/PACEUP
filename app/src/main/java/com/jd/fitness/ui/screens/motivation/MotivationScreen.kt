@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.motivation
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -55,19 +56,12 @@ import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.SubScreenHeader
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonMagenta
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
-
 @Composable
 fun MotivationScreen(
     viewModel: MotivationViewModel,
@@ -84,7 +78,7 @@ fun MotivationScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -120,7 +114,7 @@ fun MotivationScreen(
                                 Icon(
                                     imageVector = if (quote.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                                     contentDescription = "Favorite",
-                                    tint = if (quote.isFavorite) Color(0xFFFF4D4D) else TextMuted,
+                                    tint = if (quote.isFavorite) Color(0xFFFF4D4D) else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -137,7 +131,7 @@ fun MotivationScreen(
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                         fontStyle = FontStyle.Italic,
-                        color = TextWhite,
+                        color = MaterialTheme.colorScheme.onSurface,
                         lineHeight = 24.sp
                     )
                 }
@@ -167,7 +161,7 @@ fun MotivationScreen(
                             Text(
                                 text = state.adaptiveEncouragement,
                                 fontSize = 13.sp,
-                                color = TextWhite,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 lineHeight = 18.sp
                             )
                         }
@@ -200,7 +194,7 @@ fun MotivationScreen(
                                 text = state.dailyDisciplineChallenge,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = TextWhite,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 lineHeight = 18.sp
                             )
                         }
@@ -219,7 +213,7 @@ fun MotivationScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (isSelected) NeonElectricBlue else DarkNavyCard)
+                            .background(if (isSelected) NeonElectricBlue else MaterialTheme.colorScheme.surface)
                             .clickable { viewModel.setSelectedCategory(cat) }
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
@@ -227,7 +221,7 @@ fun MotivationScreen(
                             text = cat.replace("_", " "),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) DeepBlackNavy else TextWhite
+                            color = if (isSelected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -240,7 +234,7 @@ fun MotivationScreen(
                 text = "DISCIPLINE VAULT (${filteredQuotes.size})",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextSubtle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp
             )
         }
@@ -274,7 +268,7 @@ fun MotivationScreen(
                             Icon(
                                 imageVector = if (quote.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                                 contentDescription = "Favorite",
-                                tint = if (quote.isFavorite) Color(0xFFFF4D4D) else TextMuted,
+                                tint = if (quote.isFavorite) Color(0xFFFF4D4D) else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -292,7 +286,7 @@ fun MotivationScreen(
                 Text(
                     text = "\"${quote.quote}\"",
                     fontSize = 13.sp,
-                    color = TextWhite,
+                    color = MaterialTheme.colorScheme.onSurface,
                     lineHeight = 18.sp
                 )
             }
@@ -310,8 +304,8 @@ fun MotivationScreen(
 
         AlertDialog(
             onDismissRequest = { viewModel.setShowAddQuoteDialog(false) },
-            containerColor = DarkNavyCard,
-            title = { Text("Add Personal Principle", color = TextWhite) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Add Personal Principle", color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
@@ -321,13 +315,13 @@ fun MotivationScreen(
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = NeonElectricBlue,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = TextWhite,
-                            unfocusedTextColor = TextWhite
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                         )
                     )
 
-                    Text("Category:", fontSize = 11.sp, color = TextMuted)
+                    Text("Category:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(MotivationCategory.values()) { cat ->
                             val isSel = chosenCategory == cat
@@ -342,7 +336,7 @@ fun MotivationScreen(
                                     text = cat.name.replace("_", " "),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isSel) DeepBlackNavy else TextWhite
+                                    color = if (isSel) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -360,7 +354,7 @@ fun MotivationScreen(
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.setShowAddQuoteDialog(false) }) {
-                    Text("Cancel", color = TextMuted)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )

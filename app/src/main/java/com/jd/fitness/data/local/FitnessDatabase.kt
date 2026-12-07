@@ -65,8 +65,8 @@ import kotlinx.coroutines.launch
         CoachInsightEntity::class,
         MotivationEntity::class
     ],
-    version = 2,
-    exportSchema = false
+    version = 3,
+    exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class FitnessDatabase : RoomDatabase() {
@@ -225,6 +225,21 @@ abstract class FitnessDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // 1. Add timezone, manual entry, and audit timestamps to fasting_sessions
+                db.execSQL("ALTER TABLE fasting_sessions ADD COLUMN timeZoneId TEXT NOT NULL DEFAULT 'UTC'")
+                db.execSQL("ALTER TABLE fasting_sessions ADD COLUMN isManualEntry INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE fasting_sessions ADD COLUMN createdAt INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE fasting_sessions ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE fasting_sessions SET createdAt = startTime, updatedAt = COALESCE(endTime, startTime) WHERE createdAt = 0")
+
+                // 2. Safely remove alcohol and smoking default trackers from active product
+                db.execSQL("DELETE FROM habit_logs WHERE habitId IN (SELECT id FROM habits WHERE isDefault = 1 AND (LOWER(title) LIKE '%alcohol%' OR LOWER(title) LIKE '%smoking%'))")
+                db.execSQL("DELETE FROM habits WHERE isDefault = 1 AND (LOWER(title) LIKE '%alcohol%' OR LOWER(title) LIKE '%smoking%')")
+            }
+        }
+
         fun getDatabase(context: Context, scope: CoroutineScope = CoroutineScope(Dispatchers.IO)): FitnessDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -232,7 +247,7 @@ abstract class FitnessDatabase : RoomDatabase() {
                     FitnessDatabase::class.java,
                     "fitness_database.db"
                 )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(FitnessDatabaseCallback(scope))
                 .build()
                 INSTANCE = instance
@@ -359,25 +374,25 @@ abstract class FitnessDatabase : RoomDatabase() {
                 ),
                 HabitEntity(
                     id = 10,
-                    title = "No pornography",
+                    title = "Mindful focus — 15 min",
                     category = HabitCategory.MINDSET,
-                    description = "Mental clarity, dopamine discipline and self-mastery",
+                    description = "Deep breathing, meditation, or distraction-free reflection",
                     orderIndex = 10,
                     isDefault = true
                 ),
                 HabitEntity(
                     id = 11,
-                    title = "No smoking",
-                    category = HabitCategory.MINDSET,
-                    description = "Clean respiratory health and discipline",
+                    title = "Hydration — 2.5L water",
+                    category = HabitCategory.NUTRITION,
+                    description = "Consistent daily water intake for energy and recovery",
                     orderIndex = 11,
                     isDefault = true
                 ),
                 HabitEntity(
                     id = 12,
-                    title = "No alcohol",
-                    category = HabitCategory.MINDSET,
-                    description = "Zero alcohol consumption for optimal recovery",
+                    title = "Read 15 pages",
+                    category = HabitCategory.STUDY,
+                    description = "Daily reading for continuous learning and clarity",
                     orderIndex = 12,
                     isDefault = true
                 ),

@@ -415,6 +415,8 @@ class FitnessRepository(private val database: FitnessDatabase) {
                 )
             )
         }
+        val now = System.currentTimeMillis()
+        val zoneId = java.time.ZoneId.systemDefault().id
         return database.fastingDao().insertSession(
             FastingEntity(
                 startTime = plannedStartTime,
@@ -423,12 +425,52 @@ class FitnessRepository(private val database: FitnessDatabase) {
                 targetHours = targetHours,
                 isOMAD = isOMAD,
                 state = FastingState.ACTIVE,
-                notes = notes
+                notes = notes,
+                timeZoneId = zoneId,
+                isManualEntry = false,
+                createdAt = now,
+                updatedAt = now
             )
         )
     }
 
-    suspend fun updateFastingSession(session: FastingEntity) = database.fastingDao().updateSession(session)
+    suspend fun addManualFastingSession(
+        startTime: Long,
+        endTime: Long,
+        targetHours: Int,
+        notes: String = "",
+        timeZoneId: String = java.time.ZoneId.systemDefault().id
+    ): Long {
+        val now = System.currentTimeMillis()
+        return database.fastingDao().insertSession(
+            FastingEntity(
+                startTime = startTime,
+                endTime = endTime,
+                plannedStartTime = startTime,
+                plannedEndTime = endTime,
+                targetHours = targetHours.coerceAtLeast(1),
+                isOMAD = targetHours >= 23,
+                state = FastingState.COMPLETED,
+                notes = notes,
+                timeZoneId = timeZoneId,
+                isManualEntry = true,
+                createdAt = now,
+                updatedAt = now
+            )
+        )
+    }
+
+    suspend fun updateFastingSession(session: FastingEntity) =
+        database.fastingDao().updateSession(session.copy(updatedAt = System.currentTimeMillis()))
+
+    suspend fun restoreFastingSession(session: FastingEntity): Long =
+        database.fastingDao().insertSession(session)
+
+    suspend fun clearAllLocalData() {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            database.clearAllTables()
+        }
+    }
 
     suspend fun deleteFastingSession(session: FastingEntity) = database.fastingDao().deleteSession(session)
 
@@ -675,6 +717,9 @@ class FitnessRepository(private val database: FitnessDatabase) {
     // ==========================================
     fun getLatestCoachInsight(): Flow<CoachInsightEntity?> = database.coachDao().getLatestInsight()
 
+    suspend fun getHabitLogsBetweenOnce(startDate: String, endDate: String): List<HabitLogEntity> =
+        database.habitDao().getLogsBetweenDatesOnce(startDate, endDate)
+
     fun getRecentCoachInsights(limit: Int = 14): Flow<List<CoachInsightEntity>> = database.coachDao().getRecentInsights(limit)
 
     suspend fun generateAdaptiveCoachInsight(allowJournal: Boolean = false): CoachInsightEntity {
@@ -686,15 +731,20 @@ class FitnessRepository(private val database: FitnessDatabase) {
         val recoveryToday = database.recoveryDao().getRecoveryForDateOnce(today)
         val activeFasting = database.fastingDao().getActiveSessionOnce()
 
-        // 7-day habits history
-        val last7Days = (0..6).map { LocalDate.now().minusDays(it.toLong()).format(dateFormatter) }
+        // 7-day & 30-day habits history
+        val todayLocal = LocalDate.now()
+        val thirtyDaysAgo = todayLocal.minusDays(29).format(dateFormatter)
+        val sevenDaysAgo = todayLocal.minusDays(6).format(dateFormatter)
         val activeHabits = database.habitDao().getActiveHabitsOnce()
-        var completedInLast7 = 0
+        val activeIds = activeHabits.map { it.id }.toSet()
+        val logs30 = database.habitDao().getLogsBetweenDatesOnce(thirtyDaysAgo, today)
+
+        val completedInLast7 = logs30.count { it.date >= sevenDaysAgo && it.isCompleted && it.habitId in activeIds }
+        val completedInLast30 = logs30.count { it.isCompleted && it.habitId in activeIds }
         val totalPossibleInLast7 = (activeHabits.size * 7).coerceAtLeast(1)
-        for (d in last7Days) {
-            completedInLast7 += database.habitDao().getLogsForDateOnce(d).count { it.isCompleted && activeHabits.any { h -> h.id == it.habitId } }
-        }
+        val totalPossibleInLast30 = (activeHabits.size * 30).coerceAtLeast(1)
         val sevenDayHabitPct = (completedInLast7.toFloat() / totalPossibleInLast7.toFloat()) * 100f
+        val thirtyDayHabitPct = (completedInLast30.toFloat() / totalPossibleInLast30.toFloat()) * 100f
 
         // Determine personality state
         val personalityState = when {
@@ -711,13 +761,13 @@ class FitnessRepository(private val database: FitnessDatabase) {
 
         val guidance = when (personalityState) {
             CoachPersonalityState.HIGH_PERFORMANCE ->
-                "Outstanding consistency, JD. Your discipline is compounding. Keep up this momentum without overreaching."
+                "Outstanding consistency! Your 7-day rhythm (${sevenDayHabitPct.toInt()}%) is outpacing or holding steady with your 30-day baseline (${thirtyDayHabitPct.toInt()}%). Keep compounding without overreaching."
             CoachPersonalityState.RECOVERY_NEEDED ->
                 "Your recorded recovery metrics show your body needs rest. Prioritize sleep, light hydration, and reduced physical strain today."
             CoachPersonalityState.STRUGGLING ->
                 "Discipline isn't lost in a single day. Focus on completing just one core habit today and build back momentum without guilt."
             CoachPersonalityState.INCONSISTENT ->
-                "Your habits show fluctuation. Locking down fixed times for your morning and evening routines will stabilize your streak."
+                "Your habits show fluctuation (${sevenDayHabitPct.toInt()}% 7d vs ${thirtyDayHabitPct.toInt()}% 30d). Locking down fixed times for your morning and evening routines will stabilize your streak."
         }
 
         val journalNote = if (allowJournal) {
@@ -725,13 +775,13 @@ class FitnessRepository(private val database: FitnessDatabase) {
             if (recentJournal?.mood != null) ", journal mood: ${recentJournal.mood}" else ""
         } else ""
 
-        val supportingData = "Supporting records: ${streaks.currentStreak}d streak, ${daySummary.completedHabits}/${daySummary.totalHabits} habits today (${daySummary.percentage.toInt()}%), ${currentSteps} steps, ${sevenDayHabitPct.toInt()}% 7-day completion${if (activeFasting != null) ", ${activeFasting.targetHours}h fast in progress" else ""}$journalNote."
+        val supportingData = "Supporting records: ${streaks.currentStreak}d streak, ${daySummary.completedHabits}/${daySummary.totalHabits} habits today (${daySummary.percentage.toInt()}%), ${currentSteps} steps, ${sevenDayHabitPct.toInt()}% 7-day vs ${thirtyDayHabitPct.toInt()}% 30-day completion${if (activeFasting != null) ", ${activeFasting.targetHours}h fast in progress" else ""}$journalNote."
 
         val goals = when (personalityState) {
-            CoachPersonalityState.HIGH_PERFORMANCE -> listOf("Maintain 10,000 steps", "Finish evening skincare on time", "Log your recovery review")
-            CoachPersonalityState.RECOVERY_NEEDED -> listOf("Sleep at least 7.5 hours tonight", "Perform 10 minutes light stretching", "Hydrate with 2+ liters of water")
-            CoachPersonalityState.STRUGGLING -> listOf("Complete 1-hour study block", "Drink clean water, avoid sugar", "Hit at least 5,000 steps")
-            CoachPersonalityState.INCONSISTENT -> listOf("Lock morning routine before 08:30", "Complete home workout session", "Check in all 13 habits tonight")
+            CoachPersonalityState.HIGH_PERFORMANCE -> listOf("Maintain daily step goal", "Finish evening routine on time", "Log your recovery review")
+            CoachPersonalityState.RECOVERY_NEEDED -> listOf("Sleep at least 7.5 hours tonight", "Perform 10 minutes light stretching", "Hydrate consistently today")
+            CoachPersonalityState.STRUGGLING -> listOf("Complete 1 priority habit today", "Drink clean water, avoid added sugar", "Hit a realistic movement target")
+            CoachPersonalityState.INCONSISTENT -> listOf("Lock morning routine before 08:30", "Complete scheduled workout session", "Check in your active habits tonight")
         }
 
         val goalsJson = "[${goals.joinToString(",") { "\"$it\"" }}]"

@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.challenge
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,15 +29,11 @@ import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.MilestoneCard
 import com.jd.fitness.ui.components.NeonProgressBar
-import com.jd.fitness.ui.theme.DeepBlackNavy
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
 import java.util.Locale
 
 @Composable
@@ -51,7 +48,7 @@ fun ChallengeScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -65,7 +62,7 @@ fun ChallengeScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
-                        tint = TextWhite
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Column {
@@ -73,11 +70,11 @@ fun ChallengeScreen(
                         text = "THE 90-DAY CHALLENGE",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Black,
-                        color = TextWhite,
+                        color = MaterialTheme.colorScheme.onSurface,
                         letterSpacing = 1.sp
                     )
                     Text(
-                        text = "FITNESS 1.0 — THE BEGINNING",
+                        text = "90-Day Discipline Challenge",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = NeonElectricBlue,
@@ -102,12 +99,12 @@ fun ChallengeScreen(
                     text = "Day $currentDay of ${progress?.totalDays ?: 90}",
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Black,
-                    color = TextWhite
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "${progress?.daysRemaining ?: 90} days remaining until total transformation",
                     fontSize = 13.sp,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -127,7 +124,7 @@ fun ChallengeScreen(
                     Text(
                         text = "Target: 31 Jan 2027",
                         fontSize = 12.sp,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -151,18 +148,18 @@ fun ChallengeScreen(
                             text = "CHALLENGE TIMEFRAME",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextSubtle
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             text = "${state.config.startDate}  →  ${state.config.endDate}",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = TextWhite
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "90 consecutive days of strict discipline",
                             fontSize = 12.sp,
-                            color = TextMuted
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -209,7 +206,7 @@ fun ChallengeScreen(
                 text = "CHALLENGE MILESTONES",
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextSubtle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.sp,
                 modifier = Modifier.padding(top = 8.dp)
             )

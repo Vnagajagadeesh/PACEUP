@@ -1,5 +1,6 @@
 package com.jd.fitness.ui.screens.milestones
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -45,18 +46,12 @@ import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.NeonProgressBar
 import com.jd.fitness.ui.components.SubScreenHeader
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonMagenta
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextSubtle
-import com.jd.fitness.ui.theme.TextWhite
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -77,7 +72,7 @@ fun MilestonesScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepBlackNavy)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -117,7 +112,7 @@ fun MilestonesScreen(
                                     text = state.newlyUnlocked.joinToString(", ") { it.title },
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = TextWhite
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -162,7 +157,7 @@ fun MilestonesScreen(
                                 text = "${state.unlockedCount} of ${state.totalCount} Unlocked",
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Black,
-                                color = TextWhite
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -181,7 +176,7 @@ fun MilestonesScreen(
                 Text(
                     text = "Calculated exclusively from genuine habit streaks, workout logs, and step records.",
                     fontSize = 10.sp,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -201,7 +196,7 @@ fun MilestonesScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (isSelected) NeonElectricBlue else DarkNavyCard)
+                            .background(if (isSelected) NeonElectricBlue else MaterialTheme.colorScheme.surface)
                             .clickable { viewModel.setSelectedCategory(catKey) }
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
@@ -209,7 +204,7 @@ fun MilestonesScreen(
                             text = label,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) DeepBlackNavy else TextWhite
+                            color = if (isSelected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -221,7 +216,7 @@ fun MilestonesScreen(
             val progressFrac = (ach.currentProgress.toFloat() / ach.maxProgress.toFloat()).coerceIn(0f, 1f)
 
             GlassCard(
-                borderColor = if (ach.isUnlocked) NeonGreen.copy(alpha = 0.5f) else GlassBorder
+                borderColor = if (ach.isUnlocked) NeonGreen.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -247,7 +242,7 @@ fun MilestonesScreen(
                             Icon(
                                 imageVector = Icons.Default.Lock,
                                 contentDescription = "Locked",
-                                tint = TextMuted,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -265,7 +260,7 @@ fun MilestonesScreen(
                                 text = ach.title,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (ach.isUnlocked) TextWhite else TextMuted
+                                color = if (ach.isUnlocked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             if (ach.isUnlocked && ach.unlockedAt != null) {
                                 Text(
@@ -281,7 +276,7 @@ fun MilestonesScreen(
                         Text(
                             text = ach.description,
                             fontSize = 11.sp,
-                            color = TextSubtle,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 15.sp
                         )
 

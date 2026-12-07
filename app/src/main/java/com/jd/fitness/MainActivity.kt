@@ -8,11 +8,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
+import com.jd.fitness.data.preferences.AppUserPreferences
 import com.jd.fitness.ui.navigation.AppNavigation
-import com.jd.fitness.ui.theme.DeepBlackNavy
 import com.jd.fitness.ui.theme.FitnessTheme
 
 class MainActivity : ComponentActivity() {
@@ -31,10 +34,15 @@ class MainActivity : ComponentActivity() {
         val app = application as FitnessApp
 
         setContent {
-            FitnessTheme {
+            val prefs by app.userPreferencesRepository.preferencesFlow.collectAsState(initial = AppUserPreferences())
+
+            FitnessTheme(
+                themeMode = prefs.themeMode,
+                accentColor = prefs.accentColor
+            ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = DeepBlackNavy
+                    color = MaterialTheme.colorScheme.background
                 ) {
                     AppNavigation(
                         repository = app.fitnessRepository,

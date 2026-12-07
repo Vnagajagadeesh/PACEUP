@@ -48,25 +48,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jd.fitness.ui.theme.DarkCardGradient
-import com.jd.fitness.ui.theme.DarkNavyCard
-import com.jd.fitness.ui.theme.DarkNavySurface
-import com.jd.fitness.ui.theme.DeepBlackNavy
-import com.jd.fitness.ui.theme.GlassBorder
-import com.jd.fitness.ui.theme.HolographicButtonGradient
-import com.jd.fitness.ui.theme.HolographicGradient
-import com.jd.fitness.ui.theme.NeonCyan
-import com.jd.fitness.ui.theme.NeonElectricBlue
-import com.jd.fitness.ui.theme.NeonGreen
-import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.theme.TextMuted
-import com.jd.fitness.ui.theme.TextWhite
+import com.jd.fitness.ui.theme.LocalCadenceColors
+import com.jd.fitness.ui.theme.StatusSuccess
 
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 20.dp,
-    borderColor: Color = GlassBorder,
+    cornerRadius: Dp = 18.dp,
+    borderColor: Color = MaterialTheme.colorScheme.outline,
     borderWidth: Dp = 1.dp,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     onClick: (() -> Unit)? = null,
@@ -85,14 +74,13 @@ fun GlassCard(
         modifier = cardModifier,
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = DarkNavyCard
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ),
         border = BorderStroke(borderWidth, borderColor)
     ) {
         Column(
-            modifier = Modifier
-                .background(DarkCardGradient)
-                .padding(contentPadding),
+            modifier = Modifier.padding(contentPadding),
             content = content
         )
     }
@@ -101,31 +89,29 @@ fun GlassCard(
 @Composable
 fun JDLogoBadge(
     modifier: Modifier = Modifier,
-    size: Dp = 48.dp,
-    initials: String = "JD"
+    size: Dp = 44.dp,
+    initials: String = "C"
 ) {
+    val primary = MaterialTheme.colorScheme.primary
+    val secondary = MaterialTheme.colorScheme.secondary
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.35f))
-            .background(
-                Brush.linearGradient(
-                    listOf(Color(0xFF162145), Color(0xFF0D142A))
-                )
-            )
+            .clip(RoundedCornerShape(size * 0.30f))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .border(
                 width = 1.5.dp,
-                brush = Brush.linearGradient(listOf(NeonElectricBlue, NeonPurple)),
-                shape = RoundedCornerShape(size * 0.35f)
+                brush = Brush.linearGradient(listOf(primary, secondary)),
+                shape = RoundedCornerShape(size * 0.30f)
             ),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = initials,
             fontWeight = FontWeight.Black,
-            fontSize = (size.value * 0.42f).sp,
-            color = NeonElectricBlue,
-            letterSpacing = 1.sp
+            fontSize = (size.value * 0.44f).sp,
+            color = primary,
+            letterSpacing = 0.5.sp
         )
     }
 }
@@ -139,13 +125,17 @@ fun HolographicButton(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
+    val primary = MaterialTheme.colorScheme.primary
+    val secondary = MaterialTheme.colorScheme.secondary
+    val disabledBg = MaterialTheme.colorScheme.surfaceVariant
     val bgBrush = if (!enabled) {
-        Brush.linearGradient(listOf(DarkNavySurface, DarkNavySurface))
+        Brush.linearGradient(listOf(disabledBg, disabledBg))
     } else if (gradient != null) {
         Brush.linearGradient(gradient)
     } else {
-        HolographicButtonGradient
+        Brush.horizontalGradient(listOf(primary, secondary))
     }
+    val contentColor = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
 
     Button(
         onClick = onClick,
@@ -153,7 +143,8 @@ fun HolographicButton(
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.Transparent,
-            disabledContainerColor = DarkNavySurface
+            disabledContainerColor = disabledBg,
+            contentColor = contentColor
         ),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
         modifier = modifier
@@ -168,14 +159,14 @@ fun HolographicButton(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = TextWhite,
+                    tint = contentColor,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
             }
             Text(
                 text = text,
-                color = TextWhite,
+                color = contentColor,
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp
             )
@@ -219,12 +210,14 @@ fun NeonProgressBar(
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(height / 2))
-            .background(Color(0xFF16203B))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
     ) {
+        val primary = MaterialTheme.colorScheme.primary
+        val secondary = MaterialTheme.colorScheme.secondary
         val fillBrush = if (activeColor != null) {
             Brush.horizontalGradient(listOf(activeColor, activeColor))
         } else {
-            HolographicGradient
+            Brush.horizontalGradient(listOf(primary, secondary))
         }
 
         Box(
@@ -242,13 +235,13 @@ fun HolographicStatBadge(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
-    accentColor: Color = NeonElectricBlue
+    accentColor: Color = MaterialTheme.colorScheme.primary
 ) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFF121B35))
-            .border(0.8.dp, GlassBorder, RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(0.8.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -261,7 +254,7 @@ fun HolographicStatBadge(
             Text(
                 text = label,
                 fontSize = 11.sp,
-                color = TextMuted
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -278,10 +271,12 @@ fun MilestoneCard(
     val isReached = currentDay >= dayNumber
     val isNext = !isReached && currentDay >= (dayNumber - 30)
 
+    val primary = MaterialTheme.colorScheme.primary
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val borderColor = when {
-        isReached -> NeonGreen
-        isNext -> NeonElectricBlue
-        else -> GlassBorder
+        isReached -> StatusSuccess
+        isNext -> primary
+        else -> MaterialTheme.colorScheme.outline
     }
 
     GlassCard(
@@ -299,9 +294,9 @@ fun MilestoneCard(
                     .clip(CircleShape)
                     .background(
                         when {
-                            isReached -> Color(0x3300F59B)
-                            isNext -> Color(0x3300E5FF)
-                            else -> Color(0x2216203B)
+                            isReached -> StatusSuccess.copy(alpha = 0.16f)
+                            isNext -> primary.copy(alpha = 0.16f)
+                            else -> MaterialTheme.colorScheme.surfaceVariant
                         }
                     ),
                 contentAlignment = Alignment.Center
@@ -310,14 +305,14 @@ fun MilestoneCard(
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
                         contentDescription = "Completed",
-                        tint = NeonGreen,
+                        tint = StatusSuccess,
                         modifier = Modifier.size(24.dp)
                     )
                 } else {
                     Icon(
                         imageVector = Icons.Default.Lock,
                         contentDescription = "Locked",
-                        tint = if (isNext) NeonElectricBlue else TextMuted,
+                        tint = if (isNext) primary else muted,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -331,7 +326,7 @@ fun MilestoneCard(
                         text = "DAY $dayNumber",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (isReached) NeonGreen else if (isNext) NeonElectricBlue else TextMuted
+                        color = if (isReached) StatusSuccess else if (isNext) primary else muted
                     )
                     if (isReached) {
                         Spacer(modifier = Modifier.width(6.dp))
@@ -339,7 +334,7 @@ fun MilestoneCard(
                             text = "• UNLOCKED",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = NeonGreen
+                            color = StatusSuccess
                         )
                     }
                 }
@@ -347,12 +342,12 @@ fun MilestoneCard(
                     text = title,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextWhite
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = subtitle,
                     fontSize = 12.sp,
-                    color = TextMuted
+                    color = muted
                 )
             }
         }
@@ -369,6 +364,7 @@ fun SubScreenHeader(
     actionDescription: String? = null,
     onAction: (() -> Unit)? = null
 ) {
+    val primary = MaterialTheme.colorScheme.primary
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -385,7 +381,7 @@ fun SubScreenHeader(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
-                        tint = NeonElectricBlue
+                        tint = primary
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
@@ -396,14 +392,14 @@ fun SubScreenHeader(
                     text = title,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Black,
-                    color = TextWhite,
+                    color = MaterialTheme.colorScheme.onBackground,
                     letterSpacing = 0.5.sp
                 )
                 if (subtitle.isNotBlank()) {
                     Text(
                         text = subtitle,
                         fontSize = 12.sp,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -415,7 +411,7 @@ fun SubScreenHeader(
                     Icon(
                         imageVector = actionIcon,
                         contentDescription = actionDescription,
-                        tint = NeonCyan
+                        tint = primary
                     )
                 }
             }
@@ -424,7 +420,7 @@ fun SubScreenHeader(
                     Icon(
                         imageVector = Icons.Default.Home,
                         contentDescription = "Home",
-                        tint = NeonElectricBlue
+                        tint = primary
                     )
                 }
             }
