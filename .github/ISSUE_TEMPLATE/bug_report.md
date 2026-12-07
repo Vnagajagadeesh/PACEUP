@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Report a bug or unexpected behavior in Cadence
+about: Report a bug or unexpected behavior in PACEUP
 title: "[BUG] "
 labels: bug
 ---
@@ -17,7 +17,7 @@ A clear description of what happened.
 What you expected to happen.
 
 ## Device & App Details
-- App Version: (e.g., 2.0.0)
+- App Version: (e.g., 3.0.0)
 - Android Version: (e.g., Android 14)
 - Device Model: (e.g., POCO X7 Pro)
 - Theme Mode: (System / Light / Dark / AMOLED)

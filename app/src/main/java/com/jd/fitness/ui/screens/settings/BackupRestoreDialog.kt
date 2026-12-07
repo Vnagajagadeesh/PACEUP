@@ -68,7 +68,7 @@ fun BackupRestoreDialog(
             ) {
                 if (migrationSummary == null) {
                     Text(
-                        text = "Paste your exported JSON backup file content below (supports native FITNESS 1.0 exports or legacy season10-data-v1 from your phone).",
+                        text = "Paste your exported JSON backup file content below (supports PACEUP, Cadence, FITNESS 1.x, or legacy season10-data-v1 exports).",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

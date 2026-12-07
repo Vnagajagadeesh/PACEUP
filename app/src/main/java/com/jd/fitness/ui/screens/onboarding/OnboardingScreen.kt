@@ -58,6 +58,7 @@ import com.jd.fitness.data.preferences.UnitSystem
 import com.jd.fitness.data.preferences.UserPreferencesRepository
 import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicButton
+import com.jd.fitness.ui.components.PaceUpLogoMark
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -125,14 +126,10 @@ fun OnboardingScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_cadence_logo),
-                            contentDescription = "Cadence Logo",
-                            modifier = Modifier.size(72.dp)
-                        )
+                        PaceUpLogoMark(size = 76.dp)
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Welcome to Cadence",
+                            text = "Welcome to PACEUP",
                             fontSize = 26.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground,
@@ -140,7 +137,7 @@ fun OnboardingScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Your offline-first personal companion for habits, fitness, planning, and recovery.",
+                            text = "Your pace. Your progress. An offline-first companion for fitness, habits, workouts, nutrition, and recovery.",
                             fontSize = 15.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -197,7 +194,7 @@ fun OnboardingScreen(
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Choose how Cadence looks and measures. You can change these anytime in Settings.",
+                        text = "Choose how PACEUP looks and measures. You can change these anytime in Settings.",
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -351,7 +348,7 @@ fun OnboardingScreen(
                 }
             }
             HolographicButton(
-                text = if (step < 2) "Continue" else "Start Using Cadence",
+                text = if (step < 2) "Continue" else "Start Using PACEUP",
                 icon = if (step < 2) Icons.AutoMirrored.Filled.ArrowForward else Icons.Default.Check,
                 modifier = Modifier.weight(2f)
             ) {

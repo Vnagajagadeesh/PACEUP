@@ -1,52 +1,44 @@
 # Changelog
 
-All notable changes to **Cadence** (formerly FITNESS) are documented in this file.
+All notable changes to **PACEUP** (formerly **Cadence** `2.x` and **FITNESS** `1.x`) are documented in this file.
+
+---
+
+## [3.0.0] — 2026-12-07 (Release Candidate — Pending On-Device Upgrade Validation)
+
+### Brand Transformation (Cadence → PACEUP)
+- Rebranded application to **PACEUP — Your pace. Your progress.** across launcher label, adaptive & monochrome vector icons, cold-start & Compose splash views, onboarding, dashboard, AI coach, settings, notifications, PDF/text weekly reports, motivation share sheets, and Home Screen Summary Widget.
+- Preserved `applicationId = com.jd.fitness`, release signing certificate (`0057ce1587080d1466227d97389d09b42711eb240ae82aa112deadabc71408b7`), `KeystoreHelper.KEY_ALIAS`, `DailySyncWorker.WORK_NAME`, notification channel ID, and widget component ID for seamless in-place upgrades.
+
+### New Modules & Engineering (Room v4)
+- **Room Database v4 (`MIGRATION_3_4`):** Non-destructive migration adding 8 relational entities (`exercises`, `workout_routines`, `workout_routine_exercises`, `workout_sessions`, `workout_sets`, `food_entries`, `water_logs`, `goals`) across `WorkoutDao`, `NutritionDao`, and `GoalDao` with exported `4.json` schema.
+- **Workout Builder (`WorkoutScreen`):** 12 seeded exercises + custom exercises, muscle-group filtering, routine builder, live set/rep/weight logging (`kg`/`lb`), isolated 1-second rest timer, and transactional session saving.
+- **Nutrition & Water Tracker (`NutritionScreen`):** Daily calorie & macro logging with `ESTIMATE` vs `VERIFIED` badges, editable food entries, and quick water intake logging (`+250 ml`, `+500 ml`).
+- **Long-Term Goals (`GoalsScreen`):** Custom goals, categories, target dates, milestone tracking, archiving, and progress-preserving edits (`GoalCalculator.applyGoalEdit`).
+- **Home Screen Summary Widget (`CadenceSummaryWidgetProvider`):** Glanceable daily habits, steps vs goal, water intake, and workout count, refreshed via `DailySyncWorker`.
+- **Conflict-Aware Cloud Sync (`SyncConflictResolver`):** Merges local and remote `SyncPayload` v3 records by `syncId`, `updatedAt`, and `isDeleted` tombstones.
+- **Automated Verification:** 66/66 unit & SQLite migration tests passing (`testDebugUnitTest`), `lintDebug` and `lintVitalRelease` clean, signed `PACEUP-3.0.0-release.apk` built (`2,220,811` bytes).
+
+---
+
+## [2.1.0] — 2026-12-07 (Release Candidate)
+- Added `DailySyncWorker` (WorkManager 6-hour periodic Health Connect step sync with `requiresBatteryNotLow` constraint and runtime permission check).
+- Added `BackupJsonValidator` (non-empty check, 10 MB safety limit, valid `exportVersion >= 1`).
+- Added TalkBack accessibility semantics to 30-day consistency heatmap cells and resolved compiler warnings.
+- Added `BackupValidationTest`, `DailySyncWorkerTest`, and `DatabaseMigrationTest` (`MIGRATION_2_3`).
+
+---
 
 ## [2.0.0] — 2026-12-07 (Public Release)
-
-### Brand & Design
-- Rebranded application to **Cadence — Personal Wellness & Discipline** with new vector launcher icon, adaptive monochrome icon, and refined UI typography.
-- Preserved application ID (`com.jd.fitness`) and signing identity for seamless in-place upgrades from `1.x`.
-
-### Themes & Customization
-- Added full multi-theme support: **System Default**, **Light**, **Dark**, and **AMOLED Black**.
-- Added 6 accent color palettes: **Cobalt Blue**, **Emerald**, **Violet**, **Amber**, **Coral**, and **System Dynamic** (Android 12+).
-- Added **Metric (kg/km)** and **Imperial (lb/mi)** unit system support plus 12/24-hour time format toggle.
-- Updated all screens, dialogs, navigation bars, and cards to read from `MaterialTheme.colorScheme`.
-
-### Universal Onboarding & Privacy
-- Added 3-step first-launch onboarding (`OnboardingScreen`) with optional display name, theme/unit selection, and optional module toggles.
-- Made **Fasting Tracker** optional and disabled by default for new users.
-- **Removed Alcohol and Smoking trackers** completely from default habit templates, legacy migration mappings, and active database records via safe `MIGRATION_2_3`.
-
-### Custom Fasting Tracker 3.0
-- Added `timeZoneId`, `isManualEntry`, `createdAt`, and `updatedAt` to `fasting_sessions` via `MIGRATION_2_3`.
-- Added **Log Past Fasting Session** modal with independent Start and End date/time pickers.
-- Upgraded **Edit Fasting Session** modal to allow editing start date/time, end date/time, target hours, and notes.
-- Added interval validation (preventing negative durations, zero durations, and >168h bounds) and overlap detection.
-- Added search bar, status filter chips (`All`, `Completed`, `Cancelled`, `Manual`), `MANUAL`/`TIMED` badges, and **Undo** snackbar on delete.
-
-### Reliability, Health Connect & Analytics
-- Fixed Health Connect step fallback interval deduplication (`HealthConnectManager.deduplicateStepIntervals`) to merge overlapping multi-source intervals instead of double-counting.
-- Added Health Connect `SleepSessionRecord` (`READ_SLEEP`) and `ExerciseSessionRecord` (`READ_EXERCISE`) read support with graceful permission-denied fallbacks.
-- Added Metric/Imperial (`kg` / `lb`) unit conversion across `WeightViewModel` and `WeightScreen` (display, averages, chart, and entry dialog).
-- Fixed OkHttp response closing (`.use {}`) in `SupabaseManager` backup and restore calls.
-- Added 30-day Consistency Heatmap and live per-habit 30-day completion metrics in `AnalyticsScreen` / `AnalyticsViewModel`.
-- Enhanced `FitnessRepository.generateAdaptiveCoachInsight` with 7-day vs 30-day consistency comparison.
-- Enabled Room `exportSchema = true` (`app/schemas/com.jd.fitness.data.local.FitnessDatabase/3.json`).
-
-### Security & Quality
-- Disabled `android:allowBackup` and `usesCleartextTraffic` in `AndroidManifest.xml`; removed `USE_EXACT_ALARM`.
-- Added hardware-backed `AndroidKeyStore` AES-256-GCM encryption (`KeystoreHelper`) for stored Supabase anon keys.
-- Hardened `SupabaseManager` with `https://` enforcement, `kotlinx.serialization` request bodies, URL-encoded queries, and opt-in-only journal sync.
-- Replaced raw SQL string interpolation in `BackupManager.restoreNativeBackup` with parameterized Room DAO calls, and updated `LegacyMigrationManager` to recognize `Cadence` backups.
-- Hardened `NotificationReceiver` with `goAsync()` lifecycle handling and explicit Android 13+ `POST_NOTIFICATIONS` permission check.
-- Added GitHub Actions CI workflow (`.github/workflows/android-ci.yml`) and issue templates.
+- Rebranded **FITNESS 1.x** to **Cadence — Personal Wellness & Discipline** (`com.jd.fitness`).
+- Added System/Light/Dark/AMOLED themes, 6 accent palettes, Metric/Imperial units, 3-step onboarding, editable Custom Fasting Tracker 3.0 (`MIGRATION_2_3`), Health Connect sleep/exercise reads, step interval deduplication, 30-day consistency heatmap, `AndroidKeyStore` AES-256-GCM credential encryption, and GitHub Actions CI.
 
 ---
 
 ## [1.2.0] — 2026-11-12
 - Added Fasting Tracker 2.0, Recovery Centre, My Daily Plan, Discipline Milestones, Weekly Intelligence Reports (PDF), Private Journal, Motivation Hub, Adaptive Coach, and Room `MIGRATION_1_2`.
+
+---
 
 ## [1.0.0] — 2026-11-08
 - Initial native Android Kotlin/Jetpack Compose release with 90-day challenge, 13 habits, Health Connect steps, skincare, weight, and Supabase sync.

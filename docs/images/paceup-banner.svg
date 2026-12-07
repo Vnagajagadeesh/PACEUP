@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="PACEUP — Your pace. Your progress.">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1120" />
+      <stop offset="55%" stop-color="#172554" />
+      <stop offset="100%" stop-color="#2E1065" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" rx="24" fill="url(#bgGrad)" />
+  <circle cx="1040" cy="70" r="140" fill="#3B82F6" fill-opacity="0.08" />
+  <circle cx="1100" cy="250" r="120" fill="#8B5CF6" fill-opacity="0.10" />
+  <!-- PACEUP Logo Mark -->
+  <g transform="translate(88, 72) scale(3.5)">
+    <path d="M14,38 L18.5,12 L28.5,12 C34,12 37,15.2 36.2,20 C35.4,24.8 31,27.5 25.5,27.5 L16.5,27.5"
+          fill="none" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M24,21 L31,15 L38,15"
+          fill="none" stroke="#A78BFA" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="35.5" cy="33.5" r="2.5" fill="#38BDF8" />
+  </g>
+  <!-- Wordmark & Tagline -->
+  <text x="290" y="156" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="76" font-weight="900" letter-spacing="6" fill="url(#accentGrad)">PACEUP</text>
+  <text x="292" y="206" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="28" font-weight="600" letter-spacing="1.5" fill="#E2E8F0">Your pace. Your progress.</text>
+  <text x="292" y="246" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="18" font-weight="500" fill="#94A3B8">Kotlin · Jetpack Compose · Material 3 · Room v4 · Health Connect · Android 8.0+</text>
+</svg>

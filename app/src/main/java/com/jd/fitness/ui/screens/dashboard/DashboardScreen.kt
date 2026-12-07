@@ -1,6 +1,7 @@
 package com.jd.fitness.ui.screens.dashboard
 
 import androidx.compose.material3.MaterialTheme
+import com.jd.fitness.ui.components.PaceUpBrandLockup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,12 +26,15 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.WorkspacePremium
@@ -94,25 +98,12 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column {
-                    Text(
-                        text = "CADENCE",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Black,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        letterSpacing = 1.sp
-                    )
-                    Text(
-                        text = "PERSONAL WELLNESS & DISCIPLINE",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        letterSpacing = 1.2.sp
-                    )
+                    PaceUpBrandLockup(logoSize = 34.dp, fontSize = 22.sp, showTagline = true)
                     Text(
                         text = state.currentDateFormatted,
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 2.dp)
+                        modifier = Modifier.padding(top = 4.dp)
                     )
                 }
 
@@ -600,10 +591,10 @@ fun DashboardScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                QuickCommandItem("Workouts", Icons.Default.FitnessCenter, NeonElectricBlue, Modifier.weight(1f)) { onNavigate(Screen.Workout.route) }
+                QuickCommandItem("Nutrition", Icons.Default.Restaurant, NeonGreen, Modifier.weight(1f)) { onNavigate(Screen.Nutrition.route) }
+                QuickCommandItem("Goals", Icons.Default.Flag, NeonCyan, Modifier.weight(1f)) { onNavigate(Screen.Goals.route) }
                 QuickCommandItem("Milestones", Icons.Default.MilitaryTech, NeonMagenta, Modifier.weight(1f)) { onNavigate(Screen.Achievements.route) }
-                QuickCommandItem("Reports", Icons.Default.Assessment, NeonCyan, Modifier.weight(1f)) { onNavigate(Screen.WeeklyReports.route) }
-                QuickCommandItem("Journal", Icons.AutoMirrored.Filled.MenuBook, NeonPurple, Modifier.weight(1f)) { onNavigate(Screen.Journal.route) }
-                QuickCommandItem("Motivation", Icons.Default.FormatQuote, NeonAmber, Modifier.weight(1f)) { onNavigate(Screen.Motivation.route) }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -612,7 +603,18 @@ fun DashboardScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                QuickCommandItem("Reports", Icons.Default.Assessment, NeonCyan, Modifier.weight(1f)) { onNavigate(Screen.WeeklyReports.route) }
+                QuickCommandItem("Journal", Icons.AutoMirrored.Filled.MenuBook, NeonPurple, Modifier.weight(1f)) { onNavigate(Screen.Journal.route) }
+                QuickCommandItem("Motivation", Icons.Default.FormatQuote, NeonAmber, Modifier.weight(1f)) { onNavigate(Screen.Motivation.route) }
                 QuickCommandItem("Skincare", Icons.Default.Face, NeonPurple, Modifier.weight(1f)) { onNavigate(Screen.Skincare.route) }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 QuickCommandItem("Calendar", Icons.Default.WorkspacePremium, NeonAmber, Modifier.weight(1f)) { onNavigate(Screen.Calendar.route) }
                 QuickCommandItem("Analytics", Icons.Default.Insights, NeonGreen, Modifier.weight(1f)) { onNavigate(Screen.Analytics.route) }
             }

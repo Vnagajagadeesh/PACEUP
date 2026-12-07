@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 // ==============================================================================
-// CADENCE SEMANTIC & THEME PALETTE
+// PACEUP SEMANTIC & THEME PALETTE (Premium Blue & Violet)
 // ==============================================================================
 
 // Light surfaces

@@ -49,9 +49,9 @@ class SupabaseManager(
      */
     suspend fun buildLocalPayload(userId: String): SyncPayload = withContext(Dispatchers.IO) {
         SyncPayload(
-            version = 2,
+            version = 3,
             userId = userId,
-            deviceInfo = "POCO X7 Pro - FITNESS 1.2",
+            deviceInfo = "Android - PACEUP 3.0.0",
             updatedAt = System.currentTimeMillis(),
             challenge = database.challengeDao().getChallengeConfigOnce(),
             habits = database.habitDao().getAllHabitsOnce(),
@@ -73,7 +73,15 @@ class SupabaseManager(
                 emptyList()
             },
             coachInsights = database.coachDao().getRecentInsights(30).first(),
-            savedMotivation = database.motivationDao().getAllQuotesOnce()
+            savedMotivation = database.motivationDao().getAllQuotesOnce(),
+            exercises = database.workoutDao().getAllExercisesRawOnce(),
+            workoutRoutines = database.workoutDao().getAllRoutinesRawOnce(),
+            workoutRoutineExercises = database.workoutDao().getAllRoutineExercisesOnce(),
+            workoutSessions = database.workoutDao().getAllSessionsRawOnce(),
+            workoutSets = database.workoutDao().getAllSetsOnce(),
+            foodEntries = database.nutritionDao().getAllFoodEntriesRawOnce(),
+            waterLogs = database.nutritionDao().getAllWaterLogsRawOnce(),
+            goals = database.goalDao().getAllGoalsRawOnce()
         )
     }
 
@@ -152,7 +160,13 @@ class SupabaseManager(
 
         try {
             val localPayload = buildLocalPayload(userId)
-            val payloadJsonString = json.encodeToString(localPayload)
+            val remotePayload = fetchLatestRemotePayload(baseUrl, anonKey, accessToken, userId)
+            val mergedPayload = if (remotePayload != null) {
+                SyncConflictResolver.mergePayloads(localPayload, remotePayload)
+            } else {
+                localPayload
+            }
+            val payloadJsonString = json.encodeToString(mergedPayload)
 
             val endpoint = "$baseUrl/rest/v1/season10_progress?on_conflict=user_id"
             val updatedAtIso = Instant.ofEpochMilli(System.currentTimeMillis()).toString()
@@ -161,8 +175,8 @@ class SupabaseManager(
                     buildJsonObject {
                         put("user_id", userId)
                         put("data", payloadJsonString)
-                        put("device_info", localPayload.deviceInfo)
-                        put("version", localPayload.version)
+                        put("device_info", mergedPayload.deviceInfo)
+                        put("version", mergedPayload.version)
                         put("updated_at", updatedAtIso)
                     }
                 )
@@ -235,16 +249,45 @@ class SupabaseManager(
                 val rows = json.decodeFromString<List<Season10CloudRow>>(body)
                 val latestRow = rows.firstOrNull() ?: return@withContext SyncResult.Error("Empty record returned from cloud.")
 
-                val payload = json.decodeFromString<SyncPayload>(latestRow.data)
-                applyPayloadToDatabase(payload)
+                val remotePayload = json.decodeFromString<SyncPayload>(latestRow.data)
+                val localPayload = buildLocalPayload(userId)
+                val merged = SyncConflictResolver.mergePayloads(localPayload, remotePayload)
+                applyPayloadToDatabase(merged)
 
                 val now = System.currentTimeMillis()
                 preferencesRepository.updateLastSyncTime(now)
-                SyncResult.Success("Successfully restored ${payload.habits.size} habits & ${payload.habitLogs.size} logs from cloud.", now)
+                SyncResult.Success("Successfully merged ${merged.habits.size} habits, ${merged.workoutSessions.size} workouts & ${merged.goals.size} goals from cloud.", now)
             }
         } catch (e: Exception) {
             SyncResult.Error("Error parsing cloud restore: ${e.localizedMessage ?: "Unknown error"}")
         }
+    }
+
+    private fun fetchLatestRemotePayload(
+        baseUrl: String,
+        anonKey: String,
+        accessToken: String,
+        userId: String
+    ): SyncPayload? {
+        return runCatching {
+            val encodedUserId = URLEncoder.encode(userId, "UTF-8")
+            val endpoint = "$baseUrl/rest/v1/season10_progress?user_id=eq.$encodedUserId&select=*&order=updated_at.desc&limit=1"
+            val request = Request.Builder()
+                .url(endpoint)
+                .addHeader("apikey", anonKey)
+                .addHeader("Authorization", "Bearer $accessToken")
+                .addHeader("Accept", "application/json")
+                .get()
+                .build()
+            httpClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@runCatching null
+                val body = response.body?.string() ?: return@runCatching null
+                if (body.isBlank() || body == "[]") return@runCatching null
+                val rows = json.decodeFromString<List<Season10CloudRow>>(body)
+                val latest = rows.firstOrNull() ?: return@runCatching null
+                json.decodeFromString<SyncPayload>(latest.data)
+            }
+        }.getOrNull()
     }
 
     private suspend fun applyPayloadToDatabase(payload: SyncPayload) {
@@ -293,6 +336,30 @@ class SupabaseManager(
         }
         if (payload.savedMotivation.isNotEmpty()) {
             database.motivationDao().insertQuotes(payload.savedMotivation)
+        }
+        if (payload.exercises.isNotEmpty()) {
+            database.workoutDao().insertExercises(payload.exercises)
+        }
+        if (payload.workoutRoutines.isNotEmpty()) {
+            database.workoutDao().insertRoutines(payload.workoutRoutines)
+        }
+        if (payload.workoutRoutineExercises.isNotEmpty()) {
+            database.workoutDao().insertRoutineExercises(payload.workoutRoutineExercises)
+        }
+        if (payload.workoutSessions.isNotEmpty()) {
+            database.workoutDao().insertSessions(payload.workoutSessions)
+        }
+        if (payload.workoutSets.isNotEmpty()) {
+            database.workoutDao().insertSets(payload.workoutSets)
+        }
+        if (payload.foodEntries.isNotEmpty()) {
+            database.nutritionDao().insertFoodEntries(payload.foodEntries)
+        }
+        if (payload.waterLogs.isNotEmpty()) {
+            database.nutritionDao().insertWaterLogs(payload.waterLogs)
+        }
+        if (payload.goals.isNotEmpty()) {
+            database.goalDao().insertGoals(payload.goals)
         }
     }
 }

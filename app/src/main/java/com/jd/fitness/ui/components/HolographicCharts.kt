@@ -252,7 +252,7 @@ fun StepBarChart(
             )
 
             // Draw bars
-            stepDays.forEachIndexed { index, (dayLabel, count) ->
+            stepDays.forEachIndexed { index, (_, count) ->
                 val centerX = (index * slotWidth) + (slotWidth / 2)
                 val barHeight = ((count.toFloat() / maxSteps.toFloat()) * height).coerceAtLeast(4.dp.toPx())
                 val isGoalReached = count >= goal

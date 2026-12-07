@@ -8,12 +8,15 @@ import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Timer
@@ -41,6 +44,11 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
     object Motivation : Screen("motivation", "Motivation", Icons.Default.FormatQuote)
     object Coach : Screen("coach", "Coach", Icons.Default.Psychology)
     object Onboarding : Screen("onboarding", "Welcome", Icons.Default.Home)
+
+    // Cadence 3.0 Modules
+    object Workout : Screen("workout", "Workouts", Icons.Default.FitnessCenter)
+    object Nutrition : Screen("nutrition", "Nutrition", Icons.Default.Restaurant)
+    object Goals : Screen("goals", "Goals", Icons.Default.Flag)
 }
 
 val BottomNavItems = listOf(

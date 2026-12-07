@@ -1,6 +1,6 @@
 ---
 name: Feature Request
-about: Suggest a thoughtful improvement for Cadence
+about: Suggest a thoughtful improvement for PACEUP
 title: "[FEATURE] "
 labels: enhancement
 ---

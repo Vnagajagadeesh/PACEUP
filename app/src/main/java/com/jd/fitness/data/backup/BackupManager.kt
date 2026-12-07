@@ -8,6 +8,26 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+object BackupJsonValidator {
+    private const val MAX_BACKUP_BYTES = 10 * 1024 * 1024 // 10 MB
+
+    private val json = Json {
+        prettyPrint = true
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
+
+    fun parseAndValidate(backupJson: String): Result<FitnessExportBackup> = runCatching {
+        require(backupJson.isNotBlank()) { "Backup JSON is empty." }
+        require(backupJson.toByteArray(Charsets.UTF_8).size <= MAX_BACKUP_BYTES) {
+            "Backup JSON exceeds 10 MB safety limit."
+        }
+        val parsed = json.decodeFromString<FitnessExportBackup>(backupJson)
+        require(parsed.exportVersion >= 1) { "Unsupported backup export version: ${parsed.exportVersion}." }
+        parsed
+    }
+}
+
 class BackupManager(
     private val database: FitnessDatabase,
     private val preferencesRepository: UserPreferencesRepository
@@ -24,8 +44,8 @@ class BackupManager(
     suspend fun generateBackupJson(): String = withContext(Dispatchers.IO) {
         val prefs = preferencesRepository.preferencesFlow.first()
         val backup = FitnessExportBackup(
-            app = "Cadence",
-            exportVersion = 2,
+            app = "PACEUP",
+            exportVersion = 3,
             exportedAt = System.currentTimeMillis(),
             userName = prefs.userName,
             challenge = database.challengeDao().getChallengeConfigOnce(),
@@ -44,17 +64,31 @@ class BackupManager(
             weeklyReports = database.weeklyReportDao().getAllReportsOnce(),
             journalEntries = database.journalDao().getAllEntriesOnce(),
             coachInsights = database.coachDao().getRecentInsights(30).first(),
-            savedMotivation = database.motivationDao().getAllQuotesOnce()
+            savedMotivation = database.motivationDao().getAllQuotesOnce(),
+            exercises = database.workoutDao().getAllExercisesRawOnce(),
+            workoutRoutines = database.workoutDao().getAllRoutinesRawOnce(),
+            workoutRoutineExercises = database.workoutDao().getAllRoutineExercisesOnce(),
+            workoutSessions = database.workoutDao().getAllSessionsRawOnce(),
+            workoutSets = database.workoutDao().getAllSetsOnce(),
+            foodEntries = database.nutritionDao().getAllFoodEntriesRawOnce(),
+            waterLogs = database.nutritionDao().getAllWaterLogsRawOnce(),
+            goals = database.goalDao().getAllGoalsRawOnce()
         )
         json.encodeToString(backup)
     }
+
+    /**
+     * Validates and parses a native backup JSON payload safely.
+     */
+    fun parseAndValidateBackup(backupJson: String): Result<FitnessExportBackup> =
+        BackupJsonValidator.parseAndValidate(backupJson)
 
     /**
      * Safely restores a complete native backup JSON into the database.
      */
     suspend fun restoreNativeBackup(backupJson: String): Boolean = withContext(Dispatchers.IO) {
         runCatching {
-            val backup = json.decodeFromString<FitnessExportBackup>(backupJson)
+            val backup = parseAndValidateBackup(backupJson).getOrThrow()
             val db = database
             backup.challenge?.let { db.challengeDao().insertOrUpdate(it) }
             if (backup.userName.isNotBlank()) {
@@ -107,6 +141,30 @@ class BackupManager(
             }
             if (backup.savedMotivation.isNotEmpty()) {
                 db.motivationDao().insertQuotes(backup.savedMotivation)
+            }
+            if (backup.exercises.isNotEmpty()) {
+                db.workoutDao().insertExercises(backup.exercises)
+            }
+            if (backup.workoutRoutines.isNotEmpty()) {
+                db.workoutDao().insertRoutines(backup.workoutRoutines)
+            }
+            if (backup.workoutRoutineExercises.isNotEmpty()) {
+                db.workoutDao().insertRoutineExercises(backup.workoutRoutineExercises)
+            }
+            if (backup.workoutSessions.isNotEmpty()) {
+                db.workoutDao().insertSessions(backup.workoutSessions)
+            }
+            if (backup.workoutSets.isNotEmpty()) {
+                db.workoutDao().insertSets(backup.workoutSets)
+            }
+            if (backup.foodEntries.isNotEmpty()) {
+                db.nutritionDao().insertFoodEntries(backup.foodEntries)
+            }
+            if (backup.waterLogs.isNotEmpty()) {
+                db.nutritionDao().insertWaterLogs(backup.waterLogs)
+            }
+            if (backup.goals.isNotEmpty()) {
+                db.goalDao().insertGoals(backup.goals)
             }
             true
         }.getOrDefault(false)

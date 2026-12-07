@@ -50,6 +50,9 @@ import com.jd.fitness.ui.screens.dashboard.DashboardScreen
 import com.jd.fitness.ui.screens.dashboard.DashboardViewModel
 import com.jd.fitness.ui.screens.fasting.FastingScreen
 import com.jd.fitness.ui.screens.fasting.FastingViewModel
+import com.jd.fitness.ui.screens.goals.GoalViewModel
+import com.jd.fitness.ui.screens.goals.GoalsScreen
+import com.jd.fitness.ui.components.PaceUpSplashView
 import com.jd.fitness.ui.screens.habits.HabitListScreen
 import com.jd.fitness.ui.screens.habits.HabitViewModel
 import com.jd.fitness.ui.screens.journal.JournalScreen
@@ -58,6 +61,8 @@ import com.jd.fitness.ui.screens.milestones.MilestonesScreen
 import com.jd.fitness.ui.screens.milestones.MilestonesViewModel
 import com.jd.fitness.ui.screens.motivation.MotivationScreen
 import com.jd.fitness.ui.screens.motivation.MotivationViewModel
+import com.jd.fitness.ui.screens.nutrition.NutritionScreen
+import com.jd.fitness.ui.screens.nutrition.NutritionViewModel
 import com.jd.fitness.ui.screens.planner.PlannerScreen
 import com.jd.fitness.ui.screens.planner.PlannerViewModel
 import com.jd.fitness.ui.screens.recovery.RecoveryScreen
@@ -72,6 +77,8 @@ import com.jd.fitness.ui.screens.steps.StepTrackingScreen
 import com.jd.fitness.ui.screens.steps.StepViewModel
 import com.jd.fitness.ui.screens.weight.WeightScreen
 import com.jd.fitness.ui.screens.weight.WeightViewModel
+import com.jd.fitness.ui.screens.workout.WorkoutScreen
+import com.jd.fitness.ui.screens.workout.WorkoutViewModel
 
 @Composable
 fun AppNavigation(
@@ -108,6 +115,11 @@ fun AppNavigation(
     val motivationViewModel = rememberViewModel { MotivationViewModel(repository) }
     val coachViewModel = rememberViewModel { CoachViewModel(repository) }
 
+    // PACEUP 3.0 ViewModels
+    val workoutViewModel = rememberViewModel { WorkoutViewModel(repository.db, preferencesRepository) }
+    val nutritionViewModel = rememberViewModel { NutritionViewModel(repository.db, preferencesRepository) }
+    val goalViewModel = rememberViewModel { GoalViewModel(repository.db) }
+
     val goHome: () -> Unit = {
         navController.navigate(Screen.Dashboard.route) {
             popUpTo(Screen.Dashboard.route) {
@@ -125,7 +137,7 @@ fun AppNavigation(
 
     val prefs = userPrefs
     if (prefs == null) {
-        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        PaceUpSplashView()
         return
     }
 
@@ -329,6 +341,27 @@ fun AppNavigation(
             composable(Screen.Coach.route) {
                 CoachScreen(
                     viewModel = coachViewModel,
+                    onBack = goBack,
+                    onHome = goHome
+                )
+            }
+            composable(Screen.Workout.route) {
+                WorkoutScreen(
+                    viewModel = workoutViewModel,
+                    onBack = goBack,
+                    onHome = goHome
+                )
+            }
+            composable(Screen.Nutrition.route) {
+                NutritionScreen(
+                    viewModel = nutritionViewModel,
+                    onBack = goBack,
+                    onHome = goHome
+                )
+            }
+            composable(Screen.Goals.route) {
+                GoalsScreen(
+                    viewModel = goalViewModel,
                     onBack = goBack,
                     onHome = goHome
                 )
