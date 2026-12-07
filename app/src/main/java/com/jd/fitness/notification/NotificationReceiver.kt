@@ -40,6 +40,9 @@ class NotificationReceiver : BroadcastReceiver() {
                 val prefs = UserPreferencesRepository(context).preferencesFlow.first()
                 if (!prefs.isNotificationsEnabled) return@launch
 
+                // Reschedule next day's reminder since alarms are one-shot
+                NotificationScheduler.rescheduleAll(context)
+
                 // Check Quiet Hours
                 if (prefs.isQuietHoursEnabled) {
                     if (isInQuietHours(prefs.quietHoursStart, prefs.quietHoursEnd)) {

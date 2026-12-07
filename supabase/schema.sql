@@ -18,33 +18,32 @@ CREATE INDEX IF NOT EXISTS idx_season10_progress_user_id ON public.season10_prog
 -- 3. Enable Row-Level Security (RLS)
 ALTER TABLE public.season10_progress ENABLE ROW LEVEL SECURITY;
 
--- 4. Policy: Allow read operations with public anon key
-CREATE POLICY "Allow anon read for user"
-ON public.season10_progress
-FOR SELECT
-TO anon
-USING (true);
-
--- 5. Policy: Allow upsert/insert operations with public anon key
-CREATE POLICY "Allow anon upsert for user"
+-- 4. Policy: Scoped authenticated read
+DROP POLICY IF EXISTS "Allow anon read for user" ON public.season10_progress;
+DROP POLICY IF EXISTS "Allow anon upsert for user" ON public.season10_progress;
+DROP POLICY IF EXISTS "fitness_v1_auth_own" ON public.season10_progress;
+CREATE POLICY "fitness_v1_auth_own"
 ON public.season10_progress
 FOR ALL
-TO anon
-USING (true)
-WITH CHECK (true);
+TO authenticated
+USING ((select auth.uid())::text = user_id)
+WITH CHECK ((select auth.uid())::text = user_id);
 
--- 6. Trigger to automatically update updated_at timestamp
-CREATE OR REPLACE FUNCTION update_updated_at_column()
-RETURNS TRIGGER AS $$
+-- 5. Trigger to automatically update updated_at timestamp
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
 BEGIN
     NEW.updated_at = now();
     RETURN NEW;
 END;
-$$ language 'plpgsql';
+$$;
 
 DROP TRIGGER IF EXISTS update_season10_progress_updated_at ON public.season10_progress;
 CREATE TRIGGER update_season10_progress_updated_at
     BEFORE UPDATE ON public.season10_progress
     FOR EACH ROW
-    EXECUTE PROCEDURE update_updated_at_column();
+    EXECUTE PROCEDURE public.update_updated_at_column();
 

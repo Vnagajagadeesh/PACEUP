@@ -11,9 +11,9 @@
 
 CREATE TABLE IF NOT EXISTS public.season10_progress (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id TEXT NOT NULL DEFAULT 'JD',
+    user_id TEXT NOT NULL UNIQUE DEFAULT 'JD',
     data TEXT NOT NULL, -- Serialized JSON containing all 17 tables (SyncPayload v2)
-    device_info TEXT DEFAULT 'POCO X7 Pro - FITNESS 1.2',
+    device_info TEXT DEFAULT 'Android - FITNESS 1.2',
     version INT DEFAULT 2,
     updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
@@ -33,36 +33,37 @@ DROP POLICY IF EXISTS "fitness_v2_anon_select" ON public.season10_progress;
 DROP POLICY IF EXISTS "fitness_v2_anon_insert" ON public.season10_progress;
 DROP POLICY IF EXISTS "fitness_v2_anon_update" ON public.season10_progress;
 
--- Allow anon public read access (scoped by anon key)
-CREATE POLICY "fitness_v2_anon_select"
+-- Scoped authenticated RLS policies (require Supabase Auth JWT matching user_id)
+CREATE POLICY "fitness_v2_auth_select"
 ON public.season10_progress
 FOR SELECT
-TO anon, authenticated
-USING (true);
+TO authenticated
+USING ((select auth.uid())::text = user_id);
 
--- Allow anon insert access
-CREATE POLICY "fitness_v2_anon_insert"
+CREATE POLICY "fitness_v2_auth_insert"
 ON public.season10_progress
 FOR INSERT
-TO anon, authenticated
-WITH CHECK (true);
+TO authenticated
+WITH CHECK ((select auth.uid())::text = user_id);
 
--- Allow anon update access
-CREATE POLICY "fitness_v2_anon_update"
+CREATE POLICY "fitness_v2_auth_update"
 ON public.season10_progress
 FOR UPDATE
-TO anon, authenticated
-USING (true)
-WITH CHECK (true);
+TO authenticated
+USING ((select auth.uid())::text = user_id)
+WITH CHECK ((select auth.uid())::text = user_id);
 
 -- Optional: Auto-update updated_at timestamp on row modification
 CREATE OR REPLACE FUNCTION public.handle_updated_at()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
 BEGIN
     NEW.updated_at = timezone('utc'::text, now());
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
 DROP TRIGGER IF EXISTS set_season10_progress_updated_at ON public.season10_progress;
 CREATE TRIGGER set_season10_progress_updated_at
@@ -90,7 +91,12 @@ CREATE TABLE IF NOT EXISTS public.fitness_recovery_entries (
 );
 
 ALTER TABLE public.fitness_recovery_entries ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "recovery_anon_all" ON public.fitness_recovery_entries FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "recovery_anon_all" ON public.fitness_recovery_entries;
+DROP POLICY IF EXISTS "recovery_auth_own" ON public.fitness_recovery_entries;
+CREATE POLICY "recovery_auth_own" ON public.fitness_recovery_entries
+    FOR ALL TO authenticated
+    USING ((select auth.uid())::text = user_id)
+    WITH CHECK ((select auth.uid())::text = user_id);
 
 -- 2.2 MY DAILY PLANNER
 CREATE TABLE IF NOT EXISTS public.fitness_planner_tasks (
@@ -108,7 +114,12 @@ CREATE TABLE IF NOT EXISTS public.fitness_planner_tasks (
 
 CREATE INDEX IF NOT EXISTS idx_planner_date ON public.fitness_planner_tasks (user_id, date, start_time);
 ALTER TABLE public.fitness_planner_tasks ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "planner_anon_all" ON public.fitness_planner_tasks FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "planner_anon_all" ON public.fitness_planner_tasks;
+DROP POLICY IF EXISTS "planner_auth_own" ON public.fitness_planner_tasks;
+CREATE POLICY "planner_auth_own" ON public.fitness_planner_tasks
+    FOR ALL TO authenticated
+    USING ((select auth.uid())::text = user_id)
+    WITH CHECK ((select auth.uid())::text = user_id);
 
 -- 2.3 DISCIPLINE MILESTONES & ACHIEVEMENTS
 CREATE TABLE IF NOT EXISTS public.fitness_achievements (
@@ -125,7 +136,12 @@ CREATE TABLE IF NOT EXISTS public.fitness_achievements (
 );
 
 ALTER TABLE public.fitness_achievements ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "achievements_anon_all" ON public.fitness_achievements FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "achievements_anon_all" ON public.fitness_achievements;
+DROP POLICY IF EXISTS "achievements_auth_own" ON public.fitness_achievements;
+CREATE POLICY "achievements_auth_own" ON public.fitness_achievements
+    FOR ALL TO authenticated
+    USING ((select auth.uid())::text = user_id)
+    WITH CHECK ((select auth.uid())::text = user_id);
 
 -- 2.4 WEEKLY INTELLIGENCE REPORTS
 CREATE TABLE IF NOT EXISTS public.fitness_weekly_reports (
@@ -146,7 +162,12 @@ CREATE TABLE IF NOT EXISTS public.fitness_weekly_reports (
 
 CREATE INDEX IF NOT EXISTS idx_reports_week ON public.fitness_weekly_reports (user_id, week_start_date DESC);
 ALTER TABLE public.fitness_weekly_reports ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "reports_anon_all" ON public.fitness_weekly_reports FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "reports_anon_all" ON public.fitness_weekly_reports;
+DROP POLICY IF EXISTS "reports_auth_own" ON public.fitness_weekly_reports;
+CREATE POLICY "reports_auth_own" ON public.fitness_weekly_reports
+    FOR ALL TO authenticated
+    USING ((select auth.uid())::text = user_id)
+    WITH CHECK ((select auth.uid())::text = user_id);
 
 -- 2.5 MY PRIVATE JOURNAL (Encrypted / Local-First)
 CREATE TABLE IF NOT EXISTS public.fitness_journal_entries (
@@ -166,7 +187,12 @@ CREATE TABLE IF NOT EXISTS public.fitness_journal_entries (
 
 CREATE INDEX IF NOT EXISTS idx_journal_date ON public.fitness_journal_entries (user_id, date DESC);
 ALTER TABLE public.fitness_journal_entries ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "journal_anon_all" ON public.fitness_journal_entries FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "journal_anon_all" ON public.fitness_journal_entries;
+DROP POLICY IF EXISTS "journal_auth_own" ON public.fitness_journal_entries;
+CREATE POLICY "journal_auth_own" ON public.fitness_journal_entries
+    FOR ALL TO authenticated
+    USING ((select auth.uid())::text = user_id)
+    WITH CHECK ((select auth.uid())::text = user_id);
 
 -- 2.6 FASTING 2.0 SCHEDULES
 CREATE TABLE IF NOT EXISTS public.fitness_fasting_schedules (
@@ -181,7 +207,12 @@ CREATE TABLE IF NOT EXISTS public.fitness_fasting_schedules (
 );
 
 ALTER TABLE public.fitness_fasting_schedules ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "fasting_schedules_anon_all" ON public.fitness_fasting_schedules FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "fasting_schedules_anon_all" ON public.fitness_fasting_schedules;
+DROP POLICY IF EXISTS "fasting_schedules_auth_own" ON public.fitness_fasting_schedules;
+CREATE POLICY "fasting_schedules_auth_own" ON public.fitness_fasting_schedules
+    FOR ALL TO authenticated
+    USING ((select auth.uid())::text = user_id)
+    WITH CHECK ((select auth.uid())::text = user_id);
 
 -- 2.7 MOTIVATION & PRINCIPLES
 CREATE TABLE IF NOT EXISTS public.fitness_motivation_quotes (
@@ -195,7 +226,12 @@ CREATE TABLE IF NOT EXISTS public.fitness_motivation_quotes (
 );
 
 ALTER TABLE public.fitness_motivation_quotes ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "motivation_anon_all" ON public.fitness_motivation_quotes FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "motivation_anon_all" ON public.fitness_motivation_quotes;
+DROP POLICY IF EXISTS "motivation_auth_own" ON public.fitness_motivation_quotes;
+CREATE POLICY "motivation_auth_own" ON public.fitness_motivation_quotes
+    FOR ALL TO authenticated
+    USING ((select auth.uid())::text = user_id)
+    WITH CHECK ((select auth.uid())::text = user_id);
 
 -- 2.8 FITNESS AI COACH INSIGHTS
 CREATE TABLE IF NOT EXISTS public.fitness_coach_insights (
@@ -210,7 +246,12 @@ CREATE TABLE IF NOT EXISTS public.fitness_coach_insights (
 );
 
 ALTER TABLE public.fitness_coach_insights ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "coach_anon_all" ON public.fitness_coach_insights FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "coach_anon_all" ON public.fitness_coach_insights;
+DROP POLICY IF EXISTS "coach_auth_own" ON public.fitness_coach_insights;
+CREATE POLICY "coach_auth_own" ON public.fitness_coach_insights
+    FOR ALL TO authenticated
+    USING ((select auth.uid())::text = user_id)
+    WITH CHECK ((select auth.uid())::text = user_id);
 
 -- ==============================================================================
 -- 3. VERIFICATION QUERY

@@ -7,10 +7,17 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.net.URLEncoder
+import java.time.Instant
 import java.util.concurrent.TimeUnit
 
 class SupabaseManager(
@@ -71,13 +78,68 @@ class SupabaseManager(
     }
 
     /**
+     * Authenticates with Supabase GoTrue using email/password and persists the user JWT + auth.uid().
+     */
+    suspend fun signInWithEmail(email: String, password: String): SyncResult =
+        authenticateWithSupabase("/auth/v1/token?grant_type=password", email, password)
+
+    /**
+     * Registers a new Supabase Auth user with email/password.
+     */
+    suspend fun signUpWithEmail(email: String, password: String): SyncResult =
+        authenticateWithSupabase("/auth/v1/signup", email, password)
+
+    private suspend fun authenticateWithSupabase(
+        path: String,
+        email: String,
+        password: String
+    ): SyncResult = withContext(Dispatchers.IO) {
+        val prefs = preferencesRepository.preferencesFlow.first()
+        if (prefs.supabaseUrl.isBlank() || prefs.supabaseAnonKey.isBlank()) {
+            return@withContext SyncResult.Error("Supabase URL or Anon Key is missing. Configure in Settings.")
+        }
+        val baseUrl = prefs.supabaseUrl.trimEnd('/')
+        val anonKey = prefs.supabaseAnonKey.trim()
+        try {
+            val bodyJson = buildJsonObject {
+                put("email", email.trim())
+                put("password", password)
+            }.toString()
+            val request = Request.Builder()
+                .url("$baseUrl$path")
+                .addHeader("apikey", anonKey)
+                .addHeader("Content-Type", "application/json")
+                .post(bodyJson.toRequestBody("application/json".toMediaType()))
+                .build()
+            val response = httpClient.newCall(request).execute()
+            val rawBody = response.body?.string() ?: ""
+            if (!response.isSuccessful) {
+                return@withContext SyncResult.Error("Auth failed (${response.code}): ${response.message}")
+            }
+            val obj = json.parseToJsonElement(rawBody).jsonObject
+            val token = obj["access_token"]?.jsonPrimitive?.content ?: ""
+            val uid = obj["user"]?.jsonObject?.get("id")?.jsonPrimitive?.content ?: ""
+            if (token.isBlank() || uid.isBlank()) {
+                return@withContext SyncResult.Error("Auth succeeded without active session token. Confirm email if required.")
+            }
+            preferencesRepository.updateSupabaseAuth(token, uid)
+            SyncResult.Success("Authenticated with Supabase Auth", System.currentTimeMillis())
+        } catch (e: Exception) {
+            SyncResult.Error("Auth network error: ${e.localizedMessage ?: "Unknown error"}")
+        }
+    }
+
+    /**
      * Uploads local progress to Supabase table `season10_progress`.
-     * Preserves existing tables and never exposes secret keys.
+     * Requires authenticated Supabase Auth JWT matching `auth.uid()::text = user_id`.
      */
     suspend fun backupToCloud(): SyncResult = withContext(Dispatchers.IO) {
         val prefs = preferencesRepository.preferencesFlow.first()
         if (prefs.supabaseUrl.isBlank() || prefs.supabaseAnonKey.isBlank()) {
             return@withContext SyncResult.Error("Supabase URL or Anon Key is missing. Configure in Settings.")
+        }
+        if (prefs.supabaseAccessToken.isBlank() || prefs.supabaseAuthUserId.isBlank()) {
+            return@withContext SyncResult.Error("Sign in to Supabase Auth before cloud backup.")
         }
 
         val baseUrl = prefs.supabaseUrl.trimEnd('/')
@@ -85,26 +147,31 @@ class SupabaseManager(
             return@withContext SyncResult.Error("Insecure URL rejected. Supabase URL must use HTTPS.")
         }
         val anonKey = prefs.supabaseAnonKey.trim()
-        val userId = prefs.userName.ifBlank { "Member" }
+        val accessToken = prefs.supabaseAccessToken.trim()
+        val userId = prefs.supabaseAuthUserId.trim()
 
         try {
             val localPayload = buildLocalPayload(userId)
             val payloadJsonString = json.encodeToString(localPayload)
 
-            val endpoint = "$baseUrl/rest/v1/season10_progress"
-            val rowUpload = listOf(
-                Season10CloudRow(
-                    userId = userId,
-                    data = payloadJsonString,
-                    updatedAt = java.time.Instant.now().toString()
+            val endpoint = "$baseUrl/rest/v1/season10_progress?on_conflict=user_id"
+            val updatedAtIso = Instant.ofEpochMilli(System.currentTimeMillis()).toString()
+            val bodyJson = buildJsonArray {
+                add(
+                    buildJsonObject {
+                        put("user_id", userId)
+                        put("data", payloadJsonString)
+                        put("device_info", localPayload.deviceInfo)
+                        put("version", localPayload.version)
+                        put("updated_at", updatedAtIso)
+                    }
                 )
-            )
-            val bodyJson = json.encodeToString(rowUpload)
+            }.toString()
 
             val request = Request.Builder()
                 .url(endpoint)
                 .addHeader("apikey", anonKey)
-                .addHeader("Authorization", "Bearer $anonKey")
+                .addHeader("Authorization", "Bearer $accessToken")
                 .addHeader("Content-Type", "application/json")
                 .addHeader("Prefer", "resolution=merge-duplicates")
                 .post(bodyJson.toRequestBody("application/json".toMediaType()))
@@ -132,21 +199,25 @@ class SupabaseManager(
         if (prefs.supabaseUrl.isBlank() || prefs.supabaseAnonKey.isBlank()) {
             return@withContext SyncResult.Error("Supabase URL or Anon Key is missing. Configure in Settings.")
         }
+        if (prefs.supabaseAccessToken.isBlank() || prefs.supabaseAuthUserId.isBlank()) {
+            return@withContext SyncResult.Error("Sign in to Supabase Auth before cloud restore.")
+        }
 
         val baseUrl = prefs.supabaseUrl.trimEnd('/')
         if (!baseUrl.startsWith("https://", ignoreCase = true)) {
             return@withContext SyncResult.Error("Insecure URL rejected. Supabase URL must use HTTPS.")
         }
         val anonKey = prefs.supabaseAnonKey.trim()
-        val userId = prefs.userName.ifBlank { "Member" }
-        val encodedUserId = java.net.URLEncoder.encode(userId, "UTF-8")
+        val accessToken = prefs.supabaseAccessToken.trim()
+        val userId = prefs.supabaseAuthUserId.trim()
 
         try {
+            val encodedUserId = URLEncoder.encode(userId, "UTF-8")
             val endpoint = "$baseUrl/rest/v1/season10_progress?user_id=eq.$encodedUserId&select=*&order=updated_at.desc&limit=1"
             val request = Request.Builder()
                 .url(endpoint)
                 .addHeader("apikey", anonKey)
-                .addHeader("Authorization", "Bearer $anonKey")
+                .addHeader("Authorization", "Bearer $accessToken")
                 .addHeader("Accept", "application/json")
                 .get()
                 .build()

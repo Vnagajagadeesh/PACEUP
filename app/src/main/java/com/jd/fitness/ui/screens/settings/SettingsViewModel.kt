@@ -97,6 +97,12 @@ class SettingsViewModel(
                 NotificationScheduler.cancelReminder(context, NotificationScheduler.ID_DAILY_REVIEW)
                 NotificationScheduler.cancelReminder(context, NotificationScheduler.ID_WEIGHT)
                 NotificationScheduler.cancelReminder(context, NotificationScheduler.ID_STEP_GOAL)
+                NotificationScheduler.cancelReminder(context, NotificationScheduler.ID_MORNING_MOTIVATION)
+                NotificationScheduler.cancelReminder(context, NotificationScheduler.ID_AFTERNOON_MOTIVATION)
+                NotificationScheduler.cancelReminder(context, NotificationScheduler.ID_EVENING_MOTIVATION)
+                NotificationScheduler.cancelReminder(context, NotificationScheduler.ID_WEEKLY_REPORT)
+                NotificationScheduler.cancelReminder(context, NotificationScheduler.ID_JOURNAL_REMINDER)
+                NotificationScheduler.cancelReminder(context, NotificationScheduler.ID_RECOVERY_REMINDER)
             }
         }
     }
@@ -169,6 +175,22 @@ class SettingsViewModel(
         }
     }
 
+    fun signInToSupabase(email: String, password: String) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(syncResult = SyncResult.Syncing)
+            val result = supabaseManager.signInWithEmail(email, password)
+            _uiState.value = _uiState.value.copy(syncResult = result)
+        }
+    }
+
+    fun signUpToSupabase(email: String, password: String) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(syncResult = SyncResult.Syncing)
+            val result = supabaseManager.signUpWithEmail(email, password)
+            _uiState.value = _uiState.value.copy(syncResult = result)
+        }
+    }
+
     fun syncBackupToCloud() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(syncResult = SyncResult.Syncing)
@@ -222,6 +244,21 @@ class SettingsViewModel(
 
     fun executeImport(rawJson: String, splitLegacySkincare: Boolean) {
         viewModelScope.launch {
+            val summary = _uiState.value.migrationSummary
+            if (summary != null && !summary.isLegacyFormat) {
+                val ok = backupManager.restoreNativeBackup(rawJson)
+                if (ok) {
+                    _uiState.value = _uiState.value.copy(
+                        statusMessage = "Successfully restored full native backup.",
+                        showImportDialog = false,
+                        migrationSummary = null
+                    )
+                } else {
+                    _uiState.value = _uiState.value.copy(statusMessage = "Migration failed: Invalid native backup payload.")
+                }
+                return@launch
+            }
+
             val res = legacyMigrationManager.executeMigration(rawJson, splitLegacySkincare)
             res.onSuccess { msg ->
                 _uiState.value = _uiState.value.copy(

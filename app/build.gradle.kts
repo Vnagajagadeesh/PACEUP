@@ -25,20 +25,25 @@ android {
     signingConfigs {
         create("release") {
             val keyFile = rootProject.file("fitness-release-key.jks")
-            if (keyFile.exists()) {
+            val keystorePass = System.getenv("FITNESS_KEYSTORE_PASSWORD")
+            val keyPass = System.getenv("FITNESS_KEY_PASSWORD")
+            if (keyFile.exists() && !keystorePass.isNullOrBlank() && !keyPass.isNullOrBlank()) {
                 storeFile = keyFile
-                storePassword = System.getenv("FITNESS_KEYSTORE_PASSWORD") ?: "REDACTED_SIGNING_PASSWORD"
-                keyAlias = "fitness"
-                keyPassword = System.getenv("FITNESS_KEY_PASSWORD") ?: "REDACTED_SIGNING_PASSWORD"
+                storePassword = keystorePass
+                keyAlias = System.getenv("FITNESS_KEY_ALIAS") ?: "fitness"
+                keyPassword = keyPass
             }
         }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             val keyFile = rootProject.file("fitness-release-key.jks")
-            if (keyFile.exists()) {
+            val keystorePass = System.getenv("FITNESS_KEYSTORE_PASSWORD")
+            val keyPass = System.getenv("FITNESS_KEY_PASSWORD")
+            if (keyFile.exists() && !keystorePass.isNullOrBlank() && !keyPass.isNullOrBlank()) {
                 signingConfig = signingConfigs.getByName("release")
             }
             proguardFiles(

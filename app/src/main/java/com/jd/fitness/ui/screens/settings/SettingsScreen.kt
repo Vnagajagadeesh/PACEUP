@@ -90,6 +90,8 @@ fun SettingsScreen(
 
     var supabaseUrlInput by remember(state.preferences.supabaseUrl) { mutableStateOf(state.preferences.supabaseUrl) }
     var supabaseAnonKeyInput by remember(state.preferences.supabaseAnonKey) { mutableStateOf(state.preferences.supabaseAnonKey) }
+    var supabaseEmailInput by remember { mutableStateOf("") }
+    var supabasePasswordInput by remember { mutableStateOf("") }
 
     LazyColumn(
         modifier = Modifier
@@ -390,6 +392,58 @@ fun SettingsScreen(
                     text = "Save Cloud Credentials",
                     onClick = { viewModel.saveSupabaseConfig(supabaseUrlInput.trim(), supabaseAnonKeyInput.trim()) }
                 )
+
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = supabaseEmailInput,
+                    onValueChange = { supabaseEmailInput = it },
+                    label = { Text("Supabase Account Email") },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = NeonElectricBlue,
+                        unfocusedBorderColor = GlassBorder,
+                        focusedTextColor = TextWhite,
+                        unfocusedTextColor = TextWhite
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = supabasePasswordInput,
+                    onValueChange = { supabasePasswordInput = it },
+                    label = { Text("Supabase Account Password") },
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = NeonElectricBlue,
+                        unfocusedBorderColor = GlassBorder,
+                        focusedTextColor = TextWhite,
+                        unfocusedTextColor = TextWhite
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    HolographicButton(
+                        text = "Sign In",
+                        onClick = { viewModel.signInToSupabase(supabaseEmailInput, supabasePasswordInput) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    HolographicButton(
+                        text = "Sign Up",
+                        onClick = { viewModel.signUpToSupabase(supabaseEmailInput, supabasePasswordInput) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (state.preferences.supabaseAuthUserId.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Authenticated UID: ${state.preferences.supabaseAuthUserId}",
+                        fontSize = 11.sp,
+                        color = NeonElectricBlue
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(

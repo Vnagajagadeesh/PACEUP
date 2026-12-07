@@ -59,6 +59,8 @@ data class AppUserPreferences(
     val isUnderageNoticeAccepted: Boolean = false,
     val supabaseUrl: String = "",
     val supabaseAnonKey: String = "",
+    val supabaseAccessToken: String = "",
+    val supabaseAuthUserId: String = "",
     val lastSyncTimestamp: Long = 0L,
 
     // Centralized Smart Notification Intelligence preferences
@@ -95,6 +97,8 @@ class UserPreferencesRepository(private val context: Context) {
         val UNDERAGE_NOTICE = booleanPreferencesKey("underage_notice")
         val SUPABASE_URL = stringPreferencesKey("supabase_url")
         val SUPABASE_ANON_KEY = stringPreferencesKey("supabase_anon_key")
+        val SUPABASE_ACCESS_TOKEN = stringPreferencesKey("supabase_access_token")
+        val SUPABASE_AUTH_USER_ID = stringPreferencesKey("supabase_auth_user_id")
         val LAST_SYNC_TIME = longPreferencesKey("last_sync_time")
 
         val MORNING_MOTIVATION_ENABLED = booleanPreferencesKey("morning_motivation_enabled")
@@ -158,6 +162,8 @@ class UserPreferencesRepository(private val context: Context) {
             isUnderageNoticeAccepted = prefs[PreferencesKeys.UNDERAGE_NOTICE] ?: false,
             supabaseUrl = prefs[PreferencesKeys.SUPABASE_URL] ?: "",
             supabaseAnonKey = decryptedAnonKey,
+            supabaseAccessToken = (prefs[PreferencesKeys.SUPABASE_ACCESS_TOKEN] ?: "").let { if (it.isNotBlank()) KeystoreHelper.decrypt(it) else "" },
+            supabaseAuthUserId = prefs[PreferencesKeys.SUPABASE_AUTH_USER_ID] ?: "",
             lastSyncTimestamp = prefs[PreferencesKeys.LAST_SYNC_TIME] ?: 0L,
 
             isMorningMotivationEnabled = prefs[PreferencesKeys.MORNING_MOTIVATION_ENABLED] ?: true,
@@ -244,6 +250,8 @@ class UserPreferencesRepository(private val context: Context) {
         context.dataStore.edit { prefs ->
             prefs.remove(PreferencesKeys.SUPABASE_URL)
             prefs.remove(PreferencesKeys.SUPABASE_ANON_KEY)
+            prefs.remove(PreferencesKeys.SUPABASE_ACCESS_TOKEN)
+            prefs.remove(PreferencesKeys.SUPABASE_AUTH_USER_ID)
             prefs.remove(PreferencesKeys.LAST_SYNC_TIME)
         }
     }
@@ -284,6 +292,13 @@ class UserPreferencesRepository(private val context: Context) {
         context.dataStore.edit { it.clear() }
     }
 
+    suspend fun updateSupabaseAuth(accessToken: String, authUserId: String) {
+        val encryptedToken = if (accessToken.isNotBlank()) KeystoreHelper.encrypt(accessToken) else ""
+        context.dataStore.edit { prefs ->
+            prefs[PreferencesKeys.SUPABASE_ACCESS_TOKEN] = encryptedToken
+            prefs[PreferencesKeys.SUPABASE_AUTH_USER_ID] = authUserId
+        }
+    }
     suspend fun updateLastSyncTime(timestamp: Long) {
         context.dataStore.edit { it[PreferencesKeys.LAST_SYNC_TIME] = timestamp }
     }

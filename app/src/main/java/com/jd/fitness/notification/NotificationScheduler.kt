@@ -247,6 +247,15 @@ object NotificationScheduler {
             } else {
                 cancelReminder(context, ID_RECOVERY_REMINDER)
             }
+
+            // 8. FITNESS 1.2: Weekly Report Summary
+            scheduleDailyReminder(
+                context,
+                ID_WEEKLY_REPORT,
+                "20:00",
+                "Weekly Performance Report",
+                "Review your weekly habit, fasting, and step consistency trends."
+            )
         }
     }
 }

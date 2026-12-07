@@ -57,6 +57,9 @@ class BackupManager(
             val backup = json.decodeFromString<FitnessExportBackup>(backupJson)
             val db = database
             backup.challenge?.let { db.challengeDao().insertOrUpdate(it) }
+            if (backup.userName.isNotBlank()) {
+                preferencesRepository.updateUserName(backup.userName)
+            }
             if (backup.habits.isNotEmpty()) {
                 db.habitDao().insertHabits(backup.habits)
             }
