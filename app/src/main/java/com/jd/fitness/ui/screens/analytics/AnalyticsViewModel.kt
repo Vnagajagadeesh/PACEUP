@@ -25,6 +25,7 @@ data class AnalyticsUiState(
     val monthlyConsistencyScore: Float = 0f,
     val habitPerformanceList: List<HabitPerformanceUi> = emptyList(),
     val weeklyHeatmap: List<Pair<String, Float>> = emptyList(),
+    val monthlyHeatmap: List<Pair<String, Float>> = emptyList(),
     val weightTrend: List<Pair<String, Double>> = emptyList(),
     val stepTrend: List<Pair<String, Int>> = emptyList()
 )
@@ -74,34 +75,47 @@ class AnalyticsViewModel(
             }
         }
 
-        // Calculate habit-specific performance and weekly consistency from database
+        // Calculate habit-specific performance, 7-day & 30-day consistency from database
         viewModelScope.launch {
             repository.getActiveHabits().collect { habits ->
                 val today = LocalDate.now()
-                val weekDays = (0..6).map { i -> today.minusDays((6 - i).toLong()) }
-                val weekDayNames = listOf("M", "T", "W", "T", "F", "S", "S")
+                val thirtyDaysAgo = today.minusDays(29).toString()
+                val todayStr = today.toString()
+                val logs30 = repository.getHabitLogsBetweenOnce(thirtyDaysAgo, todayStr)
+                val activeCount = habits.size.coerceAtLeast(1)
 
-                val heatmapList = mutableListOf<Pair<String, Float>>()
-                var weeklyTotalScore = 0f
-
-                weekDays.forEachIndexed { idx, date ->
+                val monthlyList = (0..29).map { offset ->
+                    val date = today.minusDays((29 - offset).toLong())
                     val dateStr = date.toString()
-                    val logs = repository.getDaySummary(dateStr)
-                    // Simple representation
-                    heatmapList.add(Pair(date.dayOfWeek.name.take(1), 0f))
+                    val done = logs30.count { log -> log.date == dateStr && log.isCompleted && habits.any { h -> h.id == log.habitId } }
+                    val pct = (done.toFloat() / activeCount.toFloat()) * 100f
+                    dateStr to pct.coerceIn(0f, 100f)
                 }
 
+                val weeklyList = monthlyList.takeLast(7).map { (dateStr, pct) ->
+                    val dayLetter = LocalDate.parse(dateStr).dayOfWeek.name.take(1)
+                    dayLetter to pct
+                }
+
+                val weeklyAvg = if (weeklyList.isNotEmpty()) weeklyList.map { it.second }.average().toFloat() else 0f
+                val monthlyAvg = if (monthlyList.isNotEmpty()) monthlyList.map { it.second }.average().toFloat() else 0f
+
                 val perfList = habits.map { habit ->
+                    val completedDays = logs30.count { it.habitId == habit.id && it.isCompleted }
+                    val pct = ((completedDays.toFloat() / 30f) * 100f).coerceIn(0f, 100f)
                     HabitPerformanceUi(
                         habit = habit,
-                        completedDays = 0,
-                        consistencyPercentage = 0f
+                        completedDays = completedDays,
+                        consistencyPercentage = pct
                     )
                 }
 
                 _uiState.value = _uiState.value.copy(
+                    weeklyConsistencyScore = weeklyAvg,
+                    monthlyConsistencyScore = monthlyAvg,
                     habitPerformanceList = perfList,
-                    weeklyHeatmap = heatmapList
+                    weeklyHeatmap = weeklyList,
+                    monthlyHeatmap = monthlyList
                 )
             }
         }

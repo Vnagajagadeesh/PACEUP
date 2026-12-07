@@ -26,6 +26,15 @@ All notable changes to **Cadence** (formerly FITNESS) are documented in this fil
 - Added interval validation (preventing negative durations, zero durations, and >168h bounds) and overlap detection.
 - Added search bar, status filter chips (`All`, `Completed`, `Cancelled`, `Manual`), `MANUAL`/`TIMED` badges, and **Undo** snackbar on delete.
 
+### Reliability, Health Connect & Analytics
+- Fixed Health Connect step fallback interval deduplication (`HealthConnectManager.deduplicateStepIntervals`) to merge overlapping multi-source intervals instead of double-counting.
+- Added Health Connect `SleepSessionRecord` (`READ_SLEEP`) and `ExerciseSessionRecord` (`READ_EXERCISE`) read support with graceful permission-denied fallbacks.
+- Added Metric/Imperial (`kg` / `lb`) unit conversion across `WeightViewModel` and `WeightScreen` (display, averages, chart, and entry dialog).
+- Fixed OkHttp response closing (`.use {}`) in `SupabaseManager` backup and restore calls.
+- Added 30-day Consistency Heatmap and live per-habit 30-day completion metrics in `AnalyticsScreen` / `AnalyticsViewModel`.
+- Enhanced `FitnessRepository.generateAdaptiveCoachInsight` with 7-day vs 30-day consistency comparison.
+- Enabled Room `exportSchema = true` (`app/schemas/com.jd.fitness.data.local.FitnessDatabase/3.json`).
+
 ### Security & Quality
 - Disabled `android:allowBackup` and `usesCleartextTraffic` in `AndroidManifest.xml`; removed `USE_EXACT_ALARM`.
 - Added hardware-backed `AndroidKeyStore` AES-256-GCM encryption (`KeystoreHelper`) for stored Supabase anon keys.

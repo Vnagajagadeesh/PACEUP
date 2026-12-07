@@ -14,8 +14,8 @@
 | Gate / Category | Status | Measured Evidence |
 | :--- | :--- | :--- |
 | **Functional Correctness & Build** | ✅ Passed | `assembleRelease` and `assembleDebug` succeeded (`BUILD SUCCESSFUL in 3m 30s`, 96 actionable tasks). |
-| **Unit Test Suite** | ✅ Passed | `testDebugUnitTest`: **35 tests, 0 failures, 0 ignored** (0.181s) covering Fasting intervals/DST/timezones/overlaps, Recovery, Milestones, Weekly Reports, Adaptive Coach, Streaks, Challenge, and v1.2->v2.0.0 Backup/Legacy Migration. |
-| **Static Analysis & Lint** | ✅ Passed | `lintVitalRelease` completed with 0 fatal release-blocking errors. |
+| **Unit Test Suite** | ✅ Passed | `testDebugUnitTest`: **38 tests, 0 failures, 0 ignored** (0.262s) covering Fasting intervals/DST/timezones/overlaps, Health Connect step interval deduplication, Backup round-trip serialization, Recovery, Milestones, Weekly Reports, Adaptive Coach, Streaks, Challenge, and v1.2->v2.0.0 Backup/Legacy Migration. |
+| **Static Analysis & Lint** | ✅ Passed | `lintDebug` and `lintVitalRelease` completed with 0 fatal release-blocking errors (`lint-results-debug.html` generated). |
 | **Security Findings** | ✅ Passed (Client) | 0 known Critical or High client findings remaining. `allowBackup="false"`, `usesCleartextTraffic="false"`, `AndroidKeyStore` AES-256-GCM encryption, HTTPS enforcement, `kotlinx.serialization` upload body. See `SECURITY_REPORT.md`. |
 | **Data Migration & Upgrade** | ✅ Verified | `com.jd.fitness` package ID and release signing certificate (`SHA-256: 0057ce15...71408b7`) preserved. `MIGRATION_2_3` adds fasting timezone/audit columns and removes alcohol/smoking default trackers without dropping unrelated tables. |
 | **Privacy** | ✅ Verified | No forced account creation; Fasting optional (OFF by default); Private Journal excluded from cloud sync unless explicitly opted in; zero hardcoded secrets. |
@@ -28,7 +28,7 @@
 ## 2. APK & Signing Verification
 
 Inspected `Cadence-2.0.0-release.apk` using Android SDK `aapt2` and `apksigner`:
-- **File:** `Cadence-2.0.0-release.apk` (13,468,053 bytes)
+- **File:** `Cadence-2.0.0-release.apk` (13,484,541 bytes)
 - **Package:** `com.jd.fitness`
 - **Version:** `versionCode='3'`, `versionName='2.0.0'`
 - **Application Label:** `Cadence`

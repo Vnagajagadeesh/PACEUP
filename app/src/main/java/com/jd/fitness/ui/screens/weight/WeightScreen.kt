@@ -42,6 +42,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.WeightEntity
+import com.jd.fitness.data.preferences.UnitSystem
 import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
@@ -65,6 +66,10 @@ fun WeightScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val timeFormat = remember { SimpleDateFormat("hh:mm a", Locale.getDefault()) }
+    val isImperial = state.unitSystem == UnitSystem.IMPERIAL
+    val unitLabel = state.unitSystem.weightUnit
+    fun convertDisplay(kg: Double): Double = if (isImperial) kg * 2.20462 else kg
+    fun formatWeight(kg: Double): String = "${String.format(Locale.US, "%.1f", convertDisplay(kg))} $unitLabel"
 
     Scaffold(
         floatingActionButton = {
@@ -91,7 +96,7 @@ fun WeightScreen(
                 Spacer(modifier = Modifier.height(12.dp))
                 SubScreenHeader(
                     title = "BODY WEIGHT TRACKER",
-                    subtitle = "Precision kilogram tracking and body composition trend",
+                    subtitle = if (isImperial) "Precision pound tracking and body composition trend" else "Precision kilogram tracking and body composition trend",
                     onBack = onBack,
                     onHome = onHome
                 )
@@ -116,7 +121,7 @@ fun WeightScreen(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = if (latest != null) "${String.format(Locale.US, "%.1f", latest.weightKg)} kg" else "-- kg",
+                                text = if (latest != null) formatWeight(latest.weightKg) else "-- $unitLabel",
                                 fontSize = 34.sp,
                                 fontWeight = FontWeight.Black,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -143,19 +148,19 @@ fun WeightScreen(
                 ) {
                     HolographicStatBadge(
                         label = "WEEKLY AVG",
-                        value = state.weeklyAverage?.let { "${String.format(Locale.US, "%.1f", it)} kg" } ?: "—",
+                        value = state.weeklyAverage?.let { formatWeight(it) } ?: "—",
                         accentColor = NeonCyan,
                         modifier = Modifier.weight(1f)
                     )
                     HolographicStatBadge(
                         label = "MONTHLY AVG",
-                        value = state.monthlyAverage?.let { "${String.format(Locale.US, "%.1f", it)} kg" } ?: "—",
+                        value = state.monthlyAverage?.let { formatWeight(it) } ?: "—",
                         accentColor = NeonElectricBlue,
                         modifier = Modifier.weight(1f)
                     )
                     HolographicStatBadge(
                         label = "ALL-TIME AVG",
-                        value = state.allTimeAverage?.let { "${String.format(Locale.US, "%.1f", it)} kg" } ?: "—",
+                        value = state.allTimeAverage?.let { formatWeight(it) } ?: "—",
                         accentColor = NeonPurple,
                         modifier = Modifier.weight(1f)
                     )
@@ -173,7 +178,9 @@ fun WeightScreen(
                         letterSpacing = 1.sp
                     )
                     Spacer(modifier = Modifier.height(10.dp))
-                    WeightLineChart(dataPoints = state.chartDataPoints)
+                    WeightLineChart(
+                        dataPoints = state.chartDataPoints.map { it.first to convertDisplay(it.second) }
+                    )
                 }
             }
 
@@ -199,7 +206,7 @@ fun WeightScreen(
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    text = "${String.format(Locale.US, "%.1f", entry.weightKg)} kg",
+                                    text = formatWeight(entry.weightKg),
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -248,8 +255,9 @@ fun WeightScreen(
     if (state.showAddDialog) {
         AddEditWeightDialog(
             initialEntry = state.editingWeight,
+            unitSystem = state.unitSystem,
             onDismiss = { viewModel.closeDialog() },
-            onSave = { kg, notes, date -> viewModel.saveWeight(kg, notes, date) },
+            onSave = { displayVal, notes, date -> viewModel.saveWeight(displayVal, notes, date) },
             onDelete = { viewModel.deleteWeight(it) }
         )
     }
@@ -258,11 +266,16 @@ fun WeightScreen(
 @Composable
 private fun AddEditWeightDialog(
     initialEntry: WeightEntity?,
+    unitSystem: UnitSystem,
     onDismiss: () -> Unit,
-    onSave: (kg: Double, notes: String, date: String) -> Unit,
+    onSave: (displayVal: Double, notes: String, date: String) -> Unit,
     onDelete: (WeightEntity) -> Unit
 ) {
-    var weightText by remember { mutableStateOf(initialEntry?.weightKg?.toString() ?: "") }
+    val isImperial = unitSystem == UnitSystem.IMPERIAL
+    val initialDisplay = initialEntry?.weightKg?.let { kg ->
+        String.format(Locale.US, "%.1f", if (isImperial) kg * 2.20462 else kg)
+    } ?: ""
+    var weightText by remember { mutableStateOf(initialDisplay) }
     var notesText by remember { mutableStateOf(initialEntry?.notes ?: "") }
     var dateText by remember { mutableStateOf(initialEntry?.date ?: LocalDate.now().toString()) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
@@ -272,7 +285,7 @@ private fun AddEditWeightDialog(
             onDismissRequest = { showDeleteConfirm = false },
             containerColor = MaterialTheme.colorScheme.surface,
             title = { Text("Delete Weight Entry?", color = MaterialTheme.colorScheme.onSurface) },
-            text = { Text("Are you sure you want to delete this weight log of ${initialEntry.weightKg} kg on ${initialEntry.date}?", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            text = { Text("Are you sure you want to delete this weight log of ${String.format(Locale.US, "%.1f", if (isImperial) initialEntry.weightKg * 2.20462 else initialEntry.weightKg)} ${unitSystem.weightUnit} on ${initialEntry.date}?", color = MaterialTheme.colorScheme.onSurfaceVariant) },
             confirmButton = {
                 TextButton(onClick = { onDelete(initialEntry); showDeleteConfirm = false }) {
                     Text("Delete", color = NeonMagenta)
@@ -303,7 +316,7 @@ private fun AddEditWeightDialog(
                 OutlinedTextField(
                     value = weightText,
                     onValueChange = { weightText = it },
-                    label = { Text("Weight (in kg)") },
+                    label = { Text("Weight (in ${unitSystem.weightUnit})") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = NeonPurple,

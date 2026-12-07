@@ -19,6 +19,9 @@ data class StepUiState(
     val stepGoal: Int = 10000,
     val isGoalReached: Boolean = false,
     val remainingSteps: Int = 10000,
+    val sleepHoursToday: Float? = null,
+    val exerciseSessionsToday: Int = 0,
+    val exerciseMinutesToday: Long = 0L,
     val weeklyHistory: List<Pair<String, Int>> = emptyList(),
     val healthConnectStatus: HealthConnectStatus = HealthConnectStatus.Available,
     val hasPermission: Boolean = false,
@@ -92,8 +95,15 @@ class StepViewModel(
             _uiState.value = _uiState.value.copy(isSyncing = true)
             checkHealthConnectStatus()
             if (healthConnectManager.hasPermissions()) {
-                val todayCount = healthConnectManager.readStepsForDate(LocalDate.now()).toInt()
+                val summary = healthConnectManager.readDailySummary(LocalDate.now())
+                val todayCount = summary.steps.toInt()
                 repository.saveStepCount(today, todayCount, "HEALTH_CONNECT")
+
+                _uiState.value = _uiState.value.copy(
+                    sleepHoursToday = summary.sleepHours,
+                    exerciseSessionsToday = summary.exerciseSessionsCount,
+                    exerciseMinutesToday = summary.exerciseMinutes
+                )
 
                 // Sync past 7 days
                 val pastDays = healthConnectManager.readPastDaysSteps(7)

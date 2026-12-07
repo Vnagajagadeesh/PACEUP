@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <health-permissions>
     <health-permission name="android.permission.health.READ_STEPS" />
+    <health-permission name="android.permission.health.READ_SLEEP" />
+    <health-permission name="android.permission.health.READ_EXERCISE" />
 </health-permissions>
 

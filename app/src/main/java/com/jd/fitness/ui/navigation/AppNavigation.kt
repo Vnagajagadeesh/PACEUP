@@ -91,7 +91,7 @@ fun AppNavigation(
     val dashboardViewModel = rememberViewModel { DashboardViewModel(repository, preferencesRepository, healthConnectManager) }
     val challengeViewModel = rememberViewModel { ChallengeViewModel(repository) }
     val habitViewModel = rememberViewModel { HabitViewModel(repository) }
-    val weightViewModel = rememberViewModel { WeightViewModel(repository) }
+    val weightViewModel = rememberViewModel { WeightViewModel(repository, preferencesRepository) }
     val skincareViewModel = rememberViewModel { SkincareViewModel(repository) }
     val fastingViewModel = rememberViewModel { FastingViewModel(repository, preferencesRepository) }
     val stepViewModel = rememberViewModel { StepViewModel(repository, healthConnectManager, preferencesRepository) }

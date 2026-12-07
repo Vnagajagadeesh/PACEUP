@@ -66,7 +66,7 @@ import kotlinx.coroutines.launch
         MotivationEntity::class
     ],
     version = 3,
-    exportSchema = false
+    exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class FitnessDatabase : RoomDatabase() {

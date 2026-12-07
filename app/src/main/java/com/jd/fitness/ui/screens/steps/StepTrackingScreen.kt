@@ -176,16 +176,16 @@ fun StepTrackingScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "POCO X7 Pro • Health Connect",
+                            text = "Android Health Connect",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = if (state.hasPermission) {
-                                "Permission active. Automatic step sync running."
+                                "Permission active. Steps, sleep & exercise sync enabled."
                             } else {
-                                "Health Connect permission needed to read steps."
+                                "Health Connect permission needed to read steps, sleep & exercise."
                             },
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -217,6 +217,29 @@ fun StepTrackingScreen(
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Manual Entry", color = NeonCyan, fontSize = 12.sp)
                     }
+                }
+            }
+        }
+
+        // Health Connect Sleep & Exercise Snapshot
+        if (state.sleepHoursToday != null || state.exerciseSessionsToday > 0) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    HolographicStatBadge(
+                        label = "SLEEP (HC)",
+                        value = state.sleepHoursToday?.let { "${String.format(Locale.US, "%.1f", it)}h" } ?: "—",
+                        accentColor = NeonCyan,
+                        modifier = Modifier.weight(1f)
+                    )
+                    HolographicStatBadge(
+                        label = "EXERCISE (HC)",
+                        value = "${state.exerciseSessionsToday} (${state.exerciseMinutesToday}m)",
+                        accentColor = NeonGreen,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
         }
