@@ -11,22 +11,28 @@ import com.jd.fitness.data.local.dao.AchievementDao
 import com.jd.fitness.data.local.dao.ChallengeDao
 import com.jd.fitness.data.local.dao.CoachDao
 import com.jd.fitness.data.local.dao.FastingDao
+import com.jd.fitness.data.local.dao.GoalDao
 import com.jd.fitness.data.local.dao.HabitDao
 import com.jd.fitness.data.local.dao.JournalDao
 import com.jd.fitness.data.local.dao.MotivationDao
+import com.jd.fitness.data.local.dao.NutritionDao
 import com.jd.fitness.data.local.dao.PlannerDao
 import com.jd.fitness.data.local.dao.RecoveryDao
 import com.jd.fitness.data.local.dao.SkincareDao
 import com.jd.fitness.data.local.dao.StepDao
 import com.jd.fitness.data.local.dao.WeeklyReportDao
 import com.jd.fitness.data.local.dao.WeightDao
+import com.jd.fitness.data.local.dao.WorkoutDao
 import com.jd.fitness.data.local.entity.AchievementCategory
 import com.jd.fitness.data.local.entity.AchievementEntity
 import com.jd.fitness.data.local.entity.ChallengeEntity
 import com.jd.fitness.data.local.entity.CoachInsightEntity
+import com.jd.fitness.data.local.entity.ExerciseEntity
 import com.jd.fitness.data.local.entity.FastingEntity
 import com.jd.fitness.data.local.entity.FastingMealEntity
 import com.jd.fitness.data.local.entity.FastingScheduleEntity
+import com.jd.fitness.data.local.entity.FoodEntryEntity
+import com.jd.fitness.data.local.entity.GoalEntity
 import com.jd.fitness.data.local.entity.HabitCategory
 import com.jd.fitness.data.local.entity.HabitEntity
 import com.jd.fitness.data.local.entity.HabitLogEntity
@@ -39,8 +45,13 @@ import com.jd.fitness.data.local.entity.SkincareLogEntity
 import com.jd.fitness.data.local.entity.SkincareRoutineEntity
 import com.jd.fitness.data.local.entity.SkincareRoutineType
 import com.jd.fitness.data.local.entity.StepLogEntity
+import com.jd.fitness.data.local.entity.WaterLogEntity
 import com.jd.fitness.data.local.entity.WeeklyReportEntity
 import com.jd.fitness.data.local.entity.WeightEntity
+import com.jd.fitness.data.local.entity.WorkoutRoutineEntity
+import com.jd.fitness.data.local.entity.WorkoutRoutineExerciseEntity
+import com.jd.fitness.data.local.entity.WorkoutSessionEntity
+import com.jd.fitness.data.local.entity.WorkoutSetEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -63,9 +74,17 @@ import kotlinx.coroutines.launch
         WeeklyReportEntity::class,
         JournalEntity::class,
         CoachInsightEntity::class,
-        MotivationEntity::class
+        MotivationEntity::class,
+        ExerciseEntity::class,
+        WorkoutRoutineEntity::class,
+        WorkoutRoutineExerciseEntity::class,
+        WorkoutSessionEntity::class,
+        WorkoutSetEntity::class,
+        FoodEntryEntity::class,
+        WaterLogEntity::class,
+        GoalEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -84,6 +103,9 @@ abstract class FitnessDatabase : RoomDatabase() {
     abstract fun journalDao(): JournalDao
     abstract fun coachDao(): CoachDao
     abstract fun motivationDao(): MotivationDao
+    abstract fun workoutDao(): WorkoutDao
+    abstract fun nutritionDao(): NutritionDao
+    abstract fun goalDao(): GoalDao
 
     companion object {
         @Volatile
@@ -240,6 +262,156 @@ abstract class FitnessDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // 1. Workout Builder tables
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS exercises (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        name TEXT NOT NULL,
+                        muscleGroup TEXT NOT NULL,
+                        equipment TEXT NOT NULL DEFAULT 'Bodyweight',
+                        isCustom INTEGER NOT NULL DEFAULT 0,
+                        notes TEXT NOT NULL DEFAULT '',
+                        syncId TEXT NOT NULL,
+                        updatedAt INTEGER NOT NULL,
+                        isDeleted INTEGER NOT NULL DEFAULT 0
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_exercises_muscleGroup ON exercises(muscleGroup)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_exercises_syncId ON exercises(syncId)")
+
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS workout_routines (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        name TEXT NOT NULL,
+                        description TEXT NOT NULL DEFAULT '',
+                        targetDaysPerWeek INTEGER NOT NULL DEFAULT 3,
+                        defaultRestSeconds INTEGER NOT NULL DEFAULT 90,
+                        syncId TEXT NOT NULL,
+                        updatedAt INTEGER NOT NULL,
+                        isDeleted INTEGER NOT NULL DEFAULT 0
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_workout_routines_syncId ON workout_routines(syncId)")
+
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS workout_routine_exercises (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        routineId INTEGER NOT NULL,
+                        exerciseId INTEGER NOT NULL,
+                        orderIndex INTEGER NOT NULL DEFAULT 0,
+                        targetSets INTEGER NOT NULL DEFAULT 3,
+                        targetReps INTEGER NOT NULL DEFAULT 10,
+                        restSeconds INTEGER NOT NULL DEFAULT 90,
+                        FOREIGN KEY(routineId) REFERENCES workout_routines(id) ON DELETE CASCADE,
+                        FOREIGN KEY(exerciseId) REFERENCES exercises(id) ON DELETE CASCADE
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_workout_routine_exercises_routineId ON workout_routine_exercises(routineId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_workout_routine_exercises_exerciseId ON workout_routine_exercises(exerciseId)")
+
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS workout_sessions (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        routineId INTEGER,
+                        title TEXT NOT NULL,
+                        date TEXT NOT NULL,
+                        startTime INTEGER NOT NULL,
+                        endTime INTEGER,
+                        notes TEXT NOT NULL DEFAULT '',
+                        totalVolumeKg REAL NOT NULL DEFAULT 0.0,
+                        totalSets INTEGER NOT NULL DEFAULT 0,
+                        syncId TEXT NOT NULL,
+                        updatedAt INTEGER NOT NULL,
+                        isDeleted INTEGER NOT NULL DEFAULT 0
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_workout_sessions_date ON workout_sessions(date)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_workout_sessions_syncId ON workout_sessions(syncId)")
+
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS workout_sets (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        sessionId INTEGER NOT NULL,
+                        exerciseId INTEGER NOT NULL,
+                        exerciseName TEXT NOT NULL,
+                        setNumber INTEGER NOT NULL,
+                        reps INTEGER NOT NULL,
+                        weightKg REAL NOT NULL DEFAULT 0.0,
+                        restSeconds INTEGER NOT NULL DEFAULT 90,
+                        isCompleted INTEGER NOT NULL DEFAULT 1,
+                        timestamp INTEGER NOT NULL,
+                        FOREIGN KEY(sessionId) REFERENCES workout_sessions(id) ON DELETE CASCADE,
+                        FOREIGN KEY(exerciseId) REFERENCES exercises(id) ON DELETE CASCADE
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_workout_sets_sessionId ON workout_sets(sessionId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_workout_sets_exerciseId ON workout_sets(exerciseId)")
+
+                // 2. Nutrition & Water tables
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS food_entries (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        date TEXT NOT NULL,
+                        mealType TEXT NOT NULL DEFAULT 'Meal',
+                        name TEXT NOT NULL,
+                        servingSize TEXT NOT NULL DEFAULT '1 serving',
+                        calories INTEGER NOT NULL,
+                        proteinGrams REAL NOT NULL DEFAULT 0.0,
+                        carbsGrams REAL NOT NULL DEFAULT 0.0,
+                        fatGrams REAL NOT NULL DEFAULT 0.0,
+                        isEstimated INTEGER NOT NULL DEFAULT 1,
+                        notes TEXT NOT NULL DEFAULT '',
+                        timestamp INTEGER NOT NULL,
+                        syncId TEXT NOT NULL,
+                        updatedAt INTEGER NOT NULL,
+                        isDeleted INTEGER NOT NULL DEFAULT 0
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_food_entries_date ON food_entries(date)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_food_entries_syncId ON food_entries(syncId)")
+
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS water_logs (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        date TEXT NOT NULL,
+                        amountMl INTEGER NOT NULL,
+                        timestamp INTEGER NOT NULL,
+                        syncId TEXT NOT NULL,
+                        updatedAt INTEGER NOT NULL,
+                        isDeleted INTEGER NOT NULL DEFAULT 0
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_water_logs_date ON water_logs(date)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_water_logs_syncId ON water_logs(syncId)")
+
+                // 3. Long-Term Goals table
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS goals (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        title TEXT NOT NULL,
+                        description TEXT NOT NULL DEFAULT '',
+                        category TEXT NOT NULL DEFAULT 'Wellness',
+                        targetValue INTEGER NOT NULL DEFAULT 100,
+                        currentValue INTEGER NOT NULL DEFAULT 0,
+                        unitLabel TEXT NOT NULL DEFAULT 'units',
+                        milestonesCount INTEGER NOT NULL DEFAULT 4,
+                        targetDate TEXT NOT NULL DEFAULT '',
+                        isCompleted INTEGER NOT NULL DEFAULT 0,
+                        completedAt INTEGER,
+                        isArchived INTEGER NOT NULL DEFAULT 0,
+                        createdAt INTEGER NOT NULL,
+                        syncId TEXT NOT NULL,
+                        updatedAt INTEGER NOT NULL,
+                        isDeleted INTEGER NOT NULL DEFAULT 0
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_goals_isArchived ON goals(isArchived)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_goals_syncId ON goals(syncId)")
+            }
+        }
+
         fun getDatabase(context: Context, scope: CoroutineScope = CoroutineScope(Dispatchers.IO)): FitnessDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -247,7 +419,7 @@ abstract class FitnessDatabase : RoomDatabase() {
                     FitnessDatabase::class.java,
                     "fitness_database.db"
                 )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .addCallback(FitnessDatabaseCallback(scope))
                 .build()
                 INSTANCE = instance
@@ -273,6 +445,7 @@ abstract class FitnessDatabase : RoomDatabase() {
             INSTANCE?.let { database ->
                 scope.launch {
                     seedDefaultSchedulesAndAchievementsIfEmpty(database)
+                    seedDefaultExercisesIfEmpty(database)
                 }
             }
         }
@@ -450,6 +623,7 @@ abstract class FitnessDatabase : RoomDatabase() {
             database.skincareDao().insertRoutineSteps(skincareSteps)
 
             seedDefaultSchedulesAndAchievementsIfEmpty(database)
+            seedDefaultExercisesIfEmpty(database)
         }
 
         private suspend fun seedDefaultSchedulesAndAchievementsIfEmpty(database: FitnessDatabase) {
@@ -508,6 +682,26 @@ abstract class FitnessDatabase : RoomDatabase() {
                     MotivationEntity(quote = "Strength does not come from physical capacity. It comes from an indomitable will.", category = MotivationCategory.MENTAL_STRENGTH.name)
                 )
                 database.motivationDao().insertQuotes(defaultQuotes)
+            }
+        }
+
+        private suspend fun seedDefaultExercisesIfEmpty(database: FitnessDatabase) {
+            if (database.workoutDao().countActiveExercises() == 0) {
+                val defaults = listOf(
+                    ExerciseEntity(name = "Push-Up", muscleGroup = "Chest", equipment = "Bodyweight"),
+                    ExerciseEntity(name = "Bench Press", muscleGroup = "Chest", equipment = "Barbell"),
+                    ExerciseEntity(name = "Pull-Up", muscleGroup = "Back", equipment = "Bodyweight"),
+                    ExerciseEntity(name = "Bent-Over Row", muscleGroup = "Back", equipment = "Dumbbell"),
+                    ExerciseEntity(name = "Bodyweight Squat", muscleGroup = "Legs", equipment = "Bodyweight"),
+                    ExerciseEntity(name = "Barbell Squat", muscleGroup = "Legs", equipment = "Barbell"),
+                    ExerciseEntity(name = "Romanian Deadlift", muscleGroup = "Legs", equipment = "Barbell"),
+                    ExerciseEntity(name = "Overhead Press", muscleGroup = "Shoulders", equipment = "Dumbbell"),
+                    ExerciseEntity(name = "Bicep Curl", muscleGroup = "Arms", equipment = "Dumbbell"),
+                    ExerciseEntity(name = "Tricep Dip", muscleGroup = "Arms", equipment = "Bodyweight"),
+                    ExerciseEntity(name = "Plank", muscleGroup = "Core", equipment = "Bodyweight"),
+                    ExerciseEntity(name = "Brisk Walk / Run", muscleGroup = "Cardio", equipment = "None")
+                )
+                database.workoutDao().insertExercises(defaults)
             }
         }
     }

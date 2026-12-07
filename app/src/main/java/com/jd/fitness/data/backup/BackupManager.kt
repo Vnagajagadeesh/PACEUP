@@ -45,7 +45,7 @@ class BackupManager(
         val prefs = preferencesRepository.preferencesFlow.first()
         val backup = FitnessExportBackup(
             app = "Cadence",
-            exportVersion = 2,
+            exportVersion = 3,
             exportedAt = System.currentTimeMillis(),
             userName = prefs.userName,
             challenge = database.challengeDao().getChallengeConfigOnce(),
@@ -64,7 +64,15 @@ class BackupManager(
             weeklyReports = database.weeklyReportDao().getAllReportsOnce(),
             journalEntries = database.journalDao().getAllEntriesOnce(),
             coachInsights = database.coachDao().getRecentInsights(30).first(),
-            savedMotivation = database.motivationDao().getAllQuotesOnce()
+            savedMotivation = database.motivationDao().getAllQuotesOnce(),
+            exercises = database.workoutDao().getAllExercisesRawOnce(),
+            workoutRoutines = database.workoutDao().getAllRoutinesRawOnce(),
+            workoutRoutineExercises = database.workoutDao().getAllRoutineExercisesOnce(),
+            workoutSessions = database.workoutDao().getAllSessionsRawOnce(),
+            workoutSets = database.workoutDao().getAllSetsOnce(),
+            foodEntries = database.nutritionDao().getAllFoodEntriesRawOnce(),
+            waterLogs = database.nutritionDao().getAllWaterLogsRawOnce(),
+            goals = database.goalDao().getAllGoalsRawOnce()
         )
         json.encodeToString(backup)
     }
@@ -133,6 +141,30 @@ class BackupManager(
             }
             if (backup.savedMotivation.isNotEmpty()) {
                 db.motivationDao().insertQuotes(backup.savedMotivation)
+            }
+            if (backup.exercises.isNotEmpty()) {
+                db.workoutDao().insertExercises(backup.exercises)
+            }
+            if (backup.workoutRoutines.isNotEmpty()) {
+                db.workoutDao().insertRoutines(backup.workoutRoutines)
+            }
+            if (backup.workoutRoutineExercises.isNotEmpty()) {
+                db.workoutDao().insertRoutineExercises(backup.workoutRoutineExercises)
+            }
+            if (backup.workoutSessions.isNotEmpty()) {
+                db.workoutDao().insertSessions(backup.workoutSessions)
+            }
+            if (backup.workoutSets.isNotEmpty()) {
+                db.workoutDao().insertSets(backup.workoutSets)
+            }
+            if (backup.foodEntries.isNotEmpty()) {
+                db.nutritionDao().insertFoodEntries(backup.foodEntries)
+            }
+            if (backup.waterLogs.isNotEmpty()) {
+                db.nutritionDao().insertWaterLogs(backup.waterLogs)
+            }
+            if (backup.goals.isNotEmpty()) {
+                db.goalDao().insertGoals(backup.goals)
             }
             true
         }.getOrDefault(false)
