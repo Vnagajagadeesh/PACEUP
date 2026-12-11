@@ -13,8 +13,8 @@ android {
         applicationId = "com.jd.fitness"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "3.0.0"
+        versionCode = 10
+        versionName = "5.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -128,7 +128,6 @@ dependencies {
 
     // OkHttp (for Supabase REST sync)
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 
     // Unit Testing
     testImplementation("junit:junit:4.13.2")

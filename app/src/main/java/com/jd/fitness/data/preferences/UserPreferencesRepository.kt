@@ -60,8 +60,24 @@ data class AppUserPreferences(
     val supabaseUrl: String = "",
     val supabaseAnonKey: String = "",
     val supabaseAccessToken: String = "",
+    val supabaseRefreshToken: String = "",
+    val supabaseTokenExpiresAt: Long = 0L,
     val supabaseAuthUserId: String = "",
     val lastSyncTimestamp: Long = 0L,
+
+    // Adaptive Onboarding Profile (3.1.0)
+    val onboardingStep: Int = 0,
+    val primaryGoal: String = "",
+    val secondaryGoals: String = "",
+    val experienceLevel: String = "Beginner",
+    val workoutLocation: String = "Bodyweight only",
+    val workoutDaysPerWeek: Int = 3,
+    val workoutDurationMinutes: Int = 30,
+    val dietaryPreference: String = "Balanced",
+    val hydrationGoalMl: Int = 2500,
+    val ageRange: String = "",
+    val heightCm: Int = 0,
+    val startingWeightKg: Float = 0f,
 
     // Centralized Smart Notification Intelligence preferences
     val isMorningMotivationEnabled: Boolean = true,
@@ -98,7 +114,21 @@ class UserPreferencesRepository(private val context: Context) {
         val SUPABASE_URL = stringPreferencesKey("supabase_url")
         val SUPABASE_ANON_KEY = stringPreferencesKey("supabase_anon_key")
         val SUPABASE_ACCESS_TOKEN = stringPreferencesKey("supabase_access_token")
+        val SUPABASE_REFRESH_TOKEN = stringPreferencesKey("supabase_refresh_token")
+        val SUPABASE_TOKEN_EXPIRES_AT = longPreferencesKey("supabase_token_expires_at")
         val SUPABASE_AUTH_USER_ID = stringPreferencesKey("supabase_auth_user_id")
+        val ONBOARDING_STEP = intPreferencesKey("onboarding_step")
+        val PRIMARY_GOAL = stringPreferencesKey("onboarding_primary_goal")
+        val SECONDARY_GOALS = stringPreferencesKey("onboarding_secondary_goals")
+        val EXPERIENCE_LEVEL = stringPreferencesKey("onboarding_experience_level")
+        val WORKOUT_LOCATION = stringPreferencesKey("onboarding_workout_location")
+        val WORKOUT_DAYS_PER_WEEK = intPreferencesKey("onboarding_workout_days")
+        val WORKOUT_DURATION_MINUTES = intPreferencesKey("onboarding_workout_duration")
+        val DIETARY_PREFERENCE = stringPreferencesKey("onboarding_dietary_pref")
+        val HYDRATION_GOAL_ML = intPreferencesKey("onboarding_hydration_goal_ml")
+        val AGE_RANGE = stringPreferencesKey("onboarding_age_range")
+        val HEIGHT_CM = intPreferencesKey("onboarding_height_cm")
+        val STARTING_WEIGHT_KG = stringPreferencesKey("onboarding_starting_weight_kg")
         val LAST_SYNC_TIME = longPreferencesKey("last_sync_time")
 
         val MORNING_MOTIVATION_ENABLED = booleanPreferencesKey("morning_motivation_enabled")
@@ -147,6 +177,18 @@ class UserPreferencesRepository(private val context: Context) {
             unitSystem = unitSystem,
             use24HourTime = prefs[PreferencesKeys.USE_24_HOUR_TIME] ?: true,
             hasCompletedOnboarding = prefs[PreferencesKeys.ONBOARDING_COMPLETED] ?: false,
+            onboardingStep = prefs[PreferencesKeys.ONBOARDING_STEP] ?: 0,
+            primaryGoal = prefs[PreferencesKeys.PRIMARY_GOAL] ?: "",
+            secondaryGoals = prefs[PreferencesKeys.SECONDARY_GOALS] ?: "",
+            experienceLevel = prefs[PreferencesKeys.EXPERIENCE_LEVEL] ?: "Beginner",
+            workoutLocation = prefs[PreferencesKeys.WORKOUT_LOCATION] ?: "Bodyweight only",
+            workoutDaysPerWeek = prefs[PreferencesKeys.WORKOUT_DAYS_PER_WEEK] ?: 3,
+            workoutDurationMinutes = prefs[PreferencesKeys.WORKOUT_DURATION_MINUTES] ?: 30,
+            dietaryPreference = prefs[PreferencesKeys.DIETARY_PREFERENCE] ?: "Balanced",
+            hydrationGoalMl = prefs[PreferencesKeys.HYDRATION_GOAL_ML] ?: 2500,
+            ageRange = prefs[PreferencesKeys.AGE_RANGE] ?: "",
+            heightCm = prefs[PreferencesKeys.HEIGHT_CM] ?: 0,
+            startingWeightKg = prefs[PreferencesKeys.STARTING_WEIGHT_KG]?.toFloatOrNull() ?: 0f,
             isFastingEnabled = prefs[PreferencesKeys.FASTING_ENABLED] ?: false,
             isAiCoachEnabled = prefs[PreferencesKeys.AI_COACH_ENABLED] ?: true,
             isJournalCloudSyncEnabled = prefs[PreferencesKeys.JOURNAL_CLOUD_SYNC_ENABLED] ?: false,
@@ -276,6 +318,38 @@ class UserPreferencesRepository(private val context: Context) {
         context.dataStore.edit { it[PreferencesKeys.ONBOARDING_COMPLETED] = completed }
     }
 
+    suspend fun updateOnboardingStep(step: Int) {
+        context.dataStore.edit { it[PreferencesKeys.ONBOARDING_STEP] = step.coerceIn(0, 7) }
+    }
+
+    suspend fun updateOnboardingProfile(
+        primaryGoal: String,
+        secondaryGoals: String,
+        experienceLevel: String,
+        workoutLocation: String,
+        workoutDaysPerWeek: Int,
+        workoutDurationMinutes: Int,
+        dietaryPreference: String,
+        hydrationGoalMl: Int,
+        ageRange: String = "",
+        heightCm: Int = 0,
+        startingWeightKg: Float = 0f
+    ) {
+        context.dataStore.edit { prefs ->
+            prefs[PreferencesKeys.PRIMARY_GOAL] = primaryGoal
+            prefs[PreferencesKeys.SECONDARY_GOALS] = secondaryGoals
+            prefs[PreferencesKeys.EXPERIENCE_LEVEL] = experienceLevel
+            prefs[PreferencesKeys.WORKOUT_LOCATION] = workoutLocation
+            prefs[PreferencesKeys.WORKOUT_DAYS_PER_WEEK] = workoutDaysPerWeek.coerceIn(1, 7)
+            prefs[PreferencesKeys.WORKOUT_DURATION_MINUTES] = workoutDurationMinutes.coerceIn(10, 180)
+            prefs[PreferencesKeys.DIETARY_PREFERENCE] = dietaryPreference
+            prefs[PreferencesKeys.HYDRATION_GOAL_ML] = hydrationGoalMl.coerceIn(1000, 6000)
+            prefs[PreferencesKeys.AGE_RANGE] = ageRange
+            prefs[PreferencesKeys.HEIGHT_CM] = heightCm.coerceAtLeast(0)
+            prefs[PreferencesKeys.STARTING_WEIGHT_KG] = startingWeightKg.coerceAtLeast(0f).toString()
+        }
+    }
+
     suspend fun setFastingEnabled(enabled: Boolean) {
         context.dataStore.edit { it[PreferencesKeys.FASTING_ENABLED] = enabled }
     }
@@ -292,11 +366,23 @@ class UserPreferencesRepository(private val context: Context) {
         context.dataStore.edit { it.clear() }
     }
 
-    suspend fun updateSupabaseAuth(accessToken: String, authUserId: String) {
-        val encryptedToken = if (accessToken.isNotBlank()) KeystoreHelper.encrypt(accessToken) else ""
+    suspend fun updateSupabaseAuth(
+        accessToken: String,
+        authUserId: String,
+        refreshToken: String = "",
+        expiresAt: Long = 0L
+    ) {
+        val encryptedToken = if (accessToken.isNotBlank()) KeystoreHelper.encryptOrNull(accessToken) ?: return else ""
+        val encryptedRefresh = if (refreshToken.isNotBlank()) KeystoreHelper.encryptOrNull(refreshToken) ?: "" else ""
         context.dataStore.edit { prefs ->
             prefs[PreferencesKeys.SUPABASE_ACCESS_TOKEN] = encryptedToken
             prefs[PreferencesKeys.SUPABASE_AUTH_USER_ID] = authUserId
+            if (encryptedRefresh.isNotBlank()) {
+                prefs[PreferencesKeys.SUPABASE_REFRESH_TOKEN] = encryptedRefresh
+            }
+            if (expiresAt > 0L) {
+                prefs[PreferencesKeys.SUPABASE_TOKEN_EXPIRES_AT] = expiresAt
+            }
         }
     }
     suspend fun updateLastSyncTime(timestamp: Long) {

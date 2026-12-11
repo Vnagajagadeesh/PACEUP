@@ -51,9 +51,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.sync.SyncResult
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.HolographicButton
-import com.jd.fitness.ui.components.JDLogoBadge
+import com.jd.fitness.ui.components.PaceUpLogoMark
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
@@ -71,7 +71,7 @@ import androidx.compose.material3.FilterChip
 import com.jd.fitness.data.preferences.AccentColor
 import com.jd.fitness.data.preferences.ThemeMode
 import com.jd.fitness.data.preferences.UnitSystem
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -102,7 +102,7 @@ fun SettingsScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
+            PaceUpTopBar(
                 title = "SETTINGS & PRIVACY",
                 subtitle = "PACEUP v3.0.0  •  Your pace. Your progress.",
                 onBack = onBack,
@@ -113,7 +113,7 @@ fun SettingsScreen(
         // Status Banner
         if (state.statusMessage != null) {
             item {
-                GlassCard(
+                PaceUpSurface(
                     borderColor = NeonCyan,
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(10.dp)
                 ) {
@@ -133,15 +133,12 @@ fun SettingsScreen(
 
         // --- BRANDING & PROFILE ---
         item {
-            GlassCard {
+            PaceUpSurface {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    JDLogoBadge(
-                        size = 50.dp,
-                        initials = userNameInput.take(2).uppercase().ifBlank { "JD" }
-                    )
+                    PaceUpLogoMark(size = 50.dp)
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -172,7 +169,7 @@ fun SettingsScreen(
 
         // --- 90-DAY CHALLENGE CONFIGURATION ---
         item {
-            GlassCard {
+            PaceUpSurface {
                 Text(
                     text = "90-DAY CHALLENGE DATES",
                     fontSize = 14.sp,
@@ -226,7 +223,7 @@ fun SettingsScreen(
 
         // --- STEP GOAL ---
         item {
-            GlassCard {
+            PaceUpSurface {
                 Text(
                     text = "DAILY STEP GOAL",
                     fontSize = 14.sp,
@@ -262,7 +259,7 @@ fun SettingsScreen(
         // --- NOTIFICATIONS & ALARMS ---
         item {
             val isNotifEnabled = state.preferences.isNotificationsEnabled
-            GlassCard {
+            PaceUpSurface {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -341,7 +338,7 @@ fun SettingsScreen(
 
         // --- SUPABASE CLOUD SYNC ---
         item {
-            GlassCard {
+            PaceUpSurface {
                 Text(
                     text = "SUPABASE CLOUD SYNC",
                     fontSize = 14.sp,
@@ -478,7 +475,7 @@ fun SettingsScreen(
 
         // --- BACKUP & LEGACY RESTORE ---
         item {
-            GlassCard {
+            PaceUpSurface {
                 Text(
                     text = "DATA BACKUP & LEGACY IMPORT",
                     fontSize = 14.sp,
@@ -514,7 +511,7 @@ fun SettingsScreen(
 
         // --- DANGER ZONE: DATA RESET ---
         item {
-            GlassCard(borderColor = NeonMagenta.copy(alpha = 0.5f)) {
+            PaceUpSurface(borderColor = NeonMagenta.copy(alpha = 0.5f)) {
                 Text(
                     text = "DANGER ZONE",
                     fontSize = 13.sp,
@@ -540,7 +537,7 @@ fun SettingsScreen(
 
         // --- ABOUT CARD ---
         item {
-            GlassCard {
+            PaceUpSurface {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(imageVector = Icons.Default.Info, contentDescription = null, tint = NeonCyan)
                     Spacer(modifier = Modifier.width(10.dp))
@@ -555,7 +552,7 @@ fun SettingsScreen(
 
         // --- APPEARANCE & THEME ---
         item {
-            GlassCard {
+            PaceUpSurface {
                 Text(
                     text = "APPEARANCE & THEME",
                     fontSize = 12.sp,
@@ -622,7 +619,7 @@ fun SettingsScreen(
 
         // --- OPTIONAL MODULES & PRIVACY ---
         item {
-            GlassCard {
+            PaceUpSurface {
                 Text(
                     text = "MODULES & PRIVACY",
                     fontSize = 12.sp,

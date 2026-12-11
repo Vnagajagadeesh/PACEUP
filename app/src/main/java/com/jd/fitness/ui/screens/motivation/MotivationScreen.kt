@@ -52,10 +52,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.MotivationCategory
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
@@ -84,7 +84,7 @@ fun MotivationScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
+            PaceUpTopBar(
                 title = "MOTIVATION HUB",
                 subtitle = "Daily discipline principles, challenges & focus",
                 onBack = onBack,
@@ -98,7 +98,7 @@ fun MotivationScreen(
         // --- HERO DAILY QUOTE CARD ---
         state.todayQuote?.let { quote ->
             item {
-                GlassCard(borderColor = NeonAmber.copy(alpha = 0.6f)) {
+                PaceUpSurface(borderColor = NeonAmber.copy(alpha = 0.6f)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -141,7 +141,7 @@ fun MotivationScreen(
         // --- ADAPTIVE PROGRESS ENCOURAGEMENT ---
         if (state.adaptiveEncouragement.isNotBlank()) {
             item {
-                GlassCard(borderColor = NeonCyan.copy(alpha = 0.5f)) {
+                PaceUpSurface(borderColor = NeonCyan.copy(alpha = 0.5f)) {
                     Row(verticalAlignment = Alignment.Top) {
                         Icon(
                             imageVector = Icons.Default.Bolt,
@@ -173,7 +173,7 @@ fun MotivationScreen(
         // --- TODAY'S DISCIPLINE CHALLENGE ---
         if (state.dailyDisciplineChallenge.isNotBlank()) {
             item {
-                GlassCard(borderColor = NeonPurple.copy(alpha = 0.5f)) {
+                PaceUpSurface(borderColor = NeonPurple.copy(alpha = 0.5f)) {
                     Row(verticalAlignment = Alignment.Top) {
                         Icon(
                             imageVector = Icons.Default.Whatshot,
@@ -240,7 +240,7 @@ fun MotivationScreen(
         }
 
         items(filteredQuotes) { quote ->
-            GlassCard {
+            PaceUpSurface {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

@@ -53,11 +53,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.PlannerTaskEntity
 import com.jd.fitness.data.local.entity.TaskCategory
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.NeonProgressBar
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
@@ -91,7 +91,7 @@ fun PlannerScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
+            PaceUpTopBar(
                 title = "MY DAILY PLAN",
                 subtitle = "Custom schedule, agenda & discipline timeline",
                 onBack = onBack,
@@ -113,7 +113,7 @@ fun PlannerScreen(
                     Pair("Tomorrow", tomorrow)
                 ).forEach { (label, date) ->
                     val isSelected = state.selectedDate == date
-                    GlassCard(
+                    PaceUpSurface(
                         modifier = Modifier.weight(1f),
                         borderColor = if (isSelected) NeonCyan else MaterialTheme.colorScheme.outline,
                         borderWidth = if (isSelected) 1.5.dp else 1.dp,
@@ -138,7 +138,7 @@ fun PlannerScreen(
 
         // --- PROGRESS OVERVIEW & QUICK ACTIONS ---
         item {
-            GlassCard(borderColor = NeonElectricBlue.copy(alpha = 0.5f)) {
+            PaceUpSurface(borderColor = NeonElectricBlue.copy(alpha = 0.5f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -207,7 +207,7 @@ fun PlannerScreen(
 
         if (state.tasks.isEmpty()) {
             item {
-                GlassCard {
+                PaceUpSurface {
                     Text(
                         text = "No tasks planned for this date yet. Tap 'Smart Suggest' to populate an optimized schedule based on your habits.",
                         fontSize = 13.sp,
@@ -228,7 +228,7 @@ fun PlannerScreen(
                     else -> NeonElectricBlue
                 }
 
-                GlassCard(
+                PaceUpSurface(
                     borderColor = if (task.isCompleted) NeonGreen.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline
                 ) {
                     Row(

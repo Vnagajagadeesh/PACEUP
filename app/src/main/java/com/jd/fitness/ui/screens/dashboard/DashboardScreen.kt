@@ -1,12 +1,11 @@
 package com.jd.fitness.ui.screens.dashboard
 
-import androidx.compose.material3.MaterialTheme
-import com.jd.fitness.ui.components.PaceUpBrandLockup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,35 +15,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.EventNote
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.FormatQuote
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.MilitaryTech
+import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.SelfImprovement
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -53,22 +46,27 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.jd.fitness.data.local.entity.CoachPersonalityState
-import com.jd.fitness.data.preferences.UnitSystem
-import com.jd.fitness.ui.components.GlassCard
-import com.jd.fitness.ui.components.HolographicStatBadge
-import com.jd.fitness.ui.components.JDLogoBadge
-import com.jd.fitness.ui.components.NeonProgressBar
+import com.jd.fitness.ui.components.PaceUpEmptyState
+import com.jd.fitness.ui.components.PaceUpMetricTile
+import com.jd.fitness.ui.components.PaceUpProgressBar
+import com.jd.fitness.ui.components.PaceUpRingGauge
+import com.jd.fitness.ui.components.PaceUpSectionHeader
+import com.jd.fitness.ui.components.PaceUpSpacing
+import com.jd.fitness.ui.components.PaceUpStatusBadge
+import com.jd.fitness.ui.components.PaceUpSurface
+import com.jd.fitness.ui.components.PaceUpWordmark
 import com.jd.fitness.ui.navigation.Screen
-import com.jd.fitness.ui.theme.NeonAmber
-import com.jd.fitness.ui.theme.NeonCyan
-import com.jd.fitness.ui.theme.NeonElectricBlue
-import com.jd.fitness.ui.theme.NeonGreen
-import com.jd.fitness.ui.theme.NeonMagenta
-import com.jd.fitness.ui.theme.NeonPurple
-import java.util.Locale
+import com.jd.fitness.ui.theme.LocalCadenceColors
+import java.time.LocalTime
+
+private data class QuickActionItem(
+    val label: String,
+    val icon: ImageVector,
+    val route: String,
+    val accent: Color
+)
 
 @Composable
 fun DashboardScreen(
@@ -76,586 +74,332 @@ fun DashboardScreen(
     onNavigate: (String) -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
+    val extra = LocalCadenceColors.current
 
-    // Always ensure fresh data on arrival
-    LaunchedEffect(Unit) {
-        viewModel.refreshAll()
+    val greeting = when (LocalTime.now().hour) {
+        in 5..11 -> "Good morning"
+        in 12..16 -> "Good afternoon"
+        in 17..21 -> "Good evening"
+        else -> "Late night focus"
     }
+
+    val completedHabits = state.habits.count { it.second }
+    val totalHabits = state.habits.size
+    val habitProgress = if (totalHabits > 0) completedHabits.toFloat() / totalHabits.toFloat() else 0f
+
+    val quickActions = listOf(
+        QuickActionItem("Train", Icons.Default.FitnessCenter, Screen.Workout.route, MaterialTheme.colorScheme.primary),
+        QuickActionItem("Log Meal", Icons.Default.Restaurant, Screen.Nutrition.route, extra.success),
+        QuickActionItem("Steps", Icons.AutoMirrored.Filled.DirectionsWalk, Screen.Steps.route, extra.info),
+        QuickActionItem("Fasting", Icons.Default.Timer, Screen.Fasting.route, extra.warning),
+        QuickActionItem("Coach", Icons.Default.Psychology, Screen.Coach.route, MaterialTheme.colorScheme.secondary)
+    )
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .background(MaterialTheme.colorScheme.background),
+        contentPadding = PaddingValues(
+            start = PaceUpSpacing.lg,
+            end = PaceUpSpacing.lg,
+            top = PaceUpSpacing.md,
+            bottom = 24.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(PaceUpSpacing.lg)
     ) {
+        // 1. Brand Header
         item {
-            Spacer(modifier = Modifier.height(16.dp))
-            // --- TOP BRANDING HEADER ---
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    PaceUpBrandLockup(logoSize = 34.dp, fontSize = 22.sp, showTagline = true)
-                    Text(
-                        text = state.currentDateFormatted,
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { viewModel.refreshAll() }) {
+                PaceUpWordmark()
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (state.streakInfo.currentStreak > 0) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = extra.warning.copy(alpha = 0.14f)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.LocalFireDepartment,
+                                    contentDescription = "Streak",
+                                    tint = extra.warning,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = "${state.streakInfo.currentStreak}d",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = extra.warning
+                                )
+                            }
+                        }
+                    }
+                    IconButton(
+                        onClick = { onNavigate(Screen.Settings.route) },
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+                    ) {
                         Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = "Refresh",
-                            tint = MaterialTheme.colorScheme.primary
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "Settings",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
-                    Spacer(modifier = Modifier.width(4.dp))
-                    JDLogoBadge(
-                        size = 44.dp,
-                        initials = state.preferences.userName.take(2).uppercase().ifBlank { "C" }
-                    )
                 }
             }
         }
 
-        // --- 1. ADAPTIVE COACH INSIGHT HERO CARD (OPTIONAL) ---
-        if (state.preferences.isAiCoachEnabled) {
-            item {
-                val coach = state.coachInsight
-            val coachColor = when (coach?.personalityState) {
-                CoachPersonalityState.HIGH_PERFORMANCE.name -> NeonGreen
-                CoachPersonalityState.RECOVERY_NEEDED.name -> NeonAmber
-                CoachPersonalityState.STRUGGLING.name -> NeonMagenta
-                else -> NeonCyan
-            }
-
-            GlassCard(
-                borderColor = coachColor.copy(alpha = 0.6f),
-                onClick = { onNavigate(Screen.Coach.route) }
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                                .background(coachColor.copy(alpha = 0.2f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Psychology,
-                                contentDescription = "AI Coach",
-                                tint = coachColor,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "AI COACH INSIGHT",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = coachColor,
-                            letterSpacing = 1.sp
-                        )
-                    }
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
+        // 2. Greeting & Date
+        item {
+            Column {
                 Text(
-                    text = coach?.guidanceText ?: "Tap to calibrate today's adaptive discipline coaching.",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    lineHeight = 18.sp
+                    text = greeting,
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = state.currentDateFormatted.ifBlank { "Today" },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = extra.textMuted
                 )
             }
         }
-        }
 
-        // --- 2. 90-DAY CHALLENGE PROGRESS CARD ---
+        // 3. Hero Daily Overview Panel
         item {
-            val challenge = state.challengeProgress
-            GlassCard(
-                borderColor = NeonElectricBlue.copy(alpha = 0.6f),
-                onClick = { onNavigate(Screen.Challenge.route) }
+            PaceUpSurface(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Column {
+                    PaceUpRingGauge(
+                        progress = habitProgress,
+                        valueText = "${(habitProgress * 100).toInt()}%",
+                        label = "HABITS",
+                        size = 92.dp,
+                        strokeWidth = 9.dp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         Text(
-                            text = "90-DAY CHALLENGE",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = NeonCyan,
-                            letterSpacing = 1.5.sp
-                        )
-                        Text(
-                            text = "Day ${challenge?.currentDay ?: 1} of ${challenge?.totalDays ?: 90}",
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Black,
+                            text = "Daily Momentum",
+                            style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
+                        Text(
+                            text = if (totalHabits > 0) {
+                                "$completedHabits of $totalHabits habits completed"
+                            } else {
+                                "No habits configured yet"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = extra.textMuted
+                        )
+                        val stepGoal = state.preferences.stepGoal.coerceAtLeast(1)
+                        val stepPct = (state.todaySteps.toFloat() / stepGoal.toFloat()).coerceIn(0f, 1f)
+                        PaceUpProgressBar(
+                            progress = stepPct,
+                            color = extra.info,
+                            height = 6.dp
+                        )
+                        Text(
+                            text = "${state.todaySteps} / $stepGoal steps",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = extra.textMuted
+                        )
                     }
-                    HolographicStatBadge(
-                        label = "MILESTONE",
-                        value = challenge?.currentMilestone ?: "FOUNDATION",
-                        accentColor = NeonPurple
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-                NeonProgressBar(progress = (challenge?.overallPercentage ?: 0f) / 100f, height = 8.dp)
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "${String.format(Locale.US, "%.1f", challenge?.overallPercentage ?: 0f)}% Complete",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = NeonElectricBlue
-                    )
-                    Text(
-                        text = "${challenge?.daysRemaining ?: 90} Days Remaining",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             }
         }
 
-        // --- 3. TODAY'S HABITS CHECKLIST CARD ---
+        // 4. Quick Actions Strip
         item {
-            val daySum = state.daySummary
-            val streak = state.streakInfo
-            GlassCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = "TODAY'S HABITS",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "${daySum?.completedHabits ?: 0} of ${daySum?.totalHabits ?: 13} Completed",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        HolographicStatBadge(
-                            label = "STREAK",
-                            value = "${streak.currentStreak}d",
-                            accentColor = NeonAmber
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        HolographicStatBadge(
-                            label = "SCORE",
-                            value = "${(daySum?.percentage ?: 0f).toInt()}%",
-                            accentColor = if ((daySum?.percentage ?: 0f) >= 100f) NeonGreen else NeonCyan
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-                NeonProgressBar(progress = (daySum?.percentage ?: 0f) / 100f, height = 6.dp)
-
-                Spacer(modifier = Modifier.height(12.dp))
-                // Quick toggle checklist items
-                state.habits.take(5).forEach { (habit, isChecked) ->
-                    Row(
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                items(quickActions) { action ->
+                    Surface(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { viewModel.toggleHabit(habit.id, !isChecked) }
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable { onNavigate(action.route) },
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)
+                        )
                     ) {
-                        Checkbox(
-                            checked = isChecked,
-                            onCheckedChange = { viewModel.toggleHabit(habit.id, it) },
-                            colors = CheckboxDefaults.colors(
-                                checkedColor = NeonGreen,
-                                uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                checkmarkColor = MaterialTheme.colorScheme.background
-                            )
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = habit.title,
-                            fontSize = 13.sp,
-                            color = if (isChecked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                            fontWeight = if (isChecked) FontWeight.Normal else FontWeight.Medium
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onNavigate(Screen.Habits.route) }
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "View All 13 Habits",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = NeonElectricBlue
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        tint = NeonElectricBlue,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
-            }
-        }
-
-        // --- 4. TODAY'S DAILY PLAN & RECOVERY ROW ---
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Planner Card
-                val completedTasks = state.todayPlannerTasks.count { it.isCompleted }
-                val totalTasks = state.todayPlannerTasks.size
-
-                GlassCard(
-                    modifier = Modifier.weight(1f),
-                    onClick = { onNavigate(Screen.Planner.route) }
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.EventNote,
-                            contentDescription = "Plan",
-                            tint = NeonElectricBlue,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = if (totalTasks > 0) "${(completedTasks * 100 / totalTasks)}%" else "0%",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = NeonElectricBlue
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "$completedTasks / $totalTasks Done",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Black,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "My Daily Plan",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                // Recovery Card
-                val recovery = state.todayRecovery
-                GlassCard(
-                    modifier = Modifier.weight(1f),
-                    onClick = { onNavigate(Screen.Recovery.route) }
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.SelfImprovement,
-                            contentDescription = "Recovery",
-                            tint = NeonGreen,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = if (recovery?.isRestDay == true) "REST" else "ACTIVE",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (recovery?.isRestDay == true) NeonGreen else NeonCyan
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = if (recovery != null) "${recovery.sleepHours}h Sleep" else "Check in",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Black,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = recovery?.perceivedEnergy?.replace("_", " ") ?: "Recovery Centre",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        // --- 5. STEPS & WEIGHT SNAPSHOT ---
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Steps Snapshot
-                val stepGoal = state.preferences.stepGoal
-                val currentSteps = state.todaySteps
-                val stepProgress = (currentSteps.toFloat() / stepGoal.toFloat()).coerceIn(0f, 1f)
-
-                GlassCard(
-                    modifier = Modifier.weight(1f),
-                    onClick = { onNavigate(Screen.Steps.route) }
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.DirectionsWalk,
-                            contentDescription = "Steps",
-                            tint = NeonCyan,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = "${(stepProgress * 100).toInt()}%",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (currentSteps >= stepGoal) NeonGreen else NeonCyan
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "$currentSteps",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Black,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "of ${stepGoal / 1000}k steps",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                // Weight Snapshot
-                val weight = state.latestWeight
-                GlassCard(
-                    modifier = Modifier.weight(1f),
-                    onClick = { onNavigate(Screen.Weight.route) }
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.MonitorWeight,
-                            contentDescription = "Weight",
-                            tint = NeonPurple,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = "Latest",
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    val isImperial = state.preferences.unitSystem == UnitSystem.IMPERIAL
-                    val displayWeight = if (weight != null) {
-                        val valNum = if (isImperial) weight.weightKg * 2.20462 else weight.weightKg
-                        "${String.format(Locale.US, "%.1f", valNum)} ${if (isImperial) "lb" else "kg"}"
-                    } else {
-                        if (isImperial) "-- lb" else "-- kg"
-                    }
-                    Text(
-                        text = displayWeight,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Black,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = weight?.date ?: "Tap to log",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        // --- 6. FASTING SNAPSHOT (OPTIONAL) ---
-        if (state.preferences.isFastingEnabled) {
-        item {
-            val activeFasting = state.activeFastingSession
-            GlassCard(
-                borderColor = if (activeFasting != null) NeonCyan.copy(alpha = 0.5f) else Color(0x33446699),
-                onClick = { onNavigate(Screen.Fasting.route) }
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                                .background(if (activeFasting != null) Color(0x3300F5D4) else Color(0x2216203B)),
-                            contentAlignment = Alignment.Center
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Timer,
-                                contentDescription = "Fasting",
-                                tint = if (activeFasting != null) NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant,
+                                imageVector = action.icon,
+                                contentDescription = null,
+                                tint = action.accent,
                                 modifier = Modifier.size(18.dp)
                             )
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
                             Text(
-                                text = if (activeFasting?.isOMAD == true) "OMAD SESSION" else "FASTING TRACKER 2.0",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (activeFasting != null) NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = if (activeFasting != null) "Fast in progress (${activeFasting.targetHours}h Target)" else "No active fast • Tap to start",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                text = action.label,
+                                style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp)
+                }
+            }
+        }
+
+        // 5. Key Metrics Grid
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(PaceUpSpacing.md)
+            ) {
+                PaceUpMetricTile(
+                    label = "Weight",
+                    value = state.latestWeight?.let { String.format("%.1f", it.weightKg) } ?: "--",
+                    unit = "kg",
+                    icon = Icons.Default.MonitorWeight,
+                    accentColor = MaterialTheme.colorScheme.secondary,
+                    onClick = { onNavigate(Screen.Weight.route) },
+                    modifier = Modifier.weight(1f)
+                )
+                PaceUpMetricTile(
+                    label = "Planner",
+                    value = "${state.todayPlannerTasks.count { it.isCompleted }}/${state.todayPlannerTasks.size}",
+                    unit = "tasks",
+                    icon = Icons.AutoMirrored.Filled.EventNote,
+                    accentColor = extra.info,
+                    onClick = { onNavigate(Screen.Planner.route) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        // 6. Coach Insight (Real Data Only)
+        state.coachInsight?.let { insight ->
+            item {
+                PaceUpSurface(onClick = { onNavigate(Screen.Coach.route) }) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Psychology,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = "Coach Insight",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        PaceUpStatusBadge(
+                            text = insight.personalityState.replace("_", " "),
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = insight.guidanceText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = extra.textMuted
                     )
                 }
             }
         }
-        }
 
-        // --- 7. COMMAND MODULE SHORTCUTS GRID ---
+        // 7. Today's Habits Preview
         item {
-            Text(
-                text = "COMMAND MODULES",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                letterSpacing = 1.sp,
-                modifier = Modifier.padding(vertical = 2.dp)
+            PaceUpSectionHeader(
+                title = "Today's Habits",
+                actionLabel = "Manage",
+                onAction = { onNavigate(Screen.Habits.route) }
             )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                QuickCommandItem("Workouts", Icons.Default.FitnessCenter, NeonElectricBlue, Modifier.weight(1f)) { onNavigate(Screen.Workout.route) }
-                QuickCommandItem("Nutrition", Icons.Default.Restaurant, NeonGreen, Modifier.weight(1f)) { onNavigate(Screen.Nutrition.route) }
-                QuickCommandItem("Goals", Icons.Default.Flag, NeonCyan, Modifier.weight(1f)) { onNavigate(Screen.Goals.route) }
-                QuickCommandItem("Milestones", Icons.Default.MilitaryTech, NeonMagenta, Modifier.weight(1f)) { onNavigate(Screen.Achievements.route) }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                QuickCommandItem("Reports", Icons.Default.Assessment, NeonCyan, Modifier.weight(1f)) { onNavigate(Screen.WeeklyReports.route) }
-                QuickCommandItem("Journal", Icons.AutoMirrored.Filled.MenuBook, NeonPurple, Modifier.weight(1f)) { onNavigate(Screen.Journal.route) }
-                QuickCommandItem("Motivation", Icons.Default.FormatQuote, NeonAmber, Modifier.weight(1f)) { onNavigate(Screen.Motivation.route) }
-                QuickCommandItem("Skincare", Icons.Default.Face, NeonPurple, Modifier.weight(1f)) { onNavigate(Screen.Skincare.route) }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                QuickCommandItem("Calendar", Icons.Default.WorkspacePremium, NeonAmber, Modifier.weight(1f)) { onNavigate(Screen.Calendar.route) }
-                QuickCommandItem("Analytics", Icons.Default.Insights, NeonGreen, Modifier.weight(1f)) { onNavigate(Screen.Analytics.route) }
-            }
         }
 
-        item {
-            Spacer(modifier = Modifier.height(80.dp))
-        }
-    }
-}
-
-@Composable
-private fun QuickCommandItem(
-    label: String,
-    icon: ImageVector,
-    color: Color,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    GlassCard(
-        modifier = modifier,
-        onClick = onClick,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(10.dp)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = color,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = label,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+        if (state.habits.isEmpty()) {
+            item {
+                PaceUpEmptyState(
+                    icon = Icons.Default.CheckCircleOutline,
+                    title = "No habits yet",
+                    message = "Create daily habits to track your consistency and build momentum.",
+                    actionLabel = "Add Habit",
+                    onAction = { onNavigate(Screen.Habits.route) }
+                )
+            }
+        } else {
+            items(state.habits.take(5)) { (habit, isDone) ->
+                PaceUpSurface(
+                    onClick = { onNavigate(Screen.Habits.route) },
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(24.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (isDone) extra.success else MaterialTheme.colorScheme.surfaceVariant
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (isDone) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = "Completed",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            text = habit.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (isDone) extra.textMuted else MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        PaceUpStatusBadge(
+                            text = if (isDone) "DONE" else "PENDING",
+                            color = if (isDone) extra.success else extra.textSubtle
+                        )
+                    }
+                }
+            }
         }
     }
 }

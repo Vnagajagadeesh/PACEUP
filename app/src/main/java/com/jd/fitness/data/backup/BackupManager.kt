@@ -1,5 +1,6 @@
 package com.jd.fitness.data.backup
 
+import androidx.room.withTransaction
 import com.jd.fitness.data.local.FitnessDatabase
 import com.jd.fitness.data.preferences.UserPreferencesRepository
 import kotlinx.coroutines.Dispatchers
@@ -90,81 +91,83 @@ class BackupManager(
         runCatching {
             val backup = parseAndValidateBackup(backupJson).getOrThrow()
             val db = database
-            backup.challenge?.let { db.challengeDao().insertOrUpdate(it) }
+            db.withTransaction {
+                backup.challenge?.let { db.challengeDao().insertOrUpdate(it) }
+                if (backup.habits.isNotEmpty()) {
+                    db.habitDao().insertHabits(backup.habits)
+                }
+                if (backup.habitLogs.isNotEmpty()) {
+                    db.habitDao().insertOrUpdateLogs(backup.habitLogs)
+                }
+                if (backup.weightLogs.isNotEmpty()) {
+                    backup.weightLogs.forEach { db.weightDao().insertWeight(it) }
+                }
+                if (backup.skincareRoutines.isNotEmpty()) {
+                    db.skincareDao().insertRoutineSteps(backup.skincareRoutines)
+                }
+                if (backup.skincareLogs.isNotEmpty()) {
+                    backup.skincareLogs.forEach { db.skincareDao().insertOrUpdateLog(it) }
+                }
+                if (backup.fastingSessions.isNotEmpty()) {
+                    db.fastingDao().insertSessions(backup.fastingSessions)
+                }
+                if (backup.fastingMeals.isNotEmpty()) {
+                    db.fastingDao().insertMeals(backup.fastingMeals)
+                }
+                if (backup.fastingSchedules.isNotEmpty()) {
+                    db.fastingDao().insertSchedules(backup.fastingSchedules)
+                }
+                if (backup.stepLogs.isNotEmpty()) {
+                    backup.stepLogs.forEach { db.stepDao().insertOrUpdateStep(it) }
+                }
+                if (backup.recoveryEntries.isNotEmpty()) {
+                    db.recoveryDao().insertAll(backup.recoveryEntries)
+                }
+                if (backup.plannerTasks.isNotEmpty()) {
+                    db.plannerDao().insertTasks(backup.plannerTasks)
+                }
+                if (backup.achievementRecords.isNotEmpty()) {
+                    backup.achievementRecords.forEach { db.achievementDao().insertOrUpdate(it) }
+                }
+                if (backup.weeklyReports.isNotEmpty()) {
+                    db.weeklyReportDao().insertReports(backup.weeklyReports)
+                }
+                if (backup.journalEntries.isNotEmpty()) {
+                    db.journalDao().insertEntries(backup.journalEntries)
+                }
+                if (backup.coachInsights.isNotEmpty()) {
+                    db.coachDao().insertInsights(backup.coachInsights)
+                }
+                if (backup.savedMotivation.isNotEmpty()) {
+                    db.motivationDao().insertQuotes(backup.savedMotivation)
+                }
+                if (backup.exercises.isNotEmpty()) {
+                    db.workoutDao().insertExercises(backup.exercises)
+                }
+                if (backup.workoutRoutines.isNotEmpty()) {
+                    db.workoutDao().insertRoutines(backup.workoutRoutines)
+                }
+                if (backup.workoutRoutineExercises.isNotEmpty()) {
+                    db.workoutDao().insertRoutineExercises(backup.workoutRoutineExercises)
+                }
+                if (backup.workoutSessions.isNotEmpty()) {
+                    db.workoutDao().insertSessions(backup.workoutSessions)
+                }
+                if (backup.workoutSets.isNotEmpty()) {
+                    db.workoutDao().insertSets(backup.workoutSets)
+                }
+                if (backup.foodEntries.isNotEmpty()) {
+                    db.nutritionDao().insertFoodEntries(backup.foodEntries)
+                }
+                if (backup.waterLogs.isNotEmpty()) {
+                    db.nutritionDao().insertWaterLogs(backup.waterLogs)
+                }
+                if (backup.goals.isNotEmpty()) {
+                    db.goalDao().insertGoals(backup.goals)
+                }
+            }
             if (backup.userName.isNotBlank()) {
                 preferencesRepository.updateUserName(backup.userName)
-            }
-            if (backup.habits.isNotEmpty()) {
-                db.habitDao().insertHabits(backup.habits)
-            }
-            if (backup.habitLogs.isNotEmpty()) {
-                db.habitDao().insertOrUpdateLogs(backup.habitLogs)
-            }
-            if (backup.weightLogs.isNotEmpty()) {
-                backup.weightLogs.forEach { db.weightDao().insertWeight(it) }
-            }
-            if (backup.skincareRoutines.isNotEmpty()) {
-                db.skincareDao().insertRoutineSteps(backup.skincareRoutines)
-            }
-            if (backup.skincareLogs.isNotEmpty()) {
-                backup.skincareLogs.forEach { db.skincareDao().insertOrUpdateLog(it) }
-            }
-            if (backup.fastingSessions.isNotEmpty()) {
-                db.fastingDao().insertSessions(backup.fastingSessions)
-            }
-            if (backup.fastingMeals.isNotEmpty()) {
-                db.fastingDao().insertMeals(backup.fastingMeals)
-            }
-            if (backup.fastingSchedules.isNotEmpty()) {
-                db.fastingDao().insertSchedules(backup.fastingSchedules)
-            }
-            if (backup.stepLogs.isNotEmpty()) {
-                backup.stepLogs.forEach { db.stepDao().insertOrUpdateStep(it) }
-            }
-            if (backup.recoveryEntries.isNotEmpty()) {
-                db.recoveryDao().insertAll(backup.recoveryEntries)
-            }
-            if (backup.plannerTasks.isNotEmpty()) {
-                db.plannerDao().insertTasks(backup.plannerTasks)
-            }
-            if (backup.achievementRecords.isNotEmpty()) {
-                backup.achievementRecords.forEach { db.achievementDao().insertOrUpdate(it) }
-            }
-            if (backup.weeklyReports.isNotEmpty()) {
-                db.weeklyReportDao().insertReports(backup.weeklyReports)
-            }
-            if (backup.journalEntries.isNotEmpty()) {
-                db.journalDao().insertEntries(backup.journalEntries)
-            }
-            if (backup.coachInsights.isNotEmpty()) {
-                db.coachDao().insertInsights(backup.coachInsights)
-            }
-            if (backup.savedMotivation.isNotEmpty()) {
-                db.motivationDao().insertQuotes(backup.savedMotivation)
-            }
-            if (backup.exercises.isNotEmpty()) {
-                db.workoutDao().insertExercises(backup.exercises)
-            }
-            if (backup.workoutRoutines.isNotEmpty()) {
-                db.workoutDao().insertRoutines(backup.workoutRoutines)
-            }
-            if (backup.workoutRoutineExercises.isNotEmpty()) {
-                db.workoutDao().insertRoutineExercises(backup.workoutRoutineExercises)
-            }
-            if (backup.workoutSessions.isNotEmpty()) {
-                db.workoutDao().insertSessions(backup.workoutSessions)
-            }
-            if (backup.workoutSets.isNotEmpty()) {
-                db.workoutDao().insertSets(backup.workoutSets)
-            }
-            if (backup.foodEntries.isNotEmpty()) {
-                db.nutritionDao().insertFoodEntries(backup.foodEntries)
-            }
-            if (backup.waterLogs.isNotEmpty()) {
-                db.nutritionDao().insertWaterLogs(backup.waterLogs)
-            }
-            if (backup.goals.isNotEmpty()) {
-                db.goalDao().insertGoals(backup.goals)
             }
             true
         }.getOrDefault(false)

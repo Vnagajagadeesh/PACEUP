@@ -25,7 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.MilestoneCard
 import com.jd.fitness.ui.components.NeonProgressBar
@@ -86,7 +86,7 @@ fun ChallengeScreen(
 
         // Hero Card
         item {
-            GlassCard(borderColor = NeonElectricBlue.copy(alpha = 0.5f)) {
+            PaceUpSurface(borderColor = NeonElectricBlue.copy(alpha = 0.5f)) {
                 Text(
                     text = "COMMAND PROGRESS",
                     fontSize = 11.sp,
@@ -132,7 +132,7 @@ fun ChallengeScreen(
 
         // Challenge Schedule Dates Card
         item {
-            GlassCard {
+            PaceUpSurface {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically

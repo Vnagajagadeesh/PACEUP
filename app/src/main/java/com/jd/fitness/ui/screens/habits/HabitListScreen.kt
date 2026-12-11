@@ -43,7 +43,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.HabitCategory
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
+import com.jd.fitness.ui.components.PaceUpProgressRing
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.NeonProgressBar
 import com.jd.fitness.ui.theme.HolographicButtonGradient
@@ -52,7 +53,7 @@ import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 
 @Composable
 fun HabitListScreen(
@@ -89,9 +90,9 @@ fun HabitListScreen(
         ) {
             item {
                 Spacer(modifier = Modifier.height(8.dp))
-                SubScreenHeader(
+                PaceUpTopBar(
                     title = "HABIT DISCIPLINE",
-                    subtitle = "13 Foundation Pillars & Daily Check-in",
+                    subtitle = "Daily Routines & Consistency",
                     onBack = onBack,
                     onHome = onHome
                 )
@@ -130,10 +131,31 @@ fun HabitListScreen(
                 }
             }
 
+            // Daily Completion Ring
+            item {
+                val sum = state.daySummary
+                val completed = sum?.completedHabits ?: 0
+                val total = sum?.totalHabits ?: 0
+                val ratio = if (total > 0) completed.toFloat() / total.toFloat() else 0f
+                PaceUpSurface {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        PaceUpProgressRing(
+                            progress = ratio,
+                            label = "Daily Completion",
+                            valueText = "$completed/$total"
+                        )
+                    }
+                }
+            }
+
             // Daily Score Banner
             item {
                 val sum = state.daySummary
-                GlassCard {
+                PaceUpSurface {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -194,7 +216,7 @@ fun HabitListScreen(
                 val habit = item.habit
                 val isChecked = item.isCompleted
 
-                GlassCard(
+                PaceUpSurface(
                     borderColor = if (isChecked) NeonGreen.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outline,
                     borderWidth = if (isChecked) 1.2.dp else 0.8.dp,
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),

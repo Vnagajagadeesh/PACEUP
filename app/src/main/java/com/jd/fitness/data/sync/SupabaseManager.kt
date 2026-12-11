@@ -107,6 +107,9 @@ class SupabaseManager(
             return@withContext SyncResult.Error("Supabase URL or Anon Key is missing. Configure in Settings.")
         }
         val baseUrl = prefs.supabaseUrl.trimEnd('/')
+        if (!baseUrl.startsWith("https://", ignoreCase = true)) {
+            return@withContext SyncResult.Error("Insecure URL rejected. Supabase URL must use HTTPS.")
+        }
         val anonKey = prefs.supabaseAnonKey.trim()
         try {
             val bodyJson = buildJsonObject {
@@ -126,11 +129,14 @@ class SupabaseManager(
             }
             val obj = json.parseToJsonElement(rawBody).jsonObject
             val token = obj["access_token"]?.jsonPrimitive?.content ?: ""
+            val refreshToken = obj["refresh_token"]?.jsonPrimitive?.content ?: ""
+            val expiresInSec = obj["expires_in"]?.jsonPrimitive?.content?.toLongOrNull() ?: 3600L
+            val expiresAt = System.currentTimeMillis() + (expiresInSec * 1000L)
             val uid = obj["user"]?.jsonObject?.get("id")?.jsonPrimitive?.content ?: ""
             if (token.isBlank() || uid.isBlank()) {
                 return@withContext SyncResult.Error("Auth succeeded without active session token. Confirm email if required.")
             }
-            preferencesRepository.updateSupabaseAuth(token, uid)
+            preferencesRepository.updateSupabaseAuth(token, uid, refreshToken, expiresAt)
             SyncResult.Success("Authenticated with Supabase Auth", System.currentTimeMillis())
         } catch (e: Exception) {
             SyncResult.Error("Auth network error: ${e.localizedMessage ?: "Unknown error"}")
@@ -154,9 +160,11 @@ class SupabaseManager(
         if (!baseUrl.startsWith("https://", ignoreCase = true)) {
             return@withContext SyncResult.Error("Insecure URL rejected. Supabase URL must use HTTPS.")
         }
-        val anonKey = prefs.supabaseAnonKey.trim()
-        val accessToken = prefs.supabaseAccessToken.trim()
-        val userId = prefs.supabaseAuthUserId.trim()
+        val refreshed = refreshSessionIfNeeded(baseUrl, prefs.supabaseAnonKey.trim())
+        val activePrefs = if (refreshed) preferencesRepository.preferencesFlow.first() else prefs
+        val anonKey = activePrefs.supabaseAnonKey.trim()
+        val accessToken = activePrefs.supabaseAccessToken.trim()
+        val userId = activePrefs.supabaseAuthUserId.trim()
 
         try {
             val localPayload = buildLocalPayload(userId)
@@ -221,9 +229,11 @@ class SupabaseManager(
         if (!baseUrl.startsWith("https://", ignoreCase = true)) {
             return@withContext SyncResult.Error("Insecure URL rejected. Supabase URL must use HTTPS.")
         }
-        val anonKey = prefs.supabaseAnonKey.trim()
-        val accessToken = prefs.supabaseAccessToken.trim()
-        val userId = prefs.supabaseAuthUserId.trim()
+        val refreshed = refreshSessionIfNeeded(baseUrl, prefs.supabaseAnonKey.trim())
+        val activePrefs = if (refreshed) preferencesRepository.preferencesFlow.first() else prefs
+        val anonKey = activePrefs.supabaseAnonKey.trim()
+        val accessToken = activePrefs.supabaseAccessToken.trim()
+        val userId = activePrefs.supabaseAuthUserId.trim()
 
         try {
             val encodedUserId = URLEncoder.encode(userId, "UTF-8")
@@ -261,6 +271,39 @@ class SupabaseManager(
         } catch (e: Exception) {
             SyncResult.Error("Error parsing cloud restore: ${e.localizedMessage ?: "Unknown error"}")
         }
+    }
+
+    private suspend fun refreshSessionIfNeeded(baseUrl: String, anonKey: String): Boolean {
+        val prefs = preferencesRepository.preferencesFlow.first()
+        val expiresAt = prefs.supabaseTokenExpiresAt
+        val refreshToken = prefs.supabaseRefreshToken.trim()
+        if (refreshToken.isBlank()) return false
+        if (expiresAt > 0L && System.currentTimeMillis() < (expiresAt - 60_000L)) {
+            return false
+        }
+        return runCatching {
+            val bodyJson = buildJsonObject {
+                put("refresh_token", refreshToken)
+            }.toString()
+            val request = Request.Builder()
+                .url("$baseUrl/auth/v1/token?grant_type=refresh_token")
+                .addHeader("apikey", anonKey)
+                .addHeader("Content-Type", "application/json")
+                .post(bodyJson.toRequestBody("application/json".toMediaType()))
+                .build()
+            httpClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@use false
+                val rawBody = response.body?.string() ?: return@use false
+                val obj = json.parseToJsonElement(rawBody).jsonObject
+                val newToken = obj["access_token"]?.jsonPrimitive?.content ?: return@use false
+                val newRefresh = obj["refresh_token"]?.jsonPrimitive?.content ?: refreshToken
+                val expiresInSec = obj["expires_in"]?.jsonPrimitive?.content?.toLongOrNull() ?: 3600L
+                val newExpiresAt = System.currentTimeMillis() + (expiresInSec * 1000L)
+                val uid = obj["user"]?.jsonObject?.get("id")?.jsonPrimitive?.content ?: prefs.supabaseAuthUserId
+                preferencesRepository.updateSupabaseAuth(newToken, uid, newRefresh, newExpiresAt)
+                true
+            }
+        }.getOrDefault(false)
     }
 
     private fun fetchLatestRemotePayload(

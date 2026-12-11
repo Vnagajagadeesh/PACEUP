@@ -46,11 +46,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.WeeklyReportEntity
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
+import com.jd.fitness.ui.components.PaceUpProgressRing
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.NeonProgressBar
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
@@ -78,7 +79,7 @@ fun WeeklyReportScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
+            PaceUpTopBar(
                 title = "WEEKLY REPORT",
                 subtitle = "Automated Sunday intelligence & performance review",
                 onBack = onBack,
@@ -87,6 +88,24 @@ fun WeeklyReportScreen(
                 actionDescription = "Share",
                 onAction = { viewModel.shareReport(context) }
             )
+        }
+
+        if (report != null) {
+            item {
+                PaceUpSurface {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        PaceUpProgressRing(
+                            progress = (report.skincareRate / 100f).coerceIn(0f, 1f),
+                            label = "Skincare",
+                            valueText = "${report.skincareRate.toInt()}%"
+                        )
+                    }
+                }
+            }
         }
 
         // --- REPORT PERIOD SELECTOR ---
@@ -116,7 +135,7 @@ fun WeeklyReportScreen(
 
         if (report == null) {
             item {
-                GlassCard {
+                PaceUpSurface {
                     Text(
                         text = "Calculating and gathering weekly intelligence from your records...",
                         fontSize = 13.sp,
@@ -129,7 +148,7 @@ fun WeeklyReportScreen(
             item {
                 val delta = if (prevReport != null) report.overallHabitPercentage - prevReport.overallHabitPercentage else 0f
 
-                GlassCard(borderColor = NeonElectricBlue.copy(alpha = 0.6f)) {
+                PaceUpSurface(borderColor = NeonElectricBlue.copy(alpha = 0.6f)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -205,7 +224,7 @@ fun WeeklyReportScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    GlassCard(modifier = Modifier.weight(1f)) {
+                    PaceUpSurface(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, tint = NeonCyan, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
@@ -215,7 +234,7 @@ fun WeeklyReportScreen(
                         Text("${report.averageDailySteps}", fontSize = 18.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                     }
 
-                    GlassCard(modifier = Modifier.weight(1f)) {
+                    PaceUpSurface(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.FitnessCenter, null, tint = NeonGreen, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
@@ -232,7 +251,7 @@ fun WeeklyReportScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    GlassCard(modifier = Modifier.weight(1f)) {
+                    PaceUpSurface(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Face, null, tint = NeonPurple, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
@@ -242,7 +261,7 @@ fun WeeklyReportScreen(
                         Text("${report.skincareRate.toInt()}%", fontSize = 18.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
                     }
 
-                    GlassCard(modifier = Modifier.weight(1f)) {
+                    PaceUpSurface(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.SelfImprovement, null, tint = NeonAmber, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
@@ -266,7 +285,7 @@ fun WeeklyReportScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    GlassCard {
+                    PaceUpSurface {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             state.suggestions.forEachIndexed { idx, sug ->
                                 Row(verticalAlignment = Alignment.Top) {

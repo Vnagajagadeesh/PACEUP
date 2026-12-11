@@ -39,7 +39,7 @@ object KeystoreHelper {
         return keyGenerator.generateKey()
     }
 
-    fun encrypt(plainText: String): String {
+    fun encryptOrNull(plainText: String): String? {
         if (plainText.isBlank()) return ""
         return try {
             val cipher = Cipher.getInstance(TRANSFORMATION)
@@ -52,11 +52,13 @@ object KeystoreHelper {
             buffer.put(encrypted)
             PREFIX + Base64.encodeToString(buffer.array(), Base64.NO_WRAP)
         } catch (_: Exception) {
-            ""
+            null
         }
     }
 
-    fun decrypt(cipherText: String): String {
+    fun encrypt(plainText: String): String = encryptOrNull(plainText) ?: ""
+
+    fun decryptOrNull(cipherText: String): String? {
         if (cipherText.isBlank()) return ""
         if (!cipherText.startsWith(PREFIX)) {
             // Legacy plaintext value before encryption upgrade
@@ -66,7 +68,7 @@ object KeystoreHelper {
             val raw = Base64.decode(cipherText.removePrefix(PREFIX), Base64.NO_WRAP)
             val buffer = ByteBuffer.wrap(raw)
             val ivLength = buffer.int
-            if (ivLength <= 0 || ivLength > 32) return ""
+            if (ivLength <= 0 || ivLength > 32) return null
             val iv = ByteArray(ivLength)
             buffer.get(iv)
             val encrypted = ByteArray(buffer.remaining())
@@ -75,7 +77,9 @@ object KeystoreHelper {
             cipher.init(Cipher.DECRYPT_MODE, getOrCreateSecretKey(), GCMParameterSpec(GCM_TAG_LENGTH, iv))
             String(cipher.doFinal(encrypted), Charsets.UTF_8)
         } catch (_: Exception) {
-            ""
+            null
         }
     }
+
+    fun decrypt(cipherText: String): String = decryptOrNull(cipherText) ?: ""
 }

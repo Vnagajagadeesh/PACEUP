@@ -49,10 +49,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.ExerciseEntity
-import com.jd.fitness.ui.components.GlassCard
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpSurface
+import com.jd.fitness.ui.components.PaceUpTopBar
 import kotlinx.coroutines.flow.StateFlow
 import java.util.Locale
 
@@ -80,10 +80,9 @@ fun WorkoutScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
-                title = "WORKOUT BUILDER",
-                subtitle = "Exercise library, routines, sets & rest tracking",
+            PaceUpTopBar(
+                title = "Train",
+                subtitle = "Routines, exercise library & live tracking",
                 onBack = onBack,
                 onHome = onHome
             )
@@ -91,7 +90,7 @@ fun WorkoutScreen(
 
         if (state.statusMessage != null) {
             item {
-                GlassCard(borderColor = MaterialTheme.colorScheme.primary) {
+                PaceUpSurface(borderColor = MaterialTheme.colorScheme.primary) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -134,7 +133,7 @@ fun WorkoutScreen(
 
                 if (state.activeStartTime == null) {
                     item {
-                        GlassCard {
+                        PaceUpSurface {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text("Ready to Train", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                 Text(
@@ -158,7 +157,7 @@ fun WorkoutScreen(
                             WorkoutCalculator.calculateTotalVolumeKg(state.activeSets),
                             state.unitSystem
                         )
-                        GlassCard {
+                        PaceUpSurface {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -183,7 +182,7 @@ fun WorkoutScreen(
 
                     itemsIndexed(state.activeSets) { idx, s ->
                         val dispW = WorkoutCalculator.toDisplayWeight(s.weightKg, state.unitSystem)
-                        GlassCard {
+                        PaceUpSurface {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -246,7 +245,7 @@ fun WorkoutScreen(
 
                 if (state.routines.isEmpty()) {
                     item {
-                        GlassCard {
+                        PaceUpSurface {
                             Text(
                                 "No custom routines yet. Tap Create Routine to build one.",
                                 fontSize = 13.sp,
@@ -256,7 +255,7 @@ fun WorkoutScreen(
                     }
                 } else {
                     items(state.routines, key = { it.id }) { routine ->
-                        GlassCard {
+                        PaceUpSurface {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -293,6 +292,14 @@ fun WorkoutScreen(
                         showAddExerciseDialog = true
                     }
                     Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = state.searchQuery,
+                        onValueChange = { viewModel.setSearchQuery(it) },
+                        label = { Text("Search exercises or equipment") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
                     val groups = listOf("All", "Chest", "Back", "Legs", "Shoulders", "Arms", "Core", "Cardio")
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(groups) { g ->
@@ -305,11 +312,43 @@ fun WorkoutScreen(
                     }
                 }
 
-                val filtered = state.exercises.filter {
-                    state.selectedMuscleFilter == "All" || it.muscleGroup.equals(state.selectedMuscleFilter, ignoreCase = true)
+                val filtered = TrainingIntelligenceEngine.filterExercises(
+                    exercises = state.exercises,
+                    query = state.searchQuery,
+                    muscleGroup = if (state.selectedMuscleFilter == "All") null else state.selectedMuscleFilter
+                )
+                if (state.selectedExerciseName != null && state.selectedExerciseStats != null && state.selectedExerciseProgression != null) {
+                    item {
+                        val stats = state.selectedExerciseStats!!
+                        val prog = state.selectedExerciseProgression!!
+                        PaceUpSurface {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("${state.selectedExerciseName} • Intelligence", fontWeight = FontWeight.Bold)
+                                TextButton(onClick = { viewModel.clearExerciseIntelligence() }) {
+                                    Text("Close", fontSize = 12.sp)
+                                }
+                            }
+                            Text(
+                                "Sets: ${stats.totalSets} • Volume: ${stats.totalVolumeKg.toInt()} kg • Max: ${stats.maxWeightKg} kg (${stats.maxReps} reps)",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                "${prog.action.name}: ${prog.reason}",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                 }
                 items(filtered, key = { it.id }) { ex ->
-                    GlassCard(onClick = {
+                    PaceUpSurface(onClick = {
+                        viewModel.inspectExerciseIntelligence(ex)
                         selectedExerciseForSet = ex
                         showAddSetDialog = true
                     }) {
@@ -336,7 +375,7 @@ fun WorkoutScreen(
             else -> {
                 if (state.sessions.isEmpty()) {
                     item {
-                        GlassCard {
+                        PaceUpSurface {
                             Text(
                                 "No saved workout sessions yet.",
                                 fontSize = 13.sp,
@@ -347,7 +386,7 @@ fun WorkoutScreen(
                 } else {
                     items(state.sessions, key = { it.id }) { session ->
                         val dispVol = WorkoutCalculator.toDisplayWeight(session.totalVolumeKg, state.unitSystem)
-                        GlassCard {
+                        PaceUpSurface {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -504,7 +543,7 @@ private fun RestTimerBanner(
 ) {
     val secondsLeft by restSecondsFlow.collectAsState()
     if (secondsLeft > 0) {
-        GlassCard(borderColor = MaterialTheme.colorScheme.primary) {
+        PaceUpSurface(borderColor = MaterialTheme.colorScheme.primary) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,

@@ -45,10 +45,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.PerceivedEnergy
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
@@ -73,7 +73,7 @@ fun RecoveryScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
+            PaceUpTopBar(
                 title = "RECOVERY CENTRE",
                 subtitle = "Sustainable fitness & energy balance tracking",
                 onBack = onBack,
@@ -81,9 +81,34 @@ fun RecoveryScreen(
             )
         }
 
+        // --- RECOVERY OVERVIEW BANNER ---
+        item {
+            PaceUpSurface {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            text = "RECOVERY & REST OVERVIEW",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = NeonCyan
+                        )
+                        Text(
+                            text = "Recorded entries: ${state.recentEntries.size}",
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+
         // --- INTELLIGENT RECOMMENDATION HERO CARD ---
         item {
-            GlassCard(
+            PaceUpSurface(
                 borderColor = NeonCyan.copy(alpha = 0.6f)
             ) {
                 Row(verticalAlignment = Alignment.Top) {
@@ -130,7 +155,7 @@ fun RecoveryScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                GlassCard(modifier = Modifier.weight(1f)) {
+                PaceUpSurface(modifier = Modifier.weight(1f)) {
                     Text("Avg Sleep", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -140,7 +165,7 @@ fun RecoveryScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
-                GlassCard(modifier = Modifier.weight(1f)) {
+                PaceUpSurface(modifier = Modifier.weight(1f)) {
                     Text("Rest Days", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -150,7 +175,7 @@ fun RecoveryScreen(
                         color = NeonGreen
                     )
                 }
-                GlassCard(modifier = Modifier.weight(1f)) {
+                PaceUpSurface(modifier = Modifier.weight(1f)) {
                     Text("Consec. Workouts", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -184,7 +209,7 @@ fun RecoveryScreen(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 energyOptions.forEach { (energy, label) ->
                     val isSelected = state.perceivedEnergy == energy.name
-                    GlassCard(
+                    PaceUpSurface(
                         borderColor = if (isSelected) {
                             when (energy) {
                                 PerceivedEnergy.WELL_RESTED -> NeonGreen
@@ -242,7 +267,7 @@ fun RecoveryScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
 
-            GlassCard {
+            PaceUpSurface {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -294,7 +319,7 @@ fun RecoveryScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
 
-            GlassCard {
+            PaceUpSurface {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -375,7 +400,7 @@ fun RecoveryScreen(
 
         // --- RECOVERY NOTES ---
         item {
-            GlassCard {
+            PaceUpSurface {
                 Text("Recovery Notes / Physical Sensations", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
@@ -414,7 +439,7 @@ fun RecoveryScreen(
             }
 
             items(state.recentEntries.take(7)) { entry ->
-                GlassCard {
+                PaceUpSurface {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

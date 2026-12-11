@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.WeightEntity
 import com.jd.fitness.data.preferences.UnitSystem
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.WeightLineChart
@@ -56,7 +56,7 @@ import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 
 @Composable
 fun WeightScreen(
@@ -94,7 +94,7 @@ fun WeightScreen(
         ) {
             item {
                 Spacer(modifier = Modifier.height(12.dp))
-                SubScreenHeader(
+                PaceUpTopBar(
                     title = "BODY WEIGHT TRACKER",
                     subtitle = if (isImperial) "Precision pound tracking and body composition trend" else "Precision kilogram tracking and body composition trend",
                     onBack = onBack,
@@ -105,7 +105,7 @@ fun WeightScreen(
             // Latest Weight Hero Card
             item {
                 val latest = state.latestWeight
-                GlassCard(borderColor = NeonPurple.copy(alpha = 0.5f)) {
+                PaceUpSurface(borderColor = NeonPurple.copy(alpha = 0.5f)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -169,7 +169,7 @@ fun WeightScreen(
 
             // Interactive Line Chart
             item {
-                GlassCard {
+                PaceUpSurface {
                     Text(
                         text = "WEIGHT PROGRESS TREND",
                         fontSize = 12.sp,
@@ -197,7 +197,7 @@ fun WeightScreen(
 
             // List of Weight entries
             items(state.allLogs, key = { it.id }) { entry ->
-                GlassCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
+                PaceUpSurface(contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,

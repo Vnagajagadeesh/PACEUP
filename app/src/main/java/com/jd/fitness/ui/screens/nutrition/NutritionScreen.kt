@@ -41,10 +41,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.preferences.UnitSystem
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
+import com.jd.fitness.ui.components.PaceUpProgressRing
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpSurface
+import com.jd.fitness.ui.components.PaceUpTopBar
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonGreen
@@ -67,18 +69,39 @@ fun NutritionScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
-                title = "NUTRITION & WATER",
-                subtitle = "Daily calories, macros & hydration tracking",
+            PaceUpTopBar(
+                title = "Nutrition",
+                subtitle = "Calories, macros & hydration",
                 onBack = onBack,
                 onHome = onHome
             )
         }
 
+        // Hydration & Calorie Rings
+        item {
+            PaceUpSurface {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    PaceUpProgressRing(
+                        progress = state.totalWaterMl.toFloat() / 2500f,
+                        label = "Hydration",
+                        valueText = "${state.totalWaterMl} ml"
+                    )
+                    PaceUpProgressRing(
+                        progress = state.summary.totalCalories.toFloat() / 2000f,
+                        label = "Calories",
+                        valueText = "${state.summary.totalCalories}"
+                    )
+                }
+            }
+        }
+
         // Hydration Card
         item {
-            GlassCard {
+            PaceUpSurface {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -131,7 +154,7 @@ fun NutritionScreen(
 
         if (state.foodEntries.isEmpty()) {
             item {
-                GlassCard {
+                PaceUpSurface {
                     Text(
                         "No meals logged today. Tap 'Log Food / Meal' to record entries. You can mark values as estimated or verified.",
                         fontSize = 13.sp,
@@ -141,7 +164,7 @@ fun NutritionScreen(
             }
         } else {
             items(state.foodEntries, key = { it.id }) { entry ->
-                GlassCard {
+                PaceUpSurface {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
