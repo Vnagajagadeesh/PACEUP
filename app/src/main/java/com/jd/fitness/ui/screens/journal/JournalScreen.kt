@@ -54,9 +54,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.JournalEntity
 import com.jd.fitness.data.local.entity.JournalMood
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.HolographicButton
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
@@ -88,9 +88,9 @@ fun JournalScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
+            PaceUpTopBar(
                 title = "MY PRIVATE JOURNAL",
-                subtitle = "Encrypted-feel local reflections, insights & mood tracking",
+                subtitle = "Private local reflections, insights & mood tracking",
                 onBack = onBack,
                 onHome = onHome,
                 actionIcon = Icons.Default.Add,
@@ -101,7 +101,7 @@ fun JournalScreen(
 
         // --- STRICT PRIVACY NOTICE ---
         item {
-            GlassCard(borderColor = NeonPurple.copy(alpha = 0.5f)) {
+            PaceUpSurface(borderColor = NeonPurple.copy(alpha = 0.5f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.Shield,
@@ -177,7 +177,7 @@ fun JournalScreen(
         // --- DAILY REFLECTION PROMPTS CARD ---
         if (showPromptsHelp) {
             item {
-                GlassCard(borderColor = NeonCyan.copy(alpha = 0.5f)) {
+                PaceUpSurface(borderColor = NeonCyan.copy(alpha = 0.5f)) {
                     Text("DAILY REFLECTION FRAMEWORK", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = NeonCyan)
                     Spacer(modifier = Modifier.height(6.dp))
                     listOf(
@@ -206,7 +206,7 @@ fun JournalScreen(
 
         if (state.entries.isEmpty()) {
             item {
-                GlassCard {
+                PaceUpSurface {
                     Text(
                         text = if (state.isSearching) "No journal entries match your search." else "No entries logged yet. Tap '+ New Entry' to capture your daily thoughts.",
                         fontSize = 13.sp,
@@ -225,7 +225,7 @@ fun JournalScreen(
                     else -> NeonCyan
                 }
 
-                GlassCard {
+                PaceUpSurface {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

@@ -39,10 +39,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
+import com.jd.fitness.ui.components.PaceUpProgressRing
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.NeonProgressBar
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 import com.jd.fitness.ui.theme.NeonGreen
 
 @Composable
@@ -63,12 +64,32 @@ fun GoalsScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
+            PaceUpTopBar(
                 title = "LONG-TERM GOALS",
                 subtitle = "Milestones, deadlines & persistent progress",
                 onBack = onBack,
                 onHome = onHome
             )
+        }
+
+        item {
+            val all = state.activeGoals + state.archivedGoals
+            val total = all.size
+            val done = state.archivedGoals.size
+            val ratio = if (total > 0) done.toFloat() / total.toFloat() else 0f
+            PaceUpSurface {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    PaceUpProgressRing(
+                        progress = ratio,
+                        label = "Goals Completed",
+                        valueText = "$done/$total"
+                    )
+                }
+            }
         }
 
         item {
@@ -94,7 +115,7 @@ fun GoalsScreen(
 
         if (shownList.isEmpty()) {
             item {
-                GlassCard {
+                PaceUpSurface {
                     Text(
                         if (state.showArchived) "No archived goals." else "No active long-term goals yet. Tap + Goal to create one.",
                         fontSize = 13.sp,
@@ -106,7 +127,7 @@ fun GoalsScreen(
             items(shownList, key = { it.id }) { goal ->
                 val frac = GoalCalculator.calculateProgressFraction(goal)
                 val milestonesDone = GoalCalculator.calculateMilestonesReached(goal)
-                GlassCard {
+                PaceUpSurface {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

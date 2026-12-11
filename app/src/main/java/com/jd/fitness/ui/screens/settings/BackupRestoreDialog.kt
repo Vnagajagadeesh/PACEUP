@@ -30,7 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.backup.MigrationSummary
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
@@ -119,7 +119,7 @@ fun BackupRestoreDialog(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     migrationSummary.notices.forEach { notice ->
-                        GlassCard(
+                        PaceUpSurface(
                             borderColor = if (notice.contains("CRITICAL", ignoreCase = true)) NeonAmber else MaterialTheme.colorScheme.outline,
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp),
                             modifier = Modifier.padding(vertical = 3.dp)

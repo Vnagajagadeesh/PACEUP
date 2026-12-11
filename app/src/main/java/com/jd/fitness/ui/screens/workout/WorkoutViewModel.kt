@@ -28,6 +28,11 @@ data class WorkoutUiState(
     val activeSets: List<WorkoutSetEntity> = emptyList(),
     val unitSystem: UnitSystem = UnitSystem.METRIC,
     val selectedMuscleFilter: String = "All",
+    val searchQuery: String = "",
+    val experienceLevel: String = "Beginner",
+    val selectedExerciseName: String? = null,
+    val selectedExerciseStats: ExerciseStats? = null,
+    val selectedExerciseProgression: ProgressionRecommendation? = null,
     val statusMessage: String? = null
 )
 
@@ -62,7 +67,10 @@ class WorkoutViewModel(
         }
         viewModelScope.launch {
             preferencesRepository.preferencesFlow.collect { prefs ->
-                _uiState.value = _uiState.value.copy(unitSystem = prefs.unitSystem)
+                _uiState.value = _uiState.value.copy(
+                    unitSystem = prefs.unitSystem,
+                    experienceLevel = prefs.experienceLevel
+                )
             }
         }
     }
@@ -73,6 +81,36 @@ class WorkoutViewModel(
 
     fun setMuscleFilter(muscle: String) {
         _uiState.value = _uiState.value.copy(selectedMuscleFilter = muscle)
+    }
+
+    fun setSearchQuery(query: String) {
+        _uiState.value = _uiState.value.copy(searchQuery = query)
+    }
+
+    fun inspectExerciseIntelligence(exercise: ExerciseEntity) {
+        viewModelScope.launch {
+            val allSets = database.workoutDao().getAllSetsOnce()
+            val exerciseSets = allSets.filter { it.exerciseId == exercise.id }
+            val stats = TrainingIntelligenceEngine.calculateExerciseStats(exerciseSets)
+            val progression = TrainingIntelligenceEngine.suggestProgression(
+                exerciseName = exercise.name,
+                recentSets = exerciseSets,
+                experienceLevel = _uiState.value.experienceLevel
+            )
+            _uiState.value = _uiState.value.copy(
+                selectedExerciseName = exercise.name,
+                selectedExerciseStats = stats,
+                selectedExerciseProgression = progression
+            )
+        }
+    }
+
+    fun clearExerciseIntelligence() {
+        _uiState.value = _uiState.value.copy(
+            selectedExerciseName = null,
+            selectedExerciseStats = null,
+            selectedExerciseProgression = null
+        )
     }
 
     fun startWorkout(title: String = "Workout Session") {

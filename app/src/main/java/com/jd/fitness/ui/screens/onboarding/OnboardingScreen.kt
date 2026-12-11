@@ -56,7 +56,7 @@ import com.jd.fitness.data.preferences.AppUserPreferences
 import com.jd.fitness.data.preferences.ThemeMode
 import com.jd.fitness.data.preferences.UnitSystem
 import com.jd.fitness.data.preferences.UserPreferencesRepository
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.PaceUpLogoMark
 import kotlinx.coroutines.launch
@@ -70,7 +70,7 @@ fun OnboardingScreen(
 ) {
     val scope = rememberCoroutineScope()
     var step by remember { mutableIntStateOf(0) }
-    var nameInput by remember { mutableStateOf(if (currentPrefs.userName == "JD") "" else currentPrefs.userName) }
+    var nameInput by remember { mutableStateOf(if (currentPrefs.userName == "Member" || currentPrefs.userName == "JD") "" else currentPrefs.userName) }
     var selectedTheme by remember { mutableStateOf(currentPrefs.themeMode) }
     var selectedAccent by remember { mutableStateOf(currentPrefs.accentColor) }
     var selectedUnits by remember { mutableStateOf(currentPrefs.unitSystem) }
@@ -146,7 +146,7 @@ fun OnboardingScreen(
 
                     Spacer(modifier = Modifier.height(28.dp))
 
-                    GlassCard {
+                    PaceUpSurface {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Default.Lock,
@@ -291,7 +291,7 @@ fun OnboardingScreen(
                     )
                     Spacer(modifier = Modifier.height(20.dp))
 
-                    GlassCard {
+                    PaceUpSurface {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -311,7 +311,7 @@ fun OnboardingScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    GlassCard {
+                    PaceUpSurface {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,

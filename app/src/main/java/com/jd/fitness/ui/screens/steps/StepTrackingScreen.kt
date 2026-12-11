@@ -44,7 +44,8 @@ import androidx.compose.ui.unit.sp
 import androidx.health.connect.client.PermissionController
 import com.jd.fitness.data.health.HealthConnectManager
 import com.jd.fitness.data.health.HealthConnectStatus
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
+import com.jd.fitness.ui.components.PaceUpProgressRing
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.NeonProgressBar
@@ -56,7 +57,7 @@ import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonPurple
 import java.util.Locale
 
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 
 @Composable
 fun StepTrackingScreen(
@@ -84,9 +85,9 @@ fun StepTrackingScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
+            PaceUpTopBar(
                 title = "AUTOMATIC STEP TRACKING",
-                subtitle = "Android Health Connect & POCO X7 Pro Sensor Sync",
+                subtitle = "Android Health Connect & Device Sensor Sync",
                 onBack = onBack,
                 onHome = onHome,
                 actionIcon = Icons.Default.Refresh,
@@ -95,9 +96,27 @@ fun StepTrackingScreen(
             )
         }
 
+        // Step Progress Ring
+        item {
+            PaceUpSurface {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val goal = state.stepGoal.coerceAtLeast(1)
+                    PaceUpProgressRing(
+                        progress = state.todaySteps.toFloat() / goal.toFloat(),
+                        label = "Daily Steps",
+                        valueText = "${state.todaySteps}"
+                    )
+                }
+            }
+        }
+
         // Hero Card
         item {
-            GlassCard(
+            PaceUpSurface(
                 borderColor = if (state.isGoalReached) NeonGreen.copy(alpha = 0.6f) else NeonCyan.copy(alpha = 0.5f)
             ) {
                 Row(
@@ -162,7 +181,7 @@ fun StepTrackingScreen(
 
         // Health Connect Status Card
         item {
-            GlassCard {
+            PaceUpSurface {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -246,7 +265,7 @@ fun StepTrackingScreen(
 
         // 7-Day Step Bar Chart
         item {
-            GlassCard {
+            PaceUpSurface {
                 Text(
                     text = "7-DAY STEP PERFORMANCE",
                     fontSize = 12.sp,

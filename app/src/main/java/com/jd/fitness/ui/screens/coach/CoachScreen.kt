@@ -42,10 +42,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.CoachPersonalityState
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
@@ -83,7 +83,7 @@ fun CoachScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
+            PaceUpTopBar(
                 title = "PACEUP COACH",
                 subtitle = "Adaptive personal intelligence & accountability",
                 onBack = onBack,
@@ -94,9 +94,48 @@ fun CoachScreen(
             )
         }
 
+        // --- COACH STATUS & EVIDENCE SUMMARY ---
+        item {
+            PaceUpSurface {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(10.dp)
+                                .clip(CircleShape)
+                                .background(stateColor)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = stateLabel,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = stateColor
+                            )
+                            Text(
+                                text = "Based on recorded habits, steps & recovery",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    HolographicStatBadge(
+                        label = "ENGINE",
+                        value = "LOCAL",
+                        accentColor = NeonCyan
+                    )
+                }
+            }
+        }
+
         // --- HERO COACH INSIGHT CARD ---
         item {
-            GlassCard(
+            PaceUpSurface(
                 borderColor = stateColor.copy(alpha = 0.7f)
             ) {
                 Row(
@@ -177,7 +216,7 @@ fun CoachScreen(
 
         // --- SUPPORTING DATA EVIDENCE CARD ---
         item {
-            GlassCard {
+            PaceUpSurface {
                 Row(verticalAlignment = Alignment.Top) {
                     Icon(
                         imageVector = Icons.Default.Info,
@@ -219,7 +258,7 @@ fun CoachScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
-                GlassCard {
+                PaceUpSurface {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         state.actionableGoals.forEach { goal ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -245,7 +284,7 @@ fun CoachScreen(
 
         // --- PRIVACY & JOURNAL INTEGRATION TOGGLE ---
         item {
-            GlassCard(borderColor = NeonPurple.copy(alpha = 0.5f)) {
+            PaceUpSurface(borderColor = NeonPurple.copy(alpha = 0.5f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -293,7 +332,7 @@ fun CoachScreen(
             }
 
             items(state.historyInsights.take(7)) { history ->
-                GlassCard {
+                PaceUpSurface {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

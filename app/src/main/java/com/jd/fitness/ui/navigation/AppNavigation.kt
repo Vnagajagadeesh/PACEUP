@@ -53,6 +53,8 @@ import com.jd.fitness.ui.screens.fasting.FastingViewModel
 import com.jd.fitness.ui.screens.goals.GoalViewModel
 import com.jd.fitness.ui.screens.goals.GoalsScreen
 import com.jd.fitness.ui.components.PaceUpSplashView
+import com.jd.fitness.ui.screens.health.HealthHubScreen
+import com.jd.fitness.ui.screens.lifestyle.LifestyleHubScreen
 import com.jd.fitness.ui.screens.habits.HabitListScreen
 import com.jd.fitness.ui.screens.habits.HabitViewModel
 import com.jd.fitness.ui.screens.journal.JournalScreen
@@ -149,10 +151,10 @@ fun AppNavigation(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
                         .clip(RoundedCornerShape(22.dp))
                         .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(22.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f), RoundedCornerShape(22.dp))
                 ) {
                     NavigationBar(
                         containerColor = Color.Transparent,
@@ -169,13 +171,14 @@ fun AppNavigation(
                                         imageVector = screen.icon,
                                         contentDescription = screen.title,
                                         tint = if (isSelected) primary else muted,
-                                        modifier = Modifier.size(22.dp)
+                                        modifier = Modifier.size(20.dp)
                                     )
                                 },
                                 label = {
                                     Text(
                                         text = screen.title,
-                                        fontSize = 10.sp,
+                                        fontSize = 9.5.sp,
+                                        maxLines = 1,
                                         color = if (isSelected) primary else muted
                                     )
                                 },
@@ -227,6 +230,19 @@ fun AppNavigation(
             composable(Screen.Dashboard.route) {
                 DashboardScreen(
                     viewModel = dashboardViewModel,
+                    onNavigate = { route -> navController.navigate(route) }
+                )
+            }
+            composable(Screen.Health.route) {
+                HealthHubScreen(
+                    dashboardViewModel = dashboardViewModel,
+                    healthConnectManager = healthConnectManager,
+                    onNavigate = { route -> navController.navigate(route) }
+                )
+            }
+            composable(Screen.Lifestyle.route) {
+                LifestyleHubScreen(
+                    dashboardViewModel = dashboardViewModel,
                     onNavigate = { route -> navController.navigate(route) }
                 )
             }

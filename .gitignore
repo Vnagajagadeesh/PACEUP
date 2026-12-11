@@ -17,6 +17,8 @@ app/build/
 
 # Keystore & Signing secrets
 *.jks
+*.bak
+.keystore-backup/
 *.keystore
 *.key
 signing.properties

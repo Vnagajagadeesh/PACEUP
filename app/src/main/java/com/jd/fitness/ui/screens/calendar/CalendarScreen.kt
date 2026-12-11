@@ -37,13 +37,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
 import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonPurple
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -66,7 +66,7 @@ fun CalendarScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
+            PaceUpTopBar(
                 title = "CHALLENGE CALENDAR",
                 subtitle = "Complete historical log review and retrospective editing",
                 onBack = onBack,
@@ -76,7 +76,7 @@ fun CalendarScreen(
 
         // Calendar Month Card
         item {
-            GlassCard {
+            PaceUpSurface {
                 // Month Header
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -180,7 +180,7 @@ fun CalendarScreen(
             val sum = state.selectedDaySummary
             val selectedDateStr = state.selectedDate.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.US))
 
-            GlassCard {
+            PaceUpSurface {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

@@ -27,7 +27,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
+import com.jd.fitness.ui.components.PaceUpProgressRing
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.NeonProgressBar
 import com.jd.fitness.ui.components.StepBarChart
@@ -40,7 +41,7 @@ import com.jd.fitness.ui.theme.NeonGreen
 import com.jd.fitness.ui.theme.NeonPurple
 import java.util.Locale
 
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 
 @Composable
 fun AnalyticsScreen(
@@ -60,12 +61,32 @@ fun AnalyticsScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
+            PaceUpTopBar(
                 title = "ANALYTICS & METRICS",
                 subtitle = "Stored database calculations and discipline statistics",
                 onBack = onBack,
                 onHome = onHome
             )
+        }
+
+        // Streak Progress Ring
+        item {
+            PaceUpSurface {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val ratio = if (streaks.longestStreak > 0) {
+                        streaks.currentStreak.toFloat() / streaks.longestStreak.toFloat()
+                    } else 0f
+                    PaceUpProgressRing(
+                        progress = ratio,
+                        label = "Current vs Best",
+                        valueText = "${streaks.currentStreak}d"
+                    )
+                }
+            }
         }
 
         // Streak & Perfect Days Overview
@@ -104,7 +125,7 @@ fun AnalyticsScreen(
         // 7-Day Consistency Heatmap
         if (state.weeklyHeatmap.isNotEmpty()) {
             item {
-                GlassCard {
+                PaceUpSurface {
                     Text(
                         text = "WEEKLY CONSISTENCY OVERVIEW",
                         fontSize = 12.sp,
@@ -120,7 +141,7 @@ fun AnalyticsScreen(
 
         // Weight Trend
         item {
-            GlassCard {
+            PaceUpSurface {
                 Text(
                     text = "BODY WEIGHT HISTORY TREND",
                     fontSize = 12.sp,
@@ -135,7 +156,7 @@ fun AnalyticsScreen(
 
         // Step Trend
         item {
-            GlassCard {
+            PaceUpSurface {
                 Text(
                     text = "STEP PERFORMANCE (HEALTH CONNECT)",
                     fontSize = 12.sp,
@@ -151,7 +172,7 @@ fun AnalyticsScreen(
         // 30-Day Consistency Heatmap
         if (state.monthlyHeatmap.isNotEmpty()) {
             item {
-                GlassCard {
+                PaceUpSurface {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -216,7 +237,7 @@ fun AnalyticsScreen(
         }
 
         items(state.habitPerformanceList, key = { it.habit.id }) { item ->
-            GlassCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
+            PaceUpSurface(contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

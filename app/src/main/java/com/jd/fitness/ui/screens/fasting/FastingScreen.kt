@@ -69,11 +69,11 @@ import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.FastingEntity
 import com.jd.fitness.data.local.entity.FastingScheduleEntity
 import com.jd.fitness.data.local.entity.FastingState
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.NeonProgressBar
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
@@ -131,7 +131,7 @@ fun FastingScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
+            PaceUpTopBar(
                 title = "FASTING TRACKER",
                 subtitle = "Metabolic regulation & disciplined schedule tracking",
                 onBack = onBack,
@@ -139,9 +139,35 @@ fun FastingScreen(
             )
         }
 
+        // --- ACTIVE SESSION STATUS BANNER ---
+        item {
+            val isActive = state.activeSession != null
+            PaceUpSurface(borderColor = if (isActive) NeonCyan.copy(alpha = 0.6f) else NeonPurple.copy(alpha = 0.4f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            text = if (isActive) "FASTING ACTIVE" else "EATING WINDOW / INACTIVE",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isActive) NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = if (isActive) "Session in progress" else "Ready to start a fasting window",
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+
         // --- HEALTH & SAFETY NOTICE ---
         item {
-            GlassCard(borderColor = NeonAmber.copy(alpha = 0.4f)) {
+            PaceUpSurface(borderColor = NeonAmber.copy(alpha = 0.4f)) {
                 Row(verticalAlignment = Alignment.Top) {
                     Icon(
                         imageVector = Icons.Default.Info,
@@ -171,7 +197,7 @@ fun FastingScreen(
 
         // --- HERO ACTIVE FASTING TIMER ---
         item {
-            GlassCard(
+            PaceUpSurface(
                 borderColor = if (activeSession != null) NeonCyan.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outline
             ) {
                 Column(
@@ -316,7 +342,7 @@ fun FastingScreen(
 
                 items(presets) { (title, hours, omad) ->
                     val isSelected = state.targetHours == hours && state.isOMAD == omad
-                    GlassCard(
+                    PaceUpSurface(
                         modifier = Modifier.width(135.dp),
                         borderColor = if (isSelected) NeonCyan else MaterialTheme.colorScheme.outline,
                         borderWidth = if (isSelected) 1.5.dp else 1.dp,
@@ -341,7 +367,7 @@ fun FastingScreen(
                 // Custom saved schedules
                 items(state.savedSchedules) { schedule ->
                     val isSelected = state.targetHours == schedule.fastingHours
-                    GlassCard(
+                    PaceUpSurface(
                         modifier = Modifier.width(140.dp),
                         borderColor = if (isSelected) NeonPurple else MaterialTheme.colorScheme.outline,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
@@ -375,7 +401,7 @@ fun FastingScreen(
 
                 // Add custom schedule card
                 item {
-                    GlassCard(
+                    PaceUpSurface(
                         modifier = Modifier.width(120.dp),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
                         onClick = { showSaveScheduleDialog = true }
@@ -471,7 +497,7 @@ fun FastingScreen(
 
         if (filteredHistory.isEmpty()) {
             item {
-                GlassCard {
+                PaceUpSurface {
                     Text(
                         text = if (state.pastSessions.isEmpty()) "No completed fasting sessions recorded yet." else "No matching fasting sessions.",
                         fontSize = 13.sp,
@@ -487,7 +513,7 @@ fun FastingScreen(
                     0L
                 }
 
-                GlassCard {
+                PaceUpSurface {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -739,7 +765,7 @@ fun FastingScreen(
             title = { Text("Edit Fasting Session", color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassCard(onClick = {
+                    PaceUpSurface(onClick = {
                         val c = Calendar.getInstance().apply { timeInMillis = editStartMillis }
                         DatePickerDialog(context, { _, y, m, d ->
                             TimePickerDialog(context, { _, hh, mm ->
@@ -751,7 +777,7 @@ fun FastingScreen(
                     }) {
                         Text("Start: ${dateFormatter.format(Date(editStartMillis))} ${timeFormatter.format(Date(editStartMillis))}", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
                     }
-                    GlassCard(onClick = {
+                    PaceUpSurface(onClick = {
                         val c = Calendar.getInstance().apply { timeInMillis = editEndMillis }
                         DatePickerDialog(context, { _, y, m, d ->
                             TimePickerDialog(context, { _, hh, mm ->
@@ -818,7 +844,7 @@ fun FastingScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Enter a completed fast from earlier. Marked as Manual Entry.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    GlassCard(onClick = {
+                    PaceUpSurface(onClick = {
                         val c = Calendar.getInstance().apply { timeInMillis = manualStartMillis }
                         DatePickerDialog(context, { _, y, m, d ->
                             TimePickerDialog(context, { _, hh, mm ->
@@ -830,7 +856,7 @@ fun FastingScreen(
                     }) {
                         Text("Start: ${dateFormatter.format(Date(manualStartMillis))} ${timeFormatter.format(Date(manualStartMillis))}", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
                     }
-                    GlassCard(onClick = {
+                    PaceUpSurface(onClick = {
                         val c = Calendar.getInstance().apply { timeInMillis = manualEndMillis }
                         DatePickerDialog(context, { _, y, m, d ->
                             TimePickerDialog(context, { _, hh, mm ->
@@ -881,7 +907,7 @@ fun FastingScreen(
                     Text("Select independent starting and ending timestamps for your fast.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
 
                     // Start time picker trigger
-                    GlassCard(
+                    PaceUpSurface(
                         onClick = {
                             val c = Calendar.getInstance().apply { timeInMillis = startMillis }
                             DatePickerDialog(context, { _, year, month, day ->
@@ -899,7 +925,7 @@ fun FastingScreen(
                     }
 
                     // End time picker trigger
-                    GlassCard(
+                    PaceUpSurface(
                         onClick = {
                             val c = Calendar.getInstance().apply { timeInMillis = endMillis }
                             DatePickerDialog(context, { _, year, month, day ->
@@ -1032,7 +1058,7 @@ fun EducationalStagesList(
                 else -> MaterialTheme.colorScheme.outline
             }
 
-            GlassCard(
+            PaceUpSurface(
                 borderColor = borderColor,
                 borderWidth = if (stage.isCurrent) 1.5.dp else 1.dp,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(10.dp)

@@ -42,10 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.AchievementCategory
 import com.jd.fitness.data.local.entity.AchievementEntity
-import com.jd.fitness.ui.components.GlassCard
+import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.HolographicStatBadge
 import com.jd.fitness.ui.components.NeonProgressBar
-import com.jd.fitness.ui.components.SubScreenHeader
+import com.jd.fitness.ui.components.PaceUpTopBar
 import com.jd.fitness.ui.theme.NeonAmber
 import com.jd.fitness.ui.theme.NeonCyan
 import com.jd.fitness.ui.theme.NeonElectricBlue
@@ -78,7 +78,7 @@ fun MilestonesScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(12.dp))
-            SubScreenHeader(
+            PaceUpTopBar(
                 title = "DISCIPLINE MILESTONES",
                 subtitle = "Genuine progress rewards & consistency trophies",
                 onBack = onBack,
@@ -93,7 +93,7 @@ fun MilestonesScreen(
                     visible = true,
                     enter = fadeIn() + slideInVertically()
                 ) {
-                    GlassCard(
+                    PaceUpSurface(
                         borderColor = NeonGreen.copy(alpha = 0.8f),
                         onClick = { viewModel.dismissNewUnlockNotice() }
                     ) {
@@ -123,7 +123,7 @@ fun MilestonesScreen(
 
         // --- HERO OVERVIEW CARD ---
         item {
-            GlassCard(borderColor = NeonPurple.copy(alpha = 0.6f)) {
+            PaceUpSurface(borderColor = NeonPurple.copy(alpha = 0.6f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -215,7 +215,7 @@ fun MilestonesScreen(
         items(filteredAchievements) { ach ->
             val progressFrac = (ach.currentProgress.toFloat() / ach.maxProgress.toFloat()).coerceIn(0f, 1f)
 
-            GlassCard(
+            PaceUpSurface(
                 borderColor = if (ach.isUnlocked) NeonGreen.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline
             ) {
                 Row(

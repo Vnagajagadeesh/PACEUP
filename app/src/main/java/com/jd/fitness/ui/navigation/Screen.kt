@@ -46,15 +46,20 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
     object Onboarding : Screen("onboarding", "Welcome", Icons.Default.Home)
 
     // Cadence 3.0 Modules
-    object Workout : Screen("workout", "Workouts", Icons.Default.FitnessCenter)
+    object Workout : Screen("workout", "Train", Icons.Default.FitnessCenter)
     object Nutrition : Screen("nutrition", "Nutrition", Icons.Default.Restaurant)
     object Goals : Screen("goals", "Goals", Icons.Default.Flag)
+
+    // PACEUP 5.1 Unified Pillar Hubs
+    object Health : Screen("health", "Health", Icons.AutoMirrored.Filled.DirectionsWalk)
+    object Lifestyle : Screen("lifestyle", "Lifestyle", Icons.Default.SelfImprovement)
 }
 
 val BottomNavItems = listOf(
     Screen.Dashboard,
-    Screen.Habits,
-    Screen.Planner,
-    Screen.Coach,
-    Screen.Settings
+    Screen.Workout,
+    Screen.Nutrition,
+    Screen.Health,
+    Screen.Lifestyle,
+    Screen.Analytics
 )
