@@ -259,6 +259,9 @@ class SupabaseManager(
                 val rows = json.decodeFromString<List<Season10CloudRow>>(body)
                 val latestRow = rows.firstOrNull() ?: return@withContext SyncResult.Error("Empty record returned from cloud.")
 
+                if (!SyncConflictPolicy.validateBackupPayload(latestRow.data)) {
+                    return@withContext SyncResult.Error("Invalid cloud backup payload")
+                }
                 val remotePayload = json.decodeFromString<SyncPayload>(latestRow.data)
                 val localPayload = buildLocalPayload(userId)
                 val merged = SyncConflictResolver.mergePayloads(localPayload, remotePayload)

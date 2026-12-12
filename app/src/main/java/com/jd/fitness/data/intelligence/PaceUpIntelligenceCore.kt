@@ -78,7 +78,11 @@ object PaceUpNutritionIntelligence {
         OfflineFoodItem("biryani", "Chicken Biryani", "Main", "1 plate (300g)", 490, 24.0f, 58.0f, 17.0f, 2.5f, 2.0f),
         OfflineFoodItem("paneer", "Paneer Bhurji", "Main", "1 bowl (150g)", 310, 16.0f, 6.0f, 24.0f, 1.2f, 2.0f),
         OfflineFoodItem("egg", "Boiled Egg", "Protein", "1 large (50g)", 78, 6.3f, 0.6f, 5.3f, 0.0f, 0.2f),
-        OfflineFoodItem("banana", "Banana", "Fruit", "1 medium (118g)", 105, 1.3f, 27.0f, 0.4f, 3.1f, 14.0f)
+        OfflineFoodItem("banana", "Banana", "Fruit", "1 medium (118g)", 105, 1.3f, 27.0f, 0.4f, 3.1f, 14.0f),
+        OfflineFoodItem("poha", "Kanda Poha", "Breakfast", "1 plate (180g)", 250, 4.5f, 44.0f, 6.0f, 2.5f, 2.0f),
+        OfflineFoodItem("paratha", "Aloo Paratha", "North Indian", "1 piece (120g)", 290, 6.0f, 42.0f, 11.0f, 3.5f, 1.0f),
+        OfflineFoodItem("rajma", "Rajma Chawal", "North Indian", "1 bowl (280g)", 360, 12.0f, 62.0f, 6.5f, 8.0f, 2.0f),
+        OfflineFoodItem("chaas", "Buttermilk (Chaas)", "Beverage", "1 glass (250ml)", 65, 3.0f, 5.0f, 3.5f, 0.0f, 4.5f)
     )
 
     fun search(query: String): List<OfflineFoodItem> {

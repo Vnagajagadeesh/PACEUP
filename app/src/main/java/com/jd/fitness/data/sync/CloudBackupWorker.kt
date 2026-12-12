@@ -92,6 +92,27 @@ object GoogleSupabaseAuthHelper {
     }
 }
 
+enum class ConflictWinner {
+    KEEP_LOCAL,
+    USE_CLOUD
+}
+
+object SyncConflictPolicy {
+    fun resolve(localUpdatedMs: Long, cloudUpdatedMs: Long): ConflictWinner {
+        return if (cloudUpdatedMs > localUpdatedMs) ConflictWinner.USE_CLOUD else ConflictWinner.KEEP_LOCAL
+    }
+
+    fun validateBackupPayload(rawJson: String): Boolean {
+        if (rawJson.isBlank()) return false
+        return try {
+            val obj = Json.parseToJsonElement(rawJson).jsonObject
+            obj.containsKey("version") && obj.containsKey("userId")
+        } catch (_: Exception) {
+            false
+        }
+    }
+}
+
 class CloudBackupWorker(
     appContext: Context,
     workerParams: WorkerParameters
