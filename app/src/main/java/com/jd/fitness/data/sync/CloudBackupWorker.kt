@@ -111,6 +111,10 @@ object SyncConflictPolicy {
             false
         }
     }
+
+    fun shouldUploadLocal(localUpdatedMs: Long, lastSyncedMs: Long): Boolean {
+        return localUpdatedMs > lastSyncedMs
+    }
 }
 
 class CloudBackupWorker(

@@ -183,6 +183,13 @@ object PaceUpInsightsEngine {
         val workoutScore = (ctx.workoutsLast7Days * 5f).coerceIn(0f, 20f)
         return (stepScore + habitScore + workoutScore).roundToInt().coerceIn(0, 100)
     }
+
+    fun buildConnectedSummary(ctx: PaceUpUserContext): String {
+        val momentum = computeWeeklyMomentum(ctx)
+        val calRemaining = (ctx.calorieGoal - ctx.caloriesConsumed).coerceAtLeast(0)
+        val waterRemaining = (ctx.waterGoalMl - ctx.waterMl).coerceAtLeast(0)
+        return "Momentum $momentum/100 • $calRemaining kcal left • $waterRemaining ml water left"
+    }
 }
 
 object PaceUpRecommendationEngine {
