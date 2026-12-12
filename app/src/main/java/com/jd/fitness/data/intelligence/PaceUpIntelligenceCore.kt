@@ -213,6 +213,12 @@ data class PaceUpDailyActionPlan(
     val coachSummary: String
 )
 
+enum class PaceUpExperienceLevel(val targetSessionsPerWeek: Int) {
+    BEGINNER(3),
+    INTERMEDIATE(4),
+    ADVANCED(5)
+}
+
 object PaceUpCoachEngine {
     fun buildDailyActionPlan(ctx: PaceUpUserContext): PaceUpDailyActionPlan {
         val priorities = mutableListOf<String>()
@@ -223,5 +229,21 @@ object PaceUpCoachEngine {
         }
         val summary = PaceUpInsightsEngine.buildConnectedSummary(ctx)
         return PaceUpDailyActionPlan(priorities = priorities, coachSummary = summary)
+    }
+
+    fun buildWeeklyTrainingPlan(
+        level: PaceUpExperienceLevel,
+        workoutsLast7Days: Int,
+        recoveryScore: Int?
+    ): String {
+        if (recoveryScore != null && recoveryScore < 45) {
+            return "Recovery-first week: prioritize mobility, walking, and sleep before resuming ${level.targetSessionsPerWeek} sessions."
+        }
+        val remaining = (level.targetSessionsPerWeek - workoutsLast7Days).coerceAtLeast(0)
+        return if (remaining == 0) {
+            "${level.name.lowercase().replaceFirstChar { it.uppercase() }} weekly target (${level.targetSessionsPerWeek} sessions) achieved."
+        } else {
+            "$remaining of ${level.targetSessionsPerWeek} ${level.name.lowercase()} sessions remaining this week."
+        }
     }
 }
