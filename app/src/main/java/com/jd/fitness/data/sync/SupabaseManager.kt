@@ -263,6 +263,10 @@ class SupabaseManager(
                     return@withContext SyncResult.Error("Invalid cloud backup payload")
                 }
                 val remotePayload = json.decodeFromString<SyncPayload>(latestRow.data)
+                val localLastSync = preferencesRepository.preferencesFlow.first().lastSyncTimestamp
+                if (SyncConflictPolicy.resolve(localLastSync, remotePayload.updatedAt) == ConflictWinner.KEEP_LOCAL) {
+                    return@withContext SyncResult.Success("Local data is newer than or equal to cloud backup; preserved local records.", localLastSync)
+                }
                 val localPayload = buildLocalPayload(userId)
                 val merged = SyncConflictResolver.mergePayloads(localPayload, remotePayload)
                 applyPayloadToDatabase(merged)

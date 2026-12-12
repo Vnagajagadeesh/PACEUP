@@ -176,6 +176,13 @@ object PaceUpLifestyleIntelligence {
 
 object PaceUpInsightsEngine {
     fun generateSummary(ctx: PaceUpUserContext): String = PaceUpContextEngine.summarizeReadiness(ctx)
+
+    fun computeWeeklyMomentum(ctx: PaceUpUserContext): Int {
+        val stepScore = if (ctx.stepGoal > 0) ((ctx.todaySteps.toFloat() / ctx.stepGoal) * 40f).coerceIn(0f, 40f) else 0f
+        val habitScore = if (ctx.totalHabits > 0) ((ctx.completedHabits.toFloat() / ctx.totalHabits) * 40f).coerceIn(0f, 40f) else 0f
+        val workoutScore = (ctx.workoutsLast7Days * 5f).coerceIn(0f, 20f)
+        return (stepScore + habitScore + workoutScore).roundToInt().coerceIn(0, 100)
+    }
 }
 
 object PaceUpRecommendationEngine {
