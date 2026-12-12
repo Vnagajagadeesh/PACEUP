@@ -139,9 +139,37 @@ object PaceUpTrainingIntelligence {
     }
 }
 
+data class PaceUpProgressSummary(
+    val consistencyLabel: String,
+    val trendSummary: String,
+    val recoveryGuidance: String
+)
+
 object PaceUpRecoveryIntelligence {
     fun assess(ctx: PaceUpUserContext): String {
         return ctx.recoveryScore?.let { "Readiness score: $it/100" } ?: "No recovery check-in logged today"
+    }
+
+    fun buildProgressAndRecovery(
+        ctx: PaceUpUserContext,
+        previousWeekWorkouts: Int = 0,
+        weightDeltaKg: Float? = null
+    ): PaceUpProgressSummary {
+        val consistency = when {
+            ctx.workoutsLast7Days >= 4 -> "High consistency"
+            ctx.workoutsLast7Days >= 2 -> "Steady consistency"
+            else -> "Building consistency"
+        }
+        val trend = when {
+            previousWeekWorkouts <= 0 && ctx.workoutsLast7Days == 0 -> "No workouts logged in the last 14 days."
+            previousWeekWorkouts <= 0 -> "${ctx.workoutsLast7Days} workout(s) logged this week (first active week)."
+            ctx.workoutsLast7Days > previousWeekWorkouts -> "Up +${ctx.workoutsLast7Days - previousWeekWorkouts} session(s) vs. last week."
+            ctx.workoutsLast7Days < previousWeekWorkouts -> "Down ${previousWeekWorkouts - ctx.workoutsLast7Days} session(s) vs. last week."
+            else -> "Matched last week's ${ctx.workoutsLast7Days} session(s)."
+        }
+        val weightNote = weightDeltaKg?.let { " Weight change: ${if (it > 0) "+" else ""}${String.format("%.1f", it)} kg." } ?: ""
+        val guidance = assess(ctx) + weightNote
+        return PaceUpProgressSummary(consistency, trend, guidance)
     }
 }
 

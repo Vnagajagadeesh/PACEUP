@@ -189,7 +189,7 @@ fun HealthHubScreen(
             }
 
             item {
-                val recoveryText = PaceUpRecoveryIntelligence.assess(
+                val progressSummary = PaceUpRecoveryIntelligence.buildProgressAndRecovery(
                     PaceUpUserContext(
                         todaySteps = state.todaySteps,
                         stepGoal = stepGoal,
@@ -204,9 +204,11 @@ fun HealthHubScreen(
                     )
                 )
                 PaceUpSurface {
-                    Text("Recovery Intelligence", style = MaterialTheme.typography.titleMedium)
+                    Text("Recovery & Progress Intelligence", style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(recoveryText, style = MaterialTheme.typography.bodyMedium, color = extra.textMuted)
+                    Text("${progressSummary.consistencyLabel} • ${progressSummary.trendSummary}", style = MaterialTheme.typography.bodyMedium, color = extra.textMuted)
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(progressSummary.recoveryGuidance, style = MaterialTheme.typography.bodySmall, color = extra.textSubtle)
                 }
             }
 
