@@ -207,3 +207,21 @@ object PaceUpIntelligenceEngine {
         return PaceUpInsightsEngine.generateSummary(ctx) to PaceUpRecommendationEngine.buildRecommendations(ctx)
     }
 }
+
+data class PaceUpDailyActionPlan(
+    val priorities: List<String>,
+    val coachSummary: String
+)
+
+object PaceUpCoachEngine {
+    fun buildDailyActionPlan(ctx: PaceUpUserContext): PaceUpDailyActionPlan {
+        val priorities = mutableListOf<String>()
+        val (_, recs) = PaceUpIntelligenceEngine.evaluate(ctx)
+        recs.take(3).forEach { priorities.add("${it.title} — ${it.explanation}") }
+        if (priorities.isEmpty()) {
+            priorities.add("Log your first meal, steps, or workout to unlock personalized priorities.")
+        }
+        val summary = PaceUpInsightsEngine.buildConnectedSummary(ctx)
+        return PaceUpDailyActionPlan(priorities = priorities, coachSummary = summary)
+    }
+}
