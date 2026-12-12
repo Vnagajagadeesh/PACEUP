@@ -567,7 +567,7 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    ThemeMode.entries.forEach { mode ->
+                    ThemeMode.entries.filter { it.isSelectable }.forEach { mode ->
                         FilterChip(
                             selected = state.preferences.themeMode == mode,
                             onClick = { viewModel.updateThemeMode(mode) },

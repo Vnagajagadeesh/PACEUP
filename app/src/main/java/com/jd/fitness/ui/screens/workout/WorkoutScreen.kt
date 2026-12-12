@@ -48,6 +48,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jd.fitness.data.intelligence.PaceUpTrainingIntelligence
+import com.jd.fitness.data.intelligence.PaceUpUserContext
 import com.jd.fitness.data.local.entity.ExerciseEntity
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
@@ -124,6 +126,32 @@ fun WorkoutScreen(
         when (state.selectedTab) {
             // TAB 0: ACTIVE WORKOUT RUNNER
             0 -> {
+                item {
+                    val trainRec = remember(state.sessions.size) {
+                        PaceUpTrainingIntelligence.recommend(
+                            PaceUpUserContext(
+                                todaySteps = 0,
+                                stepGoal = 10000,
+                                caloriesConsumed = 0,
+                                calorieGoal = 2000,
+                                proteinG = 0f,
+                                waterMl = 0,
+                                completedHabits = 0,
+                                totalHabits = 0,
+                                workoutsLast7Days = state.sessions.size
+                            )
+                        )
+                    }
+                    PaceUpSurface {
+                        Text(trainRec.title, style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "${trainRec.explanation} (${trainRec.reasoning})",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
                 item {
                     RestTimerBanner(
                         restSecondsFlow = viewModel.restSecondsLeft,

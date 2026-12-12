@@ -34,6 +34,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jd.fitness.data.health.HealthConnectManager
+import com.jd.fitness.data.intelligence.PaceUpRecoveryIntelligence
+import com.jd.fitness.data.intelligence.PaceUpUserContext
 import com.jd.fitness.ui.components.PaceUpMetricTile
 import com.jd.fitness.ui.components.PaceUpProgressBar
 import com.jd.fitness.ui.components.PaceUpSectionHeader
@@ -183,6 +185,28 @@ fun HealthHubScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = extra.textMuted
                     )
+                }
+            }
+
+            item {
+                val recoveryText = PaceUpRecoveryIntelligence.assess(
+                    PaceUpUserContext(
+                        todaySteps = state.todaySteps,
+                        stepGoal = stepGoal,
+                        caloriesConsumed = 0,
+                        calorieGoal = 2000,
+                        proteinG = 0f,
+                        waterMl = 0,
+                        completedHabits = state.habits.count { it.second },
+                        totalHabits = state.habits.size,
+                        workoutsLast7Days = 0,
+                        recoveryScore = if (state.todayRecovery != null) 75 else null
+                    )
+                )
+                PaceUpSurface {
+                    Text("Recovery Intelligence", style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(recoveryText, style = MaterialTheme.typography.bodyMedium, color = extra.textMuted)
                 }
             }
 

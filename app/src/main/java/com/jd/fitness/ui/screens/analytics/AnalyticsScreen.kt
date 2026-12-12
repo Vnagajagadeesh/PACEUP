@@ -27,6 +27,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jd.fitness.data.intelligence.PaceUpInsightsEngine
+import com.jd.fitness.data.intelligence.PaceUpUserContext
 import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.PaceUpProgressRing
 import com.jd.fitness.ui.components.HolographicStatBadge
@@ -67,6 +69,27 @@ fun AnalyticsScreen(
                 onBack = onBack,
                 onHome = onHome
             )
+        }
+
+        item {
+            val summary = PaceUpInsightsEngine.generateSummary(
+                PaceUpUserContext(
+                    todaySteps = 0,
+                    stepGoal = 10000,
+                    caloriesConsumed = 0,
+                    calorieGoal = 2000,
+                    proteinG = 0f,
+                    waterMl = 0,
+                    completedHabits = 0,
+                    totalHabits = 0,
+                    workoutsLast7Days = 0
+                )
+            )
+            PaceUpSurface {
+                Text("Cross-Pillar Intelligence", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
 
         // Streak Progress Ring

@@ -14,6 +14,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
+import com.jd.fitness.data.intelligence.PaceUpNutritionIntelligence
+import com.jd.fitness.data.nutrition.AiFoodRecognitionService
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -60,6 +63,35 @@ fun NutritionScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val isImperial = state.unitSystem == UnitSystem.IMPERIAL
+    var showFoodScanner by remember { mutableStateOf(false) }
+
+    if (showFoodScanner) {
+        val recognitionService = remember {
+            AiFoodRecognitionService(
+                supabaseUrl = "",
+                accessTokenProvider = { null }
+            )
+        }
+        FoodScannerSheet(
+            onDismiss = { showFoodScanner = false },
+            onConfirmItems = { items, mealType ->
+                items.forEach { item ->
+                    viewModel.saveFoodEntry(
+                        name = item.name,
+                        mealType = mealType,
+                        servingSize = "${item.quantity} ${item.unit}",
+                        calories = item.scaledCalories,
+                        protein = item.scaledProteinG,
+                        carbs = item.scaledCarbsG,
+                        fat = item.scaledFatG,
+                        isEstimated = true
+                    )
+                }
+                showFoodScanner = false
+            },
+            recognitionService = recognitionService
+        )
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -73,8 +105,64 @@ fun NutritionScreen(
                 title = "Nutrition",
                 subtitle = "Calories, macros & hydration",
                 onBack = onBack,
-                onHome = onHome
+                onHome = onHome,
+                actionIcon = Icons.Default.CameraAlt,
+                actionDescription = "Scan Meal",
+                onAction = { showFoodScanner = true }
             )
+        }
+
+        // Offline Indian Food Quick-Log
+        item {
+            var foodQuery by remember { mutableStateOf("") }
+            val matches = remember(foodQuery) {
+                if (foodQuery.isBlank()) emptyList() else PaceUpNutritionIntelligence.search(foodQuery).take(4)
+            }
+            PaceUpSurface {
+                Text("Offline Indian Food Search", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(6.dp))
+                androidx.compose.material3.OutlinedTextField(
+                    value = foodQuery,
+                    onValueChange = { foodQuery = it },
+                    placeholder = { Text("Search Idli, Dosa, Sambar, Dal, Chapati...") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                matches.forEach { food ->
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(food.name, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "${food.defaultServingSize} • ${food.caloriesPerServing} kcal • P ${food.proteinG}g • ${food.dataSource}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        androidx.compose.material3.TextButton(
+                            onClick = {
+                                viewModel.saveFoodEntry(
+                                    name = food.name,
+                                    mealType = "Lunch",
+                                    servingSize = food.defaultServingSize,
+                                    calories = food.caloriesPerServing,
+                                    protein = food.proteinG,
+                                    carbs = food.carbsG,
+                                    fat = food.fatG,
+                                    isEstimated = false
+                                )
+                                foodQuery = ""
+                            }
+                        ) {
+                            Text("+ Log")
+                        }
+                    }
+                }
+            }
         }
 
         // Hydration & Calorie Rings

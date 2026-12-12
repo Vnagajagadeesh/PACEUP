@@ -42,6 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jd.fitness.data.local.entity.CoachPersonalityState
+import com.jd.fitness.data.intelligence.PaceUpIntelligenceEngine
+import com.jd.fitness.data.intelligence.PaceUpUserContext
 import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.HolographicButton
 import com.jd.fitness.ui.components.HolographicStatBadge
@@ -92,6 +94,31 @@ fun CoachScreen(
                 actionDescription = "Refresh Insight",
                 onAction = { viewModel.refreshInsight() }
             )
+        }
+
+        item {
+            val (summary, recs) = PaceUpIntelligenceEngine.evaluate(
+                PaceUpUserContext(
+                    todaySteps = 0,
+                    stepGoal = 10000,
+                    caloriesConsumed = 0,
+                    calorieGoal = 2000,
+                    proteinG = 0f,
+                    waterMl = 0,
+                    completedHabits = 0,
+                    totalHabits = 0,
+                    workoutsLast7Days = 0
+                )
+            )
+            PaceUpSurface {
+                Text("Deterministic Coach Engine", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                recs.take(2).forEach { rec ->
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text("• ${rec.title}: ${rec.explanation}", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
         }
 
         // --- COACH STATUS & EVIDENCE SUMMARY ---

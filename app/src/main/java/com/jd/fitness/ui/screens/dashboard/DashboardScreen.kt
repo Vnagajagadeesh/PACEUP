@@ -40,6 +40,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.filled.Close
+import com.jd.fitness.data.intelligence.PaceUpIntelligenceEngine
+import com.jd.fitness.data.intelligence.PaceUpUserContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -75,6 +81,26 @@ fun DashboardScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val extra = LocalCadenceColors.current
+    var dismissedRecIds by remember { mutableStateOf(setOf<String>()) }
+
+    val intelligenceCtx = remember(state) {
+        PaceUpUserContext(
+            todaySteps = state.todaySteps,
+            stepGoal = state.preferences.stepGoal.coerceAtLeast(1),
+            caloriesConsumed = 0,
+            calorieGoal = 2000,
+            proteinG = 0f,
+            waterMl = 0,
+            completedHabits = state.habits.count { it.second },
+            totalHabits = state.habits.size,
+            workoutsLast7Days = 0,
+            recoveryScore = if (state.todayRecovery != null) 75 else null
+        )
+    }
+    val (intelSummary, intelRecs) = remember(intelligenceCtx) {
+        PaceUpIntelligenceEngine.evaluate(intelligenceCtx)
+    }
+    val visibleRecs = intelRecs.filterNot { it.id in dismissedRecIds }
 
     val greeting = when (LocalTime.now().hour) {
         in 5..11 -> "Good morning"
@@ -297,7 +323,61 @@ fun DashboardScreen(
             }
         }
 
-        // 6. Coach Insight (Real Data Only)
+        // 6. PACEUP Intelligence (Real Data Only, Dismissible)
+        if (visibleRecs.isNotEmpty()) {
+            val topRec = visibleRecs.first()
+            item {
+                PaceUpSurface {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Psychology,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = topRec.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        IconButton(
+                            onClick = { dismissedRecIds = dismissedRecIds + topRec.id },
+                            modifier = Modifier.size(28.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "Dismiss recommendation",
+                                tint = extra.textSubtle,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = topRec.explanation,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = extra.textMuted
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "${topRec.reasoning} • $intelSummary",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = extra.textSubtle
+                    )
+                }
+            }
+        }
+
+        // 7. Coach Insight (Real Data Only)
         state.coachInsight?.let { insight ->
             item {
                 PaceUpSurface(onClick = { onNavigate(Screen.Coach.route) }) {

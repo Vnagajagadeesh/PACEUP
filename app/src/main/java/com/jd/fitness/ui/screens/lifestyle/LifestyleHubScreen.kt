@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.jd.fitness.data.intelligence.PaceUpLifestyleIntelligence
+import com.jd.fitness.data.intelligence.PaceUpUserContext
 import com.jd.fitness.ui.components.PaceUpMetricTile
 import com.jd.fitness.ui.components.PaceUpSectionHeader
 import com.jd.fitness.ui.components.PaceUpSpacing
@@ -99,6 +101,30 @@ fun LifestyleHubScreen(
                         onClick = { onNavigate(Screen.Planner.route) },
                         modifier = Modifier.weight(1f)
                     )
+                }
+            }
+
+            item {
+                val recs = PaceUpLifestyleIntelligence.analyze(
+                    PaceUpUserContext(
+                        todaySteps = state.todaySteps,
+                        stepGoal = state.preferences.stepGoal.coerceAtLeast(1),
+                        caloriesConsumed = 0,
+                        calorieGoal = 2000,
+                        proteinG = 0f,
+                        waterMl = 0,
+                        completedHabits = completedHabits,
+                        totalHabits = totalHabits,
+                        workoutsLast7Days = 0
+                    )
+                )
+                if (recs.isNotEmpty()) {
+                    val top = recs.first()
+                    PaceUpSurface {
+                        Text(top.title, style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(top.explanation, style = MaterialTheme.typography.bodyMedium, color = extra.textMuted)
+                    }
                 }
             }
 

@@ -1,0 +1,191 @@
+package com.jd.fitness.data.intelligence
+
+import kotlin.math.roundToInt
+
+data class PaceUpUserContext(
+    val todaySteps: Int,
+    val stepGoal: Int,
+    val caloriesConsumed: Int,
+    val calorieGoal: Int,
+    val proteinG: Float,
+    val waterMl: Int,
+    val waterGoalMl: Int = 2500,
+    val completedHabits: Int,
+    val totalHabits: Int,
+    val workoutsLast7Days: Int,
+    val recoveryScore: Int? = null // 1..100 if recorded, null if unavailable
+)
+
+data class PaceUpRecommendation(
+    val id: String,
+    val pillar: String,
+    val title: String,
+    val explanation: String,
+    val reasoning: String,
+    val priority: Int = 1
+)
+
+data class OfflineFoodItem(
+    val id: String,
+    val name: String,
+    val category: String,
+    val defaultServingSize: String,
+    val caloriesPerServing: Int,
+    val proteinG: Float,
+    val carbsG: Float,
+    val fatG: Float,
+    val fiberG: Float,
+    val sugarG: Float,
+    val dataSource: String = "IFCT / NIN Reference",
+    val confidence: Float = 0.9f
+) {
+    fun scale(servings: Float): OfflineFoodItem {
+        val factor = servings.coerceAtLeast(0.1f)
+        return copy(
+            caloriesPerServing = (caloriesPerServing * factor).roundToInt(),
+            proteinG = proteinG * factor,
+            carbsG = carbsG * factor,
+            fatG = fatG * factor,
+            fiberG = fiberG * factor,
+            sugarG = sugarG * factor
+        )
+    }
+}
+
+object PaceUpContextEngine {
+    fun summarizeReadiness(ctx: PaceUpUserContext): String {
+        val stepPct = if (ctx.stepGoal > 0) (ctx.todaySteps * 100 / ctx.stepGoal) else 0
+        val habitPct = if (ctx.totalHabits > 0) (ctx.completedHabits * 100 / ctx.totalHabits) else 0
+        return "Steps $stepPct% • Habits $habitPct% • Workouts(7d): ${ctx.workoutsLast7Days}"
+    }
+}
+
+object PaceUpNutritionIntelligence {
+    val indianFoodDatabase: List<OfflineFoodItem> = listOf(
+        OfflineFoodItem("idli", "Idli", "South Indian", "2 pieces (120g)", 116, 4.0f, 24.0f, 0.4f, 1.4f, 0.5f),
+        OfflineFoodItem("masala_dosa", "Masala Dosa", "South Indian", "1 dosa (180g)", 350, 7.0f, 52.0f, 12.0f, 3.2f, 2.0f),
+        OfflineFoodItem("plain_dosa", "Plain Dosa", "South Indian", "1 dosa (120g)", 168, 3.8f, 29.0f, 3.7f, 1.5f, 0.8f),
+        OfflineFoodItem("vada", "Medu Vada", "South Indian", "1 piece (60g)", 145, 3.5f, 15.0f, 8.0f, 1.8f, 0.5f),
+        OfflineFoodItem("uttapam", "Onion Uttapam", "South Indian", "1 piece (150g)", 240, 6.0f, 40.0f, 5.5f, 2.5f, 2.2f),
+        OfflineFoodItem("upma", "Rava Upma", "South Indian", "1 bowl (180g)", 210, 5.0f, 34.0f, 6.0f, 2.2f, 1.0f),
+        OfflineFoodItem("pongal", "Ven Pongal", "South Indian", "1 bowl (200g)", 290, 7.5f, 42.0f, 10.0f, 2.0f, 0.8f),
+        OfflineFoodItem("sambar", "Sambar", "South Indian", "1 bowl (150ml)", 130, 5.5f, 18.0f, 3.5f, 4.0f, 2.5f),
+        OfflineFoodItem("rasam", "Rasam", "South Indian", "1 bowl (150ml)", 45, 1.2f, 7.0f, 1.2f, 1.0f, 1.0f),
+        OfflineFoodItem("curd_rice", "Curd Rice", "South Indian", "1 bowl (200g)", 240, 6.5f, 38.0f, 6.5f, 0.8f, 3.5f),
+        OfflineFoodItem("lemon_rice", "Lemon Rice", "South Indian", "1 bowl (200g)", 280, 4.5f, 48.0f, 7.5f, 1.5f, 0.6f),
+        OfflineFoodItem("chapati", "Whole Wheat Chapati", "North Indian", "1 roti (40g)", 104, 3.1f, 20.0f, 1.2f, 2.7f, 0.4f),
+        OfflineFoodItem("dal", "Dal Tadka", "North Indian", "1 bowl (150g)", 180, 8.5f, 24.0f, 5.5f, 4.5f, 1.2f),
+        OfflineFoodItem("biryani", "Chicken Biryani", "Main", "1 plate (300g)", 490, 24.0f, 58.0f, 17.0f, 2.5f, 2.0f),
+        OfflineFoodItem("paneer", "Paneer Bhurji", "Main", "1 bowl (150g)", 310, 16.0f, 6.0f, 24.0f, 1.2f, 2.0f),
+        OfflineFoodItem("egg", "Boiled Egg", "Protein", "1 large (50g)", 78, 6.3f, 0.6f, 5.3f, 0.0f, 0.2f),
+        OfflineFoodItem("banana", "Banana", "Fruit", "1 medium (118g)", 105, 1.3f, 27.0f, 0.4f, 3.1f, 14.0f)
+    )
+
+    fun search(query: String): List<OfflineFoodItem> {
+        val q = query.trim().lowercase()
+        if (q.isEmpty()) return indianFoodDatabase
+        return indianFoodDatabase.filter {
+            it.name.lowercase().contains(q) || it.category.lowercase().contains(q)
+        }
+    }
+
+    fun analyzeDay(ctx: PaceUpUserContext): PaceUpRecommendation? {
+        if (ctx.caloriesConsumed <= 0) return null
+        val remaining = ctx.calorieGoal - ctx.caloriesConsumed
+        return if (remaining > 400 && ctx.proteinG < 50f) {
+            PaceUpRecommendation(
+                id = "nut_protein_gap",
+                pillar = "Nutrition",
+                title = "Protein-focused meal opportunity",
+                explanation = "You have $remaining kcal remaining and ${ctx.proteinG.roundToInt()}g protein logged today.",
+                reasoning = "Based on your ${ctx.calorieGoal} kcal goal and today's confirmed diary entries."
+            )
+        } else {
+            null
+        }
+    }
+}
+
+object PaceUpTrainingIntelligence {
+    fun recommend(ctx: PaceUpUserContext): PaceUpRecommendation {
+        val rec = ctx.recoveryScore
+        return when {
+            rec != null && rec < 45 -> PaceUpRecommendation(
+                id = "train_active_recovery",
+                pillar = "Train",
+                title = "Prioritize active recovery today",
+                explanation = "Your recorded readiness is $rec/100. Consider light mobility or walking.",
+                reasoning = "Informed by your latest recovery check-in."
+            )
+            ctx.workoutsLast7Days == 0 -> PaceUpRecommendation(
+                id = "train_start_session",
+                pillar = "Train",
+                title = "Start a 20-minute foundational session",
+                explanation = "No workouts logged in the last 7 days. A short session builds momentum.",
+                reasoning = "Based on your 7-day workout history."
+            )
+            else -> PaceUpRecommendation(
+                id = "train_progressive",
+                pillar = "Train",
+                title = "Maintain training cadence",
+                explanation = "${ctx.workoutsLast7Days} workouts logged this week. Keep progressive overload steady.",
+                reasoning = "Based on your 7-day workout history."
+            )
+        }
+    }
+}
+
+object PaceUpRecoveryIntelligence {
+    fun assess(ctx: PaceUpUserContext): String {
+        return ctx.recoveryScore?.let { "Readiness score: $it/100" } ?: "No recovery check-in logged today"
+    }
+}
+
+object PaceUpLifestyleIntelligence {
+    fun analyze(ctx: PaceUpUserContext): List<PaceUpRecommendation> {
+        val list = mutableListOf<PaceUpRecommendation>()
+        if (ctx.waterMl < ctx.waterGoalMl / 2) {
+            list.add(
+                PaceUpRecommendation(
+                    id = "life_hydration",
+                    pillar = "Nutrition",
+                    title = "Hydration check-in",
+                    explanation = "${ctx.waterMl} ml logged of ${ctx.waterGoalMl} ml target.",
+                    reasoning = "Based on today's water logs."
+                )
+            )
+        }
+        if (ctx.totalHabits > 0 && ctx.completedHabits < ctx.totalHabits) {
+            list.add(
+                PaceUpRecommendation(
+                    id = "life_habits",
+                    pillar = "Lifestyle",
+                    title = "${ctx.totalHabits - ctx.completedHabits} habits remaining today",
+                    explanation = "${ctx.completedHabits} of ${ctx.totalHabits} daily habits completed.",
+                    reasoning = "Based on today's habit completion."
+                )
+            )
+        }
+        return list
+    }
+}
+
+object PaceUpInsightsEngine {
+    fun generateSummary(ctx: PaceUpUserContext): String = PaceUpContextEngine.summarizeReadiness(ctx)
+}
+
+object PaceUpRecommendationEngine {
+    fun buildRecommendations(ctx: PaceUpUserContext): List<PaceUpRecommendation> {
+        val recs = mutableListOf<PaceUpRecommendation>()
+        recs.add(PaceUpTrainingIntelligence.recommend(ctx))
+        PaceUpNutritionIntelligence.analyzeDay(ctx)?.let { recs.add(it) }
+        recs.addAll(PaceUpLifestyleIntelligence.analyze(ctx))
+        return recs.sortedBy { it.priority }
+    }
+}
+
+object PaceUpIntelligenceEngine {
+    fun evaluate(ctx: PaceUpUserContext): Pair<String, List<PaceUpRecommendation>> {
+        return PaceUpInsightsEngine.generateSummary(ctx) to PaceUpRecommendationEngine.buildRecommendations(ctx)
+    }
+}

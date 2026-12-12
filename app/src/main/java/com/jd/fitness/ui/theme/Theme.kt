@@ -144,10 +144,11 @@ fun FitnessTheme(
     val systemDark = isSystemInDarkTheme()
     val isDark = when (themeMode) {
         ThemeMode.SYSTEM -> systemDark
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK, ThemeMode.AMOLED -> true
+        ThemeMode.LIGHT, ThemeMode.LIGHT_MODERN, ThemeMode.MINIMALISTIC, ThemeMode.NATURE_WELLNESS -> false
+        ThemeMode.DARK, ThemeMode.DARK_PREMIUM, ThemeMode.AMOLED, ThemeMode.AMOLED_BLACK,
+        ThemeMode.VIBRANT_FITNESS, ThemeMode.ELEGANT_PREMIUM -> true
     }
-    val isAmoled = themeMode == ThemeMode.AMOLED
+    val isAmoled = themeMode == ThemeMode.AMOLED || themeMode == ThemeMode.AMOLED_BLACK
 
     val context = LocalContext.current
     val dynamicScheme = if (accentColor == AccentColor.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -156,12 +157,82 @@ fun FitnessTheme(
         null
     }
 
-    val colorScheme = buildColorScheme(
-        isDark = isDark,
-        isAmoled = isAmoled,
-        accentColor = accentColor,
-        dynamicScheme = dynamicScheme
-    )
+    val colorScheme = if (dynamicScheme != null) {
+        buildColorScheme(isDark = isDark, isAmoled = isAmoled, accentColor = accentColor, dynamicScheme = dynamicScheme)
+    } else {
+        when (themeMode) {
+            ThemeMode.MINIMALISTIC -> lightColorScheme(
+                primary = Color(0xFF111827),
+                secondary = Color(0xFF4B5563),
+                tertiary = StatusSuccess,
+                background = Color(0xFFFAFAFA),
+                surface = Color(0xFFFFFFFF),
+                surfaceVariant = Color(0xFFF3F4F6),
+                onPrimary = Color.White,
+                onSecondary = Color.White,
+                onBackground = Color(0xFF111827),
+                onSurface = Color(0xFF111827),
+                onSurfaceVariant = Color(0xFF6B7280),
+                outline = Color(0xFFE5E7EB),
+                error = StatusError,
+                onError = Color.White
+            )
+            ThemeMode.NATURE_WELLNESS -> lightColorScheme(
+                primary = Color(0xFF15803D),
+                secondary = Color(0xFF0D9488),
+                tertiary = Color(0xFF65A30D),
+                background = Color(0xFFF4F7F4),
+                surface = Color(0xFFFFFFFF),
+                surfaceVariant = Color(0xFFE8F0E8),
+                onPrimary = Color.White,
+                onSecondary = Color.White,
+                onBackground = Color(0xFF142419),
+                onSurface = Color(0xFF142419),
+                onSurfaceVariant = Color(0xFF4B6352),
+                outline = Color(0xFFD4E2D4),
+                error = StatusError,
+                onError = Color.White
+            )
+            ThemeMode.VIBRANT_FITNESS -> darkColorScheme(
+                primary = Color(0xFFF43F5E),
+                secondary = Color(0xFFFB923C),
+                tertiary = StatusSuccess,
+                background = Color(0xFF0F1117),
+                surface = Color(0xFF181C26),
+                surfaceVariant = Color(0xFF232836),
+                onPrimary = Color.White,
+                onSecondary = Color.Black,
+                onBackground = Color(0xFFF8FAFC),
+                onSurface = Color(0xFFF8FAFC),
+                onSurfaceVariant = Color(0xFF9CA3AF),
+                outline = Color(0xFF2E3446),
+                error = StatusError,
+                onError = Color.White
+            )
+            ThemeMode.ELEGANT_PREMIUM -> darkColorScheme(
+                primary = Color(0xFFD4AF37),
+                secondary = Color(0xFFA78BFA),
+                tertiary = StatusSuccess,
+                background = Color(0xFF0C0A14),
+                surface = Color(0xFF161224),
+                surfaceVariant = Color(0xFF211C35),
+                onPrimary = Color(0xFF0C0A14),
+                onSecondary = Color.White,
+                onBackground = Color(0xFFF5F3FF),
+                onSurface = Color(0xFFF5F3FF),
+                onSurfaceVariant = Color(0xFFA79EC2),
+                outline = Color(0xFF2E2747),
+                error = StatusError,
+                onError = Color.White
+            )
+            else -> buildColorScheme(
+                isDark = isDark,
+                isAmoled = isAmoled,
+                accentColor = accentColor,
+                dynamicScheme = null
+            )
+        }
+    }
 
     val extraColors = CadenceExtraColors(
         isDark = isDark,

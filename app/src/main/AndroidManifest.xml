@@ -80,6 +80,38 @@
                 android:resource="@xml/cadence_widget_info" />
         </receiver>
 
+        <receiver android:name=".ui.widget.DailyStepsWidgetProvider" android:exported="true" android:label="PACEUP • Daily Steps">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/cadence_widget_info" />
+        </receiver>
+        <receiver android:name=".ui.widget.DailyCaloriesWidgetProvider" android:exported="true" android:label="PACEUP • Daily Calories">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/cadence_widget_info" />
+        </receiver>
+        <receiver android:name=".ui.widget.CaloriesRemainingWidgetProvider" android:exported="true" android:label="PACEUP • Calories Remaining">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/cadence_widget_info" />
+        </receiver>
+        <receiver android:name=".ui.widget.HydrationWidgetProvider" android:exported="true" android:label="PACEUP • Hydration">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.jd.fitness.ACTION_WIDGET_ADD_WATER" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/cadence_widget_info" />
+        </receiver>
+        <receiver android:name=".ui.widget.DailyFitnessWidgetProvider" android:exported="true" android:label="PACEUP • Daily Fitness">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/cadence_widget_info" />
+        </receiver>
+        <receiver android:name=".ui.widget.CombinedHealthWidgetProvider" android:exported="true" android:label="PACEUP • Health Dashboard">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/cadence_widget_info" />
+        </receiver>
+        <receiver android:name=".ui.widget.WeeklyProgressWidgetProvider" android:exported="true" android:label="PACEUP • Weekly Progress">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/cadence_widget_info" />
+        </receiver>
+
     </application>
 
     <!-- Query Health Connect package on Android 11+ -->

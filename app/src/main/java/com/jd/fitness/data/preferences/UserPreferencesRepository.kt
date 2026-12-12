@@ -13,11 +13,19 @@ import com.jd.fitness.data.security.KeystoreHelper
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-enum class ThemeMode(val label: String) {
+enum class ThemeMode(val label: String, val isSelectable: Boolean = true) {
+    MINIMALISTIC("Minimalistic"),
+    DARK_PREMIUM("Dark Premium"),
+    LIGHT_MODERN("Light Modern"),
+    AMOLED_BLACK("AMOLED Black"),
+    NATURE_WELLNESS("Nature & Wellness"),
+    VIBRANT_FITNESS("Vibrant Fitness"),
+    ELEGANT_PREMIUM("Elegant Premium"),
     SYSTEM("System Default"),
-    LIGHT("Light"),
-    DARK("Dark"),
-    AMOLED("AMOLED Black")
+    // Backward-compatible legacy aliases
+    LIGHT("Light Modern", isSelectable = false),
+    DARK("Dark Premium", isSelectable = false),
+    AMOLED("AMOLED Black", isSelectable = false)
 }
 
 enum class AccentColor(val label: String) {
