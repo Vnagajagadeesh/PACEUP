@@ -48,6 +48,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jd.fitness.data.intelligence.PaceUpCoachEngine
+import com.jd.fitness.data.intelligence.PaceUpExperienceLevel
 import com.jd.fitness.data.intelligence.PaceUpTrainingIntelligence
 import com.jd.fitness.data.intelligence.PaceUpUserContext
 import com.jd.fitness.data.local.entity.ExerciseEntity
@@ -71,6 +73,7 @@ fun WorkoutScreen(
     var showAddRoutineDialog by remember { mutableStateOf(false) }
     var selectedExerciseForSet by remember { mutableStateOf<ExerciseEntity?>(null) }
     var sessionNotes by remember { mutableStateOf("") }
+    var selectedLevel by remember { mutableStateOf(PaceUpExperienceLevel.BEGINNER) }
 
     val unitLabel = state.unitSystem.weightUnit
 
@@ -149,6 +152,22 @@ fun WorkoutScreen(
                             text = "${trainRec.explanation} (${trainRec.reasoning})",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PaceUpExperienceLevel.entries.forEach { level ->
+                                FilterChip(
+                                    selected = selectedLevel == level,
+                                    onClick = { selectedLevel = level },
+                                    label = { Text(level.name.lowercase().replaceFirstChar { it.uppercase() }) }
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = PaceUpCoachEngine.buildWeeklyTrainingPlan(selectedLevel, state.sessions.size, null),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
