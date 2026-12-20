@@ -398,7 +398,8 @@ data class PaceUpEcosystemSnapshot(
     val actionPlan: PaceUpDailyActionPlan,
     val weeklyTrainingPlan: String,
     val habitConsistencyPct: Int,
-    val hasRecordedActivity: Boolean
+    val hasRecordedActivity: Boolean,
+    val formattedTopPriority: String = dailySummary.topPriority
 )
 
 object PaceUpIntelligenceEngine {
@@ -409,19 +410,27 @@ object PaceUpIntelligenceEngine {
     fun buildEcosystemSnapshot(
         ctx: PaceUpUserContext,
         level: PaceUpExperienceLevel = PaceUpExperienceLevel.BEGINNER,
-        recoveryScore: Int? = null
+        recoveryScore: Int? = null,
+        coachingStyle: PaceUpCoachingStyle = PaceUpCoachingStyle.BALANCED,
+        primaryGoal: String = ""
     ): PaceUpEcosystemSnapshot {
         val dailySummary = PaceUpInsightsEngine.buildUnifiedDailySummary(ctx)
         val actionPlan = PaceUpCoachEngine.buildDailyActionPlan(ctx)
         val weeklyPlan = PaceUpCoachEngine.buildWeeklyTrainingPlan(level, ctx.workoutsLast7Days, recoveryScore)
         val habitPct = PaceUpLifestyleIntelligence.computeHabitConsistencyPct(ctx.completedHabits, ctx.totalHabits)
         val hasActivity = ctx.todaySteps > 0 || ctx.caloriesConsumed > 0 || ctx.workoutsLast7Days > 0 || ctx.completedHabits > 0
+        val formattedPriority = PaceUpCoachEngine.formatGuidance(
+            baseSummary = dailySummary.topPriority,
+            style = coachingStyle,
+            primaryGoal = primaryGoal
+        )
         return PaceUpEcosystemSnapshot(
             dailySummary = dailySummary,
             actionPlan = actionPlan,
             weeklyTrainingPlan = weeklyPlan,
             habitConsistencyPct = habitPct,
-            hasRecordedActivity = hasActivity
+            hasRecordedActivity = hasActivity,
+            formattedTopPriority = formattedPriority
         )
     }
 }

@@ -399,15 +399,8 @@ fun DashboardScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
-                val coachingStyle = PaceUpCoachingStyle.entries.find {
-                    it.name.equals(state.preferences.coachingStyle, ignoreCase = true)
-                } ?: PaceUpCoachingStyle.BALANCED
                 Text(
-                    text = PaceUpCoachEngine.formatGuidance(
-                        baseSummary = ecosystemSnapshot.dailySummary.topPriority,
-                        style = coachingStyle,
-                        primaryGoal = state.preferences.primaryGoal
-                    ),
+                    text = ecosystemSnapshot.formattedTopPriority,
                     style = MaterialTheme.typography.bodyMedium,
                     color = extra.textMuted
                 )

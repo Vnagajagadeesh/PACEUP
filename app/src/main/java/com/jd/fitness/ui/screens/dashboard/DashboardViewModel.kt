@@ -3,6 +3,7 @@ package com.jd.fitness.ui.screens.dashboard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jd.fitness.data.health.HealthConnectManager
+import com.jd.fitness.data.intelligence.PaceUpCoachingStyle
 import com.jd.fitness.data.intelligence.PaceUpEcosystemSnapshot
 import com.jd.fitness.data.intelligence.PaceUpExperienceLevel
 import com.jd.fitness.data.intelligence.PaceUpIntelligenceEngine
@@ -63,10 +64,14 @@ data class DashboardUiState(
         )
         val level = PaceUpExperienceLevel.entries.find { it.name.equals(preferences.experienceLevel, ignoreCase = true) }
             ?: PaceUpExperienceLevel.BEGINNER
+        val style = PaceUpCoachingStyle.entries.find { it.name.equals(preferences.coachingStyle, ignoreCase = true) }
+            ?: PaceUpCoachingStyle.BALANCED
         return PaceUpIntelligenceEngine.buildEcosystemSnapshot(
             ctx = ctx,
             level = level,
-            recoveryScore = todayRecovery?.let { (it.sleepHours * 12f).toInt().coerceIn(0, 100) }
+            recoveryScore = todayRecovery?.let { (it.sleepHours * 12f).toInt().coerceIn(0, 100) },
+            coachingStyle = style,
+            primaryGoal = preferences.primaryGoal
         )
     }
 }
