@@ -415,7 +415,7 @@ object PaceUpIntelligenceEngine {
         primaryGoal: String = ""
     ): PaceUpEcosystemSnapshot {
         val dailySummary = PaceUpInsightsEngine.buildUnifiedDailySummary(ctx)
-        val actionPlan = PaceUpCoachEngine.buildDailyActionPlan(ctx)
+        val actionPlan = PaceUpCoachEngine.buildPersonalizedActionPlan(ctx, coachingStyle, primaryGoal)
         val weeklyPlan = PaceUpCoachEngine.buildWeeklyTrainingPlan(level, ctx.workoutsLast7Days, recoveryScore)
         val habitPct = PaceUpLifestyleIntelligence.computeHabitConsistencyPct(ctx.completedHabits, ctx.totalHabits)
         val hasActivity = ctx.todaySteps > 0 || ctx.caloriesConsumed > 0 || ctx.workoutsLast7Days > 0 || ctx.completedHabits > 0
@@ -464,6 +464,17 @@ object PaceUpCoachEngine {
             PaceUpCoachingStyle.ENCOURAGING -> "${goalPrefix}Keep going — $baseSummary"
             PaceUpCoachingStyle.DIRECT -> "${goalPrefix}Focus: $baseSummary"
         }
+    }
+
+    fun buildPersonalizedActionPlan(
+        ctx: PaceUpUserContext,
+        style: PaceUpCoachingStyle = PaceUpCoachingStyle.BALANCED,
+        primaryGoal: String = ""
+    ): PaceUpDailyActionPlan {
+        val base = buildDailyActionPlan(ctx)
+        return base.copy(
+            coachSummary = formatGuidance(base.coachSummary, style, primaryGoal)
+        )
     }
 
     fun buildDailyActionPlan(ctx: PaceUpUserContext): PaceUpDailyActionPlan {

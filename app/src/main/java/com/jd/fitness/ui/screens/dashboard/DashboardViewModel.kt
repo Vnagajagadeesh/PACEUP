@@ -57,7 +57,7 @@ data class DashboardUiState(
             calorieGoal = 2000,
             proteinG = 0f,
             waterMl = 0,
-            waterGoalMl = 2500,
+            waterGoalMl = preferences.hydrationGoalMl,
             workoutsLast7Days = if (todayRecovery?.workoutDone == true) 1 else 0,
             completedHabits = completedHabits,
             totalHabits = totalHabits
