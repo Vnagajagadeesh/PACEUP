@@ -512,3 +512,48 @@ object PaceUpCoachEngine {
         }
     }
 }
+
+
+enum class PaceUpCompanionMood(val label: String) {
+    WELCOMING("Welcoming"),
+    RESTING("Resting"),
+    ENCOURAGING("Encouraging"),
+    CELEBRATING("Celebrating"),
+    TRAINING("Training"),
+    EXPLORING("Exploring"),
+    RECOVERING("Recovering")
+}
+
+data class PaceUpAdventureProgress(
+    val xp: Int,
+    val level: Int,
+    val nextLevelXp: Int,
+    val mood: PaceUpCompanionMood,
+    val worldTitle: String
+)
+
+object PaceUpAdventureEngine {
+    fun computeProgress(snapshot: PaceUpEcosystemSnapshot): PaceUpAdventureProgress {
+        val xp = (snapshot.dailySummary.momentumScore * 2 + snapshot.habitConsistencyPct).coerceAtLeast(0)
+        val level = 1 + (xp / 100)
+        val nextLevelXp = level * 100
+        val mood = when {
+            !snapshot.hasRecordedActivity -> PaceUpCompanionMood.WELCOMING
+            snapshot.dailySummary.momentumScore >= 80 -> PaceUpCompanionMood.CELEBRATING
+            snapshot.dailySummary.momentumScore >= 40 -> PaceUpCompanionMood.TRAINING
+            else -> PaceUpCompanionMood.ENCOURAGING
+        }
+        val worldTitle = when (level) {
+            1 -> "Sunlit Meadow"
+            2 -> "Whispering Woods"
+            else -> "Skyline Summit"
+        }
+        return PaceUpAdventureProgress(
+            xp = xp,
+            level = level,
+            nextLevelXp = nextLevelXp,
+            mood = mood,
+            worldTitle = worldTitle
+        )
+    }
+}

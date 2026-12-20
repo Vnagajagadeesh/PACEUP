@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.filled.Close
 import com.jd.fitness.data.intelligence.PaceUpCoachEngine
 import com.jd.fitness.data.intelligence.PaceUpCoachingStyle
+import com.jd.fitness.data.intelligence.PaceUpAdventureEngine
 import com.jd.fitness.data.intelligence.PaceUpInsightsEngine
 import com.jd.fitness.data.intelligence.PaceUpIntelligenceEngine
 import com.jd.fitness.data.intelligence.PaceUpUserContext
@@ -384,8 +385,11 @@ fun DashboardScreen(
             }
         }
 
-        // 6b. Interactive Daily Action Center (7.2.0 / 8.1.0 Mascot)
+        // 6b. Interactive Daily Action Center (7.2.0 / 8.1.0 Mascot / 11.0.0 Adventure)
         item {
+            val adventure = remember(ecosystemSnapshot) {
+                PaceUpAdventureEngine.computeProgress(ecosystemSnapshot)
+            }
             val auraAlpha by animateFloatAsState(
                 targetValue = if (ecosystemSnapshot.hasRecordedActivity) 0.25f else 0.10f,
                 label = "mascot_aura"
@@ -407,11 +411,18 @@ fun DashboardScreen(
                             drawCircle(color = Color.White, radius = 3.dp.toPx(), center = Offset(size.width * 0.42f, size.height * 0.45f))
                             drawCircle(color = Color.White, radius = 3.dp.toPx(), center = Offset(size.width * 0.58f, size.height * 0.45f))
                         }
-                        Text(
-                            text = "Daily Action Center",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        Column {
+                            Text(
+                                text = "${adventure.worldTitle} • Lv ${adventure.level}",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "${adventure.xp}/${adventure.nextLevelXp} XP • ${adventure.mood.label}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = extra.textSubtle
+                            )
+                        }
                     }
                     PaceUpStatusBadge(
                         text = "Momentum ${ecosystemSnapshot.dailySummary.momentumScore}/100",
