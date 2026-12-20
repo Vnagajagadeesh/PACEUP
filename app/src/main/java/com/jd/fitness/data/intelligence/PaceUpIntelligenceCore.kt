@@ -60,6 +60,14 @@ object PaceUpContextEngine {
     }
 }
 
+data class PaceUpMealSuggestion(
+    val mealType: String,
+    val title: String,
+    val calories: Int,
+    val proteinG: Float,
+    val reason: String
+)
+
 object PaceUpNutritionIntelligence {
     val indianFoodDatabase: List<OfflineFoodItem> = listOf(
         OfflineFoodItem("idli", "Idli", "South Indian", "2 pieces (120g)", 116, 4.0f, 24.0f, 0.4f, 1.4f, 0.5f),
@@ -91,6 +99,27 @@ object PaceUpNutritionIntelligence {
         return indianFoodDatabase.filter {
             it.name.lowercase().contains(q) || it.category.lowercase().contains(q)
         }
+    }
+
+    fun suggestMeals(
+        remainingCalories: Int,
+        proteinGapG: Float,
+        vegetarianOnly: Boolean = false
+    ): List<PaceUpMealSuggestion> {
+        if (remainingCalories <= 100) return emptyList()
+        val suggestions = mutableListOf(
+            PaceUpMealSuggestion("Breakfast", "Idli + Sambar (2 pcs + 1 bowl)", 246, 9.5f, "Light, balanced South Indian breakfast"),
+            PaceUpMealSuggestion("Lunch", "Rajma Chawal + Chaas", 425, 15.0f, "High-fiber vegetarian protein & hydration"),
+            PaceUpMealSuggestion("Dinner", "Paneer Bhurji + 2 Chapatis", 518, 22.2f, "Protein-rich dinner option"),
+            PaceUpMealSuggestion("Snack", "Kanda Poha or Banana", 250, 4.5f, "Quick energy snack")
+        )
+        if (!vegetarianOnly && proteinGapG >= 15f) {
+            suggestions.add(
+                0,
+                PaceUpMealSuggestion("High-Protein", "2 Boiled Eggs + 2 Chapatis", 364, 18.8f, "Directly closes your ${proteinGapG.roundToInt()}g protein gap")
+            )
+        }
+        return suggestions.filter { it.calories <= remainingCalories + 150 }.take(3)
     }
 
     fun analyzeDay(ctx: PaceUpUserContext): PaceUpRecommendation? {

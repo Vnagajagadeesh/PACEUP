@@ -112,6 +112,35 @@ fun NutritionScreen(
             )
         }
 
+        // Smart Meal Suggestions
+        item {
+            var vegOnly by remember { mutableStateOf(false) }
+            val remainingCal = (2000 - state.summary.totalCalories).coerceAtLeast(0)
+            val proteinGap = (100f - state.summary.totalProteinGrams).coerceAtLeast(0f)
+            val mealSuggestions = remember(remainingCal, proteinGap, vegOnly) {
+                PaceUpNutritionIntelligence.suggestMeals(remainingCal, proteinGap, vegOnly)
+            }
+            if (mealSuggestions.isNotEmpty()) {
+                PaceUpSurface {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Smart Meal Suggestions", style = MaterialTheme.typography.titleMedium)
+                        androidx.compose.material3.TextButton(onClick = { vegOnly = !vegOnly }) {
+                            Text(if (vegOnly) "Veg Only: ON" else "All Meals")
+                        }
+                    }
+                    mealSuggestions.forEach { meal ->
+                        Spacer(Modifier.height(6.dp))
+                        Text("${meal.mealType}: ${meal.title} (${meal.calories} kcal • ${meal.proteinG}g P)", style = MaterialTheme.typography.bodyMedium)
+                        Text(meal.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+
         // Offline Indian Food Quick-Log
         item {
             var foodQuery by remember { mutableStateOf("") }
