@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jd.fitness.data.health.HealthConnectManager
 import com.jd.fitness.data.intelligence.PaceUpEcosystemSnapshot
+import com.jd.fitness.data.intelligence.PaceUpExperienceLevel
 import com.jd.fitness.data.intelligence.PaceUpIntelligenceEngine
 import com.jd.fitness.data.intelligence.PaceUpUserContext
 import com.jd.fitness.data.local.entity.CoachInsightEntity
@@ -60,8 +61,11 @@ data class DashboardUiState(
             completedHabits = completedHabits,
             totalHabits = totalHabits
         )
+        val level = PaceUpExperienceLevel.entries.find { it.name == preferences.experienceLevel }
+            ?: PaceUpExperienceLevel.BEGINNER
         return PaceUpIntelligenceEngine.buildEcosystemSnapshot(
             ctx = ctx,
+            level = level,
             recoveryScore = todayRecovery?.let { (it.sleepHours * 12f).toInt().coerceIn(0, 100) }
         )
     }
