@@ -610,3 +610,16 @@ fun PaceUpErrorState(
         }
     }
 }
+
+
+enum class PaceUpThemePalette(val displayName: String, val primaryHex: Long, val surfaceHex: Long) {
+    LIGHT("Light", 0xFF2563EB, 0xFFF8FAFC),
+    DARK("Dark", 0xFF60A5FA, 0xFF0F172A),
+    AMOLED("AMOLED", 0xFF38BDF8, 0xFF000000),
+    OCEAN("Ocean", 0xFF0284C7, 0xFFF0F9FF),
+    FOREST("Forest", 0xFF16A34A, 0xFFF0FDF4),
+    SUNSET("Sunset", 0xFFEA580C, 0xFFFFF7ED),
+    LAVENDER("Lavender", 0xFF7C3AED, 0xFFF5F3FF),
+    WARM_PASTEL("Warm Pastel", 0xFFD97706, 0xFFFFFBEB),
+    PLAYFUL("Playful", 0xFFEC4899, 0xFFFDF2F8)
+}
