@@ -247,6 +247,23 @@ object PaceUpLifestyleIntelligence {
             statusLabel = status
         )
     }
+
+    fun evaluateGoalByCategory(
+        category: String,
+        ctx: PaceUpUserContext,
+        targetValue: Int,
+        isPaused: Boolean = false
+    ): PaceUpGoalProgress {
+        val current = when (category.trim().lowercase()) {
+            "steps", "activity" -> ctx.todaySteps
+            "hydration", "water" -> ctx.waterMl
+            "training", "workouts" -> ctx.workoutsLast7Days
+            "nutrition", "calories" -> ctx.caloriesConsumed
+            "habits" -> ctx.completedHabits
+            else -> 0
+        }
+        return evaluateGoalProgress(current, targetValue, isPaused)
+    }
     fun computeHabitConsistencyPct(completed: Int, total: Int): Int {
         if (total <= 0) return 0
         return ((completed.coerceAtLeast(0).toFloat() / total.toFloat()) * 100f).roundToInt().coerceIn(0, 100)
