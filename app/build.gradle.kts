@@ -13,8 +13,8 @@ android {
         applicationId = "com.jd.fitness"
         minSdk = 26
         targetSdk = 34
-        versionCode = 23
-        versionName = "6.4.0"
+        versionCode = 24
+        versionName = "6.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

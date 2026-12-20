@@ -202,7 +202,45 @@ object PaceUpRecoveryIntelligence {
     }
 }
 
+data class PaceUpSmartGoalSuggestion(
+    val category: String,
+    val title: String,
+    val targetValue: Int,
+    val unit: String,
+    val reason: String
+)
+
 object PaceUpLifestyleIntelligence {
+    fun computeHabitConsistencyPct(completed: Int, total: Int): Int {
+        if (total <= 0) return 0
+        return ((completed.coerceAtLeast(0).toFloat() / total.toFloat()) * 100f).roundToInt().coerceIn(0, 100)
+    }
+
+    fun suggestNextGoal(ctx: PaceUpUserContext, level: PaceUpExperienceLevel = PaceUpExperienceLevel.BEGINNER): PaceUpSmartGoalSuggestion {
+        return when {
+            ctx.todaySteps < 5000 -> PaceUpSmartGoalSuggestion(
+                category = "Activity",
+                title = "Daily Step Foundation",
+                targetValue = if (level == PaceUpExperienceLevel.BEGINNER) 6000 else 8000,
+                unit = "steps/day",
+                reason = "Gradual step increase from your current ${ctx.todaySteps} steps."
+            )
+            ctx.waterMl < ctx.waterGoalMl -> PaceUpSmartGoalSuggestion(
+                category = "Hydration",
+                title = "Steady Hydration Target",
+                targetValue = ctx.waterGoalMl,
+                unit = "ml/day",
+                reason = "Supports recovery and daily energy."
+            )
+            else -> PaceUpSmartGoalSuggestion(
+                category = "Training",
+                title = "Weekly Workout Consistency",
+                targetValue = level.targetSessionsPerWeek,
+                unit = "sessions/week",
+                reason = "Aligned with your ${level.name.lowercase()} experience level."
+            )
+        }
+    }
     fun analyze(ctx: PaceUpUserContext): List<PaceUpRecommendation> {
         val list = mutableListOf<PaceUpRecommendation>()
         if (ctx.waterMl < ctx.waterGoalMl / 2) {
