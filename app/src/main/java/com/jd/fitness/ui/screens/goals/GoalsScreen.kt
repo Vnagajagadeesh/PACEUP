@@ -39,6 +39,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jd.fitness.data.intelligence.PaceUpExperienceLevel
+import com.jd.fitness.data.intelligence.PaceUpLifestyleIntelligence
+import com.jd.fitness.data.intelligence.PaceUpUserContext
 import com.jd.fitness.ui.components.PaceUpSurface
 import com.jd.fitness.ui.components.PaceUpProgressRing
 import com.jd.fitness.ui.components.HolographicButton
@@ -70,6 +73,18 @@ fun GoalsScreen(
                 onBack = onBack,
                 onHome = onHome
             )
+        }
+
+        item {
+            val suggestion = PaceUpLifestyleIntelligence.suggestNextGoal(
+                PaceUpUserContext(0, 10000, 0, 2000, 0f, 0, 2500, 0, 0, 0),
+                PaceUpExperienceLevel.BEGINNER
+            )
+            PaceUpSurface {
+                Text("Suggested Goal: ${suggestion.title}", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("${suggestion.targetValue} ${suggestion.unit} • ${suggestion.reason}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
 
         item {

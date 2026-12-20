@@ -84,12 +84,13 @@ fun LifestyleHubScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(PaceUpSpacing.md)
                 ) {
+                    val consistencyPct = PaceUpLifestyleIntelligence.computeHabitConsistencyPct(completedHabits, totalHabits)
                     PaceUpMetricTile(
                         label = "Habits Today",
                         value = "$completedHabits/$totalHabits",
                         icon = Icons.Default.CheckCircleOutline,
                         accentColor = MaterialTheme.colorScheme.primary,
-                        subtitle = if (totalHabits > 0) "${(completedHabits * 100 / totalHabits)}% done" else "Add habits",
+                        subtitle = if (totalHabits > 0) "$consistencyPct% consistency" else "Add habits",
                         onClick = { onNavigate(Screen.Habits.route) },
                         modifier = Modifier.weight(1f)
                     )
