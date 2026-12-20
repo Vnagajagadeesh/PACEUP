@@ -61,7 +61,7 @@ data class DashboardUiState(
             completedHabits = completedHabits,
             totalHabits = totalHabits
         )
-        val level = PaceUpExperienceLevel.entries.find { it.name == preferences.experienceLevel }
+        val level = PaceUpExperienceLevel.entries.find { it.name.equals(preferences.experienceLevel, ignoreCase = true) }
             ?: PaceUpExperienceLevel.BEGINNER
         return PaceUpIntelligenceEngine.buildEcosystemSnapshot(
             ctx = ctx,

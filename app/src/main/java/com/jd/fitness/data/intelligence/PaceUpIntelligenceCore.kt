@@ -431,6 +431,12 @@ data class PaceUpDailyActionPlan(
     val coachSummary: String
 )
 
+enum class PaceUpCoachingStyle {
+    BALANCED,
+    ENCOURAGING,
+    DIRECT
+}
+
 enum class PaceUpExperienceLevel(val targetSessionsPerWeek: Int) {
     BEGINNER(3),
     INTERMEDIATE(4),
@@ -438,6 +444,19 @@ enum class PaceUpExperienceLevel(val targetSessionsPerWeek: Int) {
 }
 
 object PaceUpCoachEngine {
+    fun formatGuidance(
+        baseSummary: String,
+        style: PaceUpCoachingStyle = PaceUpCoachingStyle.BALANCED,
+        primaryGoal: String = ""
+    ): String {
+        val goalPrefix = if (primaryGoal.isNotBlank()) "[$primaryGoal] " else ""
+        return when (style) {
+            PaceUpCoachingStyle.BALANCED -> "$goalPrefix$baseSummary"
+            PaceUpCoachingStyle.ENCOURAGING -> "${goalPrefix}Keep going — $baseSummary"
+            PaceUpCoachingStyle.DIRECT -> "${goalPrefix}Focus: $baseSummary"
+        }
+    }
+
     fun buildDailyActionPlan(ctx: PaceUpUserContext): PaceUpDailyActionPlan {
         val priorities = mutableListOf<String>()
         val (_, recs) = PaceUpIntelligenceEngine.evaluate(ctx)

@@ -78,6 +78,7 @@ data class AppUserPreferences(
     val primaryGoal: String = "",
     val secondaryGoals: String = "",
     val experienceLevel: String = "Beginner",
+    val coachingStyle: String = "BALANCED",
     val workoutLocation: String = "Bodyweight only",
     val workoutDaysPerWeek: Int = 3,
     val workoutDurationMinutes: Int = 30,
@@ -129,6 +130,7 @@ class UserPreferencesRepository(private val context: Context) {
         val PRIMARY_GOAL = stringPreferencesKey("onboarding_primary_goal")
         val SECONDARY_GOALS = stringPreferencesKey("onboarding_secondary_goals")
         val EXPERIENCE_LEVEL = stringPreferencesKey("onboarding_experience_level")
+        val COACHING_STYLE = stringPreferencesKey("coaching_style")
         val WORKOUT_LOCATION = stringPreferencesKey("onboarding_workout_location")
         val WORKOUT_DAYS_PER_WEEK = intPreferencesKey("onboarding_workout_days")
         val WORKOUT_DURATION_MINUTES = intPreferencesKey("onboarding_workout_duration")
@@ -189,6 +191,7 @@ class UserPreferencesRepository(private val context: Context) {
             primaryGoal = prefs[PreferencesKeys.PRIMARY_GOAL] ?: "",
             secondaryGoals = prefs[PreferencesKeys.SECONDARY_GOALS] ?: "",
             experienceLevel = prefs[PreferencesKeys.EXPERIENCE_LEVEL] ?: "Beginner",
+            coachingStyle = prefs[PreferencesKeys.COACHING_STYLE] ?: "BALANCED",
             workoutLocation = prefs[PreferencesKeys.WORKOUT_LOCATION] ?: "Bodyweight only",
             workoutDaysPerWeek = prefs[PreferencesKeys.WORKOUT_DAYS_PER_WEEK] ?: 3,
             workoutDurationMinutes = prefs[PreferencesKeys.WORKOUT_DURATION_MINUTES] ?: 30,
@@ -239,6 +242,10 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun updateStepGoal(goal: Int) {
         context.dataStore.edit { it[PreferencesKeys.STEP_GOAL] = goal }
+    }
+
+    suspend fun updateCoachingStyle(style: String) {
+        context.dataStore.edit { it[PreferencesKeys.COACHING_STYLE] = style }
     }
 
     suspend fun setNotificationsEnabled(enabled: Boolean) {
