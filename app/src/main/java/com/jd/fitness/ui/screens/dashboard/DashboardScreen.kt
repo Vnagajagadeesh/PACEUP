@@ -44,6 +44,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.filled.Close
+import com.jd.fitness.data.intelligence.PaceUpCoachEngine
+import com.jd.fitness.data.intelligence.PaceUpCoachingStyle
 import com.jd.fitness.data.intelligence.PaceUpIntelligenceEngine
 import com.jd.fitness.data.intelligence.PaceUpUserContext
 import androidx.compose.ui.Alignment
@@ -397,8 +399,15 @@ fun DashboardScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
+                val coachingStyle = PaceUpCoachingStyle.entries.find {
+                    it.name.equals(state.preferences.coachingStyle, ignoreCase = true)
+                } ?: PaceUpCoachingStyle.BALANCED
                 Text(
-                    text = ecosystemSnapshot.dailySummary.topPriority,
+                    text = PaceUpCoachEngine.formatGuidance(
+                        baseSummary = ecosystemSnapshot.dailySummary.topPriority,
+                        style = coachingStyle,
+                        primaryGoal = state.preferences.primaryGoal
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = extra.textMuted
                 )

@@ -84,6 +84,12 @@ class SettingsViewModel(
         }
     }
 
+    fun updateCoachingStyle(style: String) {
+        viewModelScope.launch {
+            preferencesRepository.updateCoachingStyle(style)
+        }
+    }
+
     fun toggleNotifications(enabled: Boolean, context: Context) {
         viewModelScope.launch {
             preferencesRepository.setNotificationsEnabled(enabled)

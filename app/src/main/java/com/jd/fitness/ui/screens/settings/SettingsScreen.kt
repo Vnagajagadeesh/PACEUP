@@ -658,6 +658,20 @@ fun SettingsScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text("Coaching Style", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("BALANCED" to "Balanced", "ENCOURAGING" to "Encouraging", "DIRECT" to "Direct").forEach { (key, label) ->
+                            FilterChip(
+                                selected = state.preferences.coachingStyle.equals(key, ignoreCase = true),
+                                onClick = { viewModel.updateCoachingStyle(key) },
+                                label = { Text(label, fontSize = 11.sp) }
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
