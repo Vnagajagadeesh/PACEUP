@@ -557,3 +557,35 @@ object PaceUpAdventureEngine {
         )
     }
 }
+
+
+enum class PaceUpAdventureWorld(
+    val title: String,
+    val subtitle: String,
+    val primaryHex: Long,
+    val accentHex: Long
+) {
+    ADVENTURE_HOME("Adventure Home", "Sunlit Meadow", 0xFF2563EB, 0xFF38BDF8),
+    TRAINING_WORLD("Training World", "Iron Ridge", 0xFFEA580C, 0xFFF59E0B),
+    NUTRITION_GARDEN("Nutrition Garden", "Harvest Grove", 0xFF16A34A, 0xFF4ADE80),
+    HYDRATION_RIVER("Hydration River", "Crystal Stream", 0xFF0284C7, 0xFF7DD3FC),
+    RECOVERY_FOREST("Recovery Forest", "Whispering Pines", 0xFF0D9488, 0xFF5EEAD4),
+    HABIT_VILLAGE("Habit Village", "Lantern Square", 0xFF7C3AED, 0xFFA78BFA),
+    ACHIEVEMENT_HALL("Achievement Hall", "Starlight Spire", 0xFFD97706, 0xFFFBBF24),
+    COMPANION_CAMP("Companion Camp", "Fireside Clearing", 0xFFDB2777, 0xFFF472B6),
+    JOURNEY_MAP("Journey Map", "Horizon Trail", 0xFF4F46E5, 0xFF818CF8);
+
+    companion object {
+        fun forRoute(route: String): PaceUpAdventureWorld = when {
+            route.contains("workout", ignoreCase = true) -> TRAINING_WORLD
+            route.contains("nutrition", ignoreCase = true) -> NUTRITION_GARDEN
+            route.contains("hydration", ignoreCase = true) -> HYDRATION_RIVER
+            route.contains("recovery", ignoreCase = true) -> RECOVERY_FOREST
+            route.contains("habit", ignoreCase = true) -> HABIT_VILLAGE
+            route.contains("milestone", ignoreCase = true) || route.contains("goal", ignoreCase = true) -> ACHIEVEMENT_HALL
+            route.contains("coach", ignoreCase = true) -> COMPANION_CAMP
+            route.contains("analytics", ignoreCase = true) || route.contains("report", ignoreCase = true) -> JOURNEY_MAP
+            else -> ADVENTURE_HOME
+        }
+    }
+}
