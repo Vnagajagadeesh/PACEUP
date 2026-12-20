@@ -84,6 +84,8 @@ fun GoalsScreen(
                 Text("Suggested Goal: ${suggestion.title}", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text("${suggestion.targetValue} ${suggestion.unit} • ${suggestion.reason}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val preview = PaceUpLifestyleIntelligence.evaluateGoalProgress(0, suggestion.targetValue)
+                Text("Status: ${preview.statusLabel} • Milestone: ${preview.milestoneReached}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             }
         }
 

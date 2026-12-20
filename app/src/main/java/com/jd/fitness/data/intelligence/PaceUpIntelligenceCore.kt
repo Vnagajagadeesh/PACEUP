@@ -210,7 +210,43 @@ data class PaceUpSmartGoalSuggestion(
     val reason: String
 )
 
+data class PaceUpGoalProgress(
+    val currentValue: Int,
+    val targetValue: Int,
+    val remainingValue: Int,
+    val completionPct: Int,
+    val milestoneReached: Int, // 0, 25, 50, 75, 100
+    val statusLabel: String
+)
+
 object PaceUpLifestyleIntelligence {
+    fun evaluateGoalProgress(currentValue: Int, targetValue: Int, isPaused: Boolean = false): PaceUpGoalProgress {
+        if (targetValue <= 0) {
+            return PaceUpGoalProgress(0, 0, 0, 0, 0, if (isPaused) "Paused" else "No target")
+        }
+        val safeCurrent = currentValue.coerceAtLeast(0)
+        val pct = ((safeCurrent.toFloat() / targetValue.toFloat()) * 100f).roundToInt().coerceIn(0, 100)
+        val milestone = when {
+            pct >= 100 -> 100
+            pct >= 75 -> 75
+            pct >= 50 -> 50
+            pct >= 25 -> 25
+            else -> 0
+        }
+        val status = when {
+            isPaused -> "Paused"
+            pct >= 100 -> "Completed"
+            else -> "In Progress"
+        }
+        return PaceUpGoalProgress(
+            currentValue = safeCurrent,
+            targetValue = targetValue,
+            remainingValue = (targetValue - safeCurrent).coerceAtLeast(0),
+            completionPct = pct,
+            milestoneReached = milestone,
+            statusLabel = status
+        )
+    }
     fun computeHabitConsistencyPct(completed: Int, total: Int): Int {
         if (total <= 0) return 0
         return ((completed.coerceAtLeast(0).toFloat() / total.toFloat()) * 100f).roundToInt().coerceIn(0, 100)
