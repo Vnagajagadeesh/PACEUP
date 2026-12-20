@@ -1,5 +1,7 @@
 package com.jd.fitness.ui.screens.dashboard
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +54,7 @@ import com.jd.fitness.data.intelligence.PaceUpUserContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -381,19 +384,35 @@ fun DashboardScreen(
             }
         }
 
-        // 6b. Interactive Daily Action Center (7.2.0)
+        // 6b. Interactive Daily Action Center (7.2.0 / 8.1.0 Mascot)
         item {
+            val auraAlpha by animateFloatAsState(
+                targetValue = if (ecosystemSnapshot.hasRecordedActivity) 0.25f else 0.10f,
+                label = "mascot_aura"
+            )
             PaceUpSurface(onClick = { onNavigate(Screen.Coach.route) }) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Daily Action Center",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        val primaryColor = MaterialTheme.colorScheme.primary
+                        Canvas(modifier = Modifier.size(36.dp)) {
+                            drawCircle(color = primaryColor.copy(alpha = auraAlpha), radius = size.minDimension / 2f)
+                            drawCircle(color = primaryColor, radius = size.minDimension / 3f)
+                            drawCircle(color = Color.White, radius = 3.dp.toPx(), center = Offset(size.width * 0.42f, size.height * 0.45f))
+                            drawCircle(color = Color.White, radius = 3.dp.toPx(), center = Offset(size.width * 0.58f, size.height * 0.45f))
+                        }
+                        Text(
+                            text = "Daily Action Center",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                     PaceUpStatusBadge(
                         text = "Momentum ${ecosystemSnapshot.dailySummary.momentumScore}/100",
                         color = MaterialTheme.colorScheme.primary
