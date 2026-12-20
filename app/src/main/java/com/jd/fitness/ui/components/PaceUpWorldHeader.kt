@@ -37,8 +37,8 @@ fun PaceUpWorldHeader(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(88.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .height(68.dp)
+            .clip(RoundedCornerShape(14.dp))
     ) {
         Image(
             painter = painterResource(id = bgRes),
