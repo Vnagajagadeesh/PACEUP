@@ -15,6 +15,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.jd.fitness.ui.components.PaceUpThemePalette
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -135,10 +136,39 @@ private fun buildColorScheme(
     }
 }
 
+fun colorSchemeForPalette(palette: PaceUpThemePalette): ColorScheme {
+    val primary = Color(palette.primaryHex)
+    val surface = Color(palette.surfaceHex)
+    return when (palette) {
+        PaceUpThemePalette.DARK -> darkColorScheme(
+            primary = primary,
+            background = surface,
+            surface = Color(0xFF1E293B),
+            onBackground = Color(0xFFF8FAFC),
+            onSurface = Color(0xFFF8FAFC)
+        )
+        PaceUpThemePalette.AMOLED -> darkColorScheme(
+            primary = primary,
+            background = Color.Black,
+            surface = Color(0xFF0A0A0A),
+            onBackground = Color.White,
+            onSurface = Color.White
+        )
+        else -> lightColorScheme(
+            primary = primary,
+            background = surface,
+            surface = Color.White,
+            onBackground = Color(0xFF0F172A),
+            onSurface = Color(0xFF0F172A)
+        )
+    }
+}
+
 @Composable
 fun FitnessTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     accentColor: AccentColor = AccentColor.COBALT,
+    themePalette: String = "LIGHT",
     content: @Composable () -> Unit
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -157,7 +187,12 @@ fun FitnessTheme(
         null
     }
 
-    val colorScheme = if (dynamicScheme != null) {
+    val selectedPalette = PaceUpThemePalette.entries.find {
+        it.name.equals(themePalette, ignoreCase = true)
+    }
+    val colorScheme = if (selectedPalette != null && selectedPalette != PaceUpThemePalette.LIGHT) {
+        colorSchemeForPalette(selectedPalette)
+    } else if (dynamicScheme != null) {
         buildColorScheme(isDark = isDark, isAmoled = isAmoled, accentColor = accentColor, dynamicScheme = dynamicScheme)
     } else {
         when (themeMode) {

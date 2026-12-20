@@ -38,7 +38,8 @@ class MainActivity : ComponentActivity() {
 
             FitnessTheme(
                 themeMode = prefs.themeMode,
-                accentColor = prefs.accentColor
+                accentColor = prefs.accentColor,
+                themePalette = prefs.themePalette
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
