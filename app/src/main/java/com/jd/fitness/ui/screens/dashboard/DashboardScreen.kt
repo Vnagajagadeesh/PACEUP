@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.filled.Close
 import com.jd.fitness.data.intelligence.PaceUpCoachEngine
 import com.jd.fitness.data.intelligence.PaceUpCoachingStyle
+import com.jd.fitness.data.intelligence.PaceUpInsightsEngine
 import com.jd.fitness.data.intelligence.PaceUpIntelligenceEngine
 import com.jd.fitness.data.intelligence.PaceUpUserContext
 import androidx.compose.ui.Alignment
@@ -406,7 +407,7 @@ fun DashboardScreen(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "${ecosystemSnapshot.dailySummary.stepsSummary} • ${ecosystemSnapshot.dailySummary.habitSummary}",
+                    text = "${PaceUpInsightsEngine.buildEcosystemReadinessLabel(ecosystemSnapshot)} • ${ecosystemSnapshot.weeklyTrainingPlan}",
                     style = MaterialTheme.typography.labelSmall,
                     color = extra.textSubtle
                 )

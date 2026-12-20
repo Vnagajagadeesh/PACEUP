@@ -381,6 +381,14 @@ object PaceUpInsightsEngine {
             momentumScore = computeWeeklyMomentum(ctx)
         )
     }
+
+    fun buildEcosystemReadinessLabel(snapshot: PaceUpEcosystemSnapshot): String {
+        return if (!snapshot.hasRecordedActivity) {
+            "No activity logged yet"
+        } else {
+            "Momentum ${snapshot.dailySummary.momentumScore}/100 • ${snapshot.habitConsistencyPct}% habits"
+        }
+    }
 }
 
 object PaceUpRecommendationEngine {
