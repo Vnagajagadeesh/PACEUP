@@ -97,6 +97,7 @@ fun DashboardScreen(
             recoveryScore = if (state.todayRecovery != null) 75 else null
         )
     }
+    val ecosystemSnapshot = remember(state) { state.buildEcosystemSnapshot() }
     val (intelSummary, intelRecs) = remember(intelligenceCtx) {
         PaceUpIntelligenceEngine.evaluate(intelligenceCtx)
     }
@@ -374,6 +375,39 @@ fun DashboardScreen(
                         color = extra.textSubtle
                     )
                 }
+            }
+        }
+
+        // 6b. Interactive Daily Action Center (7.2.0)
+        item {
+            PaceUpSurface(onClick = { onNavigate(Screen.Coach.route) }) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Daily Action Center",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    PaceUpStatusBadge(
+                        text = "Momentum ${ecosystemSnapshot.dailySummary.momentumScore}/100",
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = ecosystemSnapshot.dailySummary.topPriority,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = extra.textMuted
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "${ecosystemSnapshot.dailySummary.stepsSummary} • ${ecosystemSnapshot.dailySummary.habitSummary}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = extra.textSubtle
+                )
             }
         }
 
