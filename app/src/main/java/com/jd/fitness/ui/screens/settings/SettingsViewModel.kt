@@ -149,6 +149,10 @@ class SettingsViewModel(
         viewModelScope.launch { preferencesRepository.updateThemeMode(mode) }
     }
 
+    fun updateThemePalette(palette: String) {
+        viewModelScope.launch { preferencesRepository.updateThemePalette(palette) }
+    }
+
     fun updateAccentColor(accent: AccentColor) {
         viewModelScope.launch { preferencesRepository.updateAccentColor(accent) }
     }

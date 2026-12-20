@@ -48,6 +48,7 @@ data class AppUserPreferences(
     val userName: String = "Member",
     val stepGoal: Int = 10000,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themePalette: String = "LIGHT",
     val accentColor: AccentColor = AccentColor.COBALT,
     val unitSystem: UnitSystem = UnitSystem.METRIC,
     val use24HourTime: Boolean = true,
@@ -157,6 +158,7 @@ class UserPreferencesRepository(private val context: Context) {
         val RECOVERY_REMINDER_TIME = stringPreferencesKey("recovery_reminder_time")
 
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val THEME_PALETTE = stringPreferencesKey("theme_palette")
         val ACCENT_COLOR = stringPreferencesKey("accent_color")
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
         val USE_24_HOUR_TIME = booleanPreferencesKey("use_24_hour_time")
@@ -183,6 +185,7 @@ class UserPreferencesRepository(private val context: Context) {
             userName = prefs[PreferencesKeys.USER_NAME] ?: "Member",
             stepGoal = prefs[PreferencesKeys.STEP_GOAL] ?: 10000,
             themeMode = themeMode,
+            themePalette = prefs[PreferencesKeys.THEME_PALETTE] ?: "LIGHT",
             accentColor = accentColor,
             unitSystem = unitSystem,
             use24HourTime = prefs[PreferencesKeys.USE_24_HOUR_TIME] ?: true,
@@ -315,6 +318,10 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun updateThemeMode(mode: ThemeMode) {
         context.dataStore.edit { it[PreferencesKeys.THEME_MODE] = mode.name }
+    }
+
+    suspend fun updateThemePalette(palette: String) {
+        context.dataStore.edit { it[PreferencesKeys.THEME_PALETTE] = palette }
     }
 
     suspend fun updateAccentColor(accent: AccentColor) {

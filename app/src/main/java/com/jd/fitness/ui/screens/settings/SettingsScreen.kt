@@ -7,6 +7,9 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import com.jd.fitness.ui.components.PaceUpThemePalette
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -656,6 +659,20 @@ fun SettingsScreen(
                         checked = state.preferences.isAiCoachEnabled,
                         onCheckedChange = { viewModel.setAiCoachEnabled(it) }
                     )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text("Theme Palette", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(PaceUpThemePalette.entries) { palette ->
+                            FilterChip(
+                                selected = state.preferences.themePalette.equals(palette.name, ignoreCase = true),
+                                onClick = { viewModel.updateThemePalette(palette.name) },
+                                label = { Text(palette.displayName, fontSize = 11.sp) }
+                            )
+                        }
+                    }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Column(modifier = Modifier.fillMaxWidth()) {
