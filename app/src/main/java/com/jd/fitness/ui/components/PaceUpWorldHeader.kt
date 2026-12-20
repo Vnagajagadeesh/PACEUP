@@ -27,6 +27,13 @@ fun PaceUpWorldHeader(
     world: PaceUpAdventureWorld,
     modifier: Modifier = Modifier
 ) {
+    val bgRes = when (world) {
+        PaceUpAdventureWorld.TRAINING_WORLD -> R.drawable.adventure_training_bg
+        PaceUpAdventureWorld.NUTRITION_GARDEN -> R.drawable.adventure_nutrition_bg
+        PaceUpAdventureWorld.RECOVERY_FOREST -> R.drawable.adventure_recovery_bg
+        PaceUpAdventureWorld.HABIT_VILLAGE -> R.drawable.adventure_habit_bg
+        else -> R.drawable.adventure_meadow_bg
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -34,7 +41,7 @@ fun PaceUpWorldHeader(
             .clip(RoundedCornerShape(16.dp))
     ) {
         Image(
-            painter = painterResource(id = R.drawable.adventure_meadow_bg),
+            painter = painterResource(id = bgRes),
             contentDescription = world.title,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
