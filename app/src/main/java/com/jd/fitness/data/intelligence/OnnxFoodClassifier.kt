@@ -11,11 +11,18 @@ import java.io.File
 import java.nio.FloatBuffer
 import kotlin.math.exp
 
+data class OnnxFoodCandidate(
+    val label: String,
+    val confidence: Float,
+    val matchedFoodName: String?
+)
+
 data class OnnxFoodPrediction(
     val label: String,
     val confidence: Float,
     val isLowConfidence: Boolean,
-    val requiresUserConfirmation: Boolean = true
+    val requiresUserConfirmation: Boolean = true,
+    val alternatives: List<OnnxFoodCandidate> = emptyList()
 )
 
 object OnnxFoodClassifier {
@@ -43,6 +50,36 @@ object OnnxFoodClassifier {
         return FloatArray(logits.size) { exps[it] / sum }
     }
 
+    private val LABEL_TO_FOOD_NAME = mapOf(
+        "kofta" to "Malai Kofta",
+        "vadapav" to "Vada Pav",
+        "pakora" to "Pakora",
+        "naan" to "Butter Naan",
+        "kathiroll" to "Kathi Roll",
+        "cholebhature" to "Chole Bhature",
+        "jalebi" to "Jalebi",
+        "pavbhaji" to "Pav Bhaji",
+        "dal" to "Dal Tadka",
+        "paneer" to "Paneer Tikka"
+    )
+
+    fun mapLabelToIndianFood(label: String): String? = LABEL_TO_FOOD_NAME[label.lowercase()]
+
+    fun topKLogits(logits: FloatArray, k: Int = 3): List<OnnxFoodCandidate> {
+        val probs = softmax(logits)
+        return probs.indices
+            .sortedByDescending { probs[it] }
+            .take(k)
+            .map { idx ->
+                val lbl = LABELS.getOrElse(idx) { "unknown" }
+                OnnxFoodCandidate(
+                    label = lbl,
+                    confidence = probs[idx],
+                    matchedFoodName = mapLabelToIndianFood(lbl)
+                )
+            }
+    }
+
     fun classifyLogits(
         logits: FloatArray,
         confidenceThreshold: Float = 0.45f
@@ -57,10 +94,21 @@ object OnnxFoodClassifier {
         }
         val bestConf = probs[bestIdx]
         val label = LABELS.getOrElse(bestIdx) { "unknown" }
+        val alternatives = topKLogits(logits, k = 3)
         return if (bestConf < confidenceThreshold) {
-            OnnxFoodPrediction(label = "unknown", confidence = bestConf, isLowConfidence = true)
+            OnnxFoodPrediction(
+                label = "unknown",
+                confidence = bestConf,
+                isLowConfidence = true,
+                alternatives = alternatives
+            )
         } else {
-            OnnxFoodPrediction(label = label, confidence = bestConf, isLowConfidence = false)
+            OnnxFoodPrediction(
+                label = label,
+                confidence = bestConf,
+                isLowConfidence = false,
+                alternatives = alternatives
+            )
         }
     }
 
