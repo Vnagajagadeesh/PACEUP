@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import com.jd.fitness.data.intelligence.PaceUpAdventureWorld
+import com.jd.fitness.ui.components.PaceUpWorldHeader
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -84,6 +86,9 @@ fun WorkoutScreen(
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item {
+            PaceUpWorldHeader(PaceUpAdventureWorld.TRAINING_WORLD)
+        }
         item {
             PaceUpTopBar(
                 title = "Train",

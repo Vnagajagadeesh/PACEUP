@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import com.jd.fitness.data.intelligence.PaceUpAdventureWorld
+import com.jd.fitness.ui.components.PaceUpWorldHeader
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -100,6 +102,9 @@ fun NutritionScreen(
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item {
+            PaceUpWorldHeader(PaceUpAdventureWorld.NUTRITION_GARDEN)
+        }
         item {
             PaceUpTopBar(
                 title = "Nutrition",
