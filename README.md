@@ -1,12 +1,13 @@
 # PACEUP — Fitness, Health & Lifestyle Ecosystem
 
-**Current Release:** `5.6.0` (`versionCode: 15`)  
+**Current Release:** `7.0.0` (`versionCode: 29`)  
 **Package ID:** `com.jd.fitness`  
 **Repository:** https://github.com/Vnagajagadeesh/PACEUP
 
 PACEUP is an offline-first Android fitness, nutrition, health, and lifestyle application built with **Kotlin**, **Jetpack Compose**, **Material 3**, **Room**, **DataStore**, **WorkManager**, **Health Connect**, and **Supabase**.
 
 ## Key Features
+- **Unified Personal Health & Fitness Ecosystem (7.0.0)**: `PaceUpIntelligenceEngine.buildEcosystemSnapshot(...)` unifies daily activity, nutrition, hydration, habit consistency, weekly training plans, and coaching priorities while distinguishing unrecorded data from zero values.
 - **Six-Pillar Navigation**: **Home**, **Train**, **Nutrition**, **Health**, **Lifestyle**, and **Insights**.
 - **Seven Themes**: Minimalistic, Dark Premium, Light Modern, AMOLED Black, Nature & Wellness, Vibrant Fitness, and Elegant Premium.
 - **Food Intelligence 2.0**: Offline Indian & South Indian food database (Idli, Masala Dosa, Sambar, Kanda Poha, Aloo Paratha, Rajma Chawal, Buttermilk/Chaas, etc.) with serving-size scaling and an AI Food Scanner sheet (Camera/Gallery + confirmation workflow).

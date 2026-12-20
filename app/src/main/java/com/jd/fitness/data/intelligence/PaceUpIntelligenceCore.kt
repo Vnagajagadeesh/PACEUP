@@ -393,9 +393,36 @@ object PaceUpRecommendationEngine {
     }
 }
 
+data class PaceUpEcosystemSnapshot(
+    val dailySummary: PaceUpUnifiedDailySummary,
+    val actionPlan: PaceUpDailyActionPlan,
+    val weeklyTrainingPlan: String,
+    val habitConsistencyPct: Int,
+    val hasRecordedActivity: Boolean
+)
+
 object PaceUpIntelligenceEngine {
     fun evaluate(ctx: PaceUpUserContext): Pair<String, List<PaceUpRecommendation>> {
         return PaceUpInsightsEngine.generateSummary(ctx) to PaceUpRecommendationEngine.buildRecommendations(ctx)
+    }
+
+    fun buildEcosystemSnapshot(
+        ctx: PaceUpUserContext,
+        level: PaceUpExperienceLevel = PaceUpExperienceLevel.BEGINNER,
+        recoveryScore: Int? = null
+    ): PaceUpEcosystemSnapshot {
+        val dailySummary = PaceUpInsightsEngine.buildUnifiedDailySummary(ctx)
+        val actionPlan = PaceUpCoachEngine.buildDailyActionPlan(ctx)
+        val weeklyPlan = PaceUpCoachEngine.buildWeeklyTrainingPlan(level, ctx.workoutsLast7Days, recoveryScore)
+        val habitPct = PaceUpLifestyleIntelligence.computeHabitConsistencyPct(ctx.completedHabits, ctx.totalHabits)
+        val hasActivity = ctx.todaySteps > 0 || ctx.caloriesConsumed > 0 || ctx.workoutsLast7Days > 0 || ctx.completedHabits > 0
+        return PaceUpEcosystemSnapshot(
+            dailySummary = dailySummary,
+            actionPlan = actionPlan,
+            weeklyTrainingPlan = weeklyPlan,
+            habitConsistencyPct = habitPct,
+            hasRecordedActivity = hasActivity
+        )
     }
 }
 
