@@ -45,7 +45,11 @@ data class DashboardUiState(
     val todayPlannerTasks: List<PlannerTaskEntity> = emptyList(),
     val todayRecovery: RecoveryEntity? = null,
     val unlockedMilestonesCount: Int = 0,
-    val latestWeeklyReport: WeeklyReportEntity? = null
+    val latestWeeklyReport: WeeklyReportEntity? = null,
+    val todayCalories: Int = 0,
+    val todayProteinG: Float = 0f,
+    val todayWaterMl: Int = 0,
+    val workoutsLast7Days: Int = 0
 ) {
     fun buildEcosystemSnapshot(): PaceUpEcosystemSnapshot {
         val completedHabits = habits.count { it.second }
@@ -53,12 +57,12 @@ data class DashboardUiState(
         val ctx = PaceUpUserContext(
             todaySteps = todaySteps,
             stepGoal = preferences.stepGoal,
-            caloriesConsumed = 0,
+            caloriesConsumed = todayCalories,
             calorieGoal = 2000,
-            proteinG = 0f,
-            waterMl = 0,
+            proteinG = todayProteinG,
+            waterMl = todayWaterMl,
             waterGoalMl = preferences.hydrationGoalMl,
-            workoutsLast7Days = if (todayRecovery?.workoutDone == true) 1 else 0,
+            workoutsLast7Days = if (workoutsLast7Days > 0) workoutsLast7Days else if (todayRecovery?.workoutDone == true) 1 else 0,
             completedHabits = completedHabits,
             totalHabits = totalHabits
         )

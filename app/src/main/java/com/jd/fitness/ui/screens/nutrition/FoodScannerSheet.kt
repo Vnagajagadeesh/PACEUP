@@ -50,6 +50,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.jd.fitness.data.nutrition.AiFoodRecognitionService
+import com.jd.fitness.data.intelligence.OnnxFoodClassifier
+import com.jd.fitness.data.intelligence.PaceUpNutritionIntelligence
 import com.jd.fitness.data.nutrition.FoodImageProcessor
 import com.jd.fitness.data.nutrition.FoodScanOutcome
 import com.jd.fitness.data.nutrition.ScannedFoodItem
@@ -125,6 +127,27 @@ fun FoodScannerSheet(
         isAnalyzing = true
         errorMessage = null
         scope.launch {
+            val onnxPred = OnnxFoodClassifier.classify(context, bmp).getOrNull()
+            val matchedFood = onnxPred?.takeIf { !it.isLowConfidence }
+                ?.let { OnnxFoodClassifier.mapLabelToIndianFood(it.label) }
+                ?.let { name -> PaceUpNutritionIntelligence.indianFoodDatabase.find { it.name.contains(name, ignoreCase = true) } }
+
+            if (matchedFood != null && onnxPred != null) {
+                isAnalyzing = false
+                scannedItems = listOf(
+                    ScannedFoodItem(
+                        id = "onnx_${matchedFood.name.lowercase().replace(" ", "_")}",
+                        name = matchedFood.name,
+                        baseCalories = matchedFood.caloriesPerServing,
+                        baseProteinG = matchedFood.proteinG,
+                        baseCarbsG = matchedFood.carbsG,
+                        baseFatG = matchedFood.fatG,
+                        confidence = onnxPred.confidence
+                    )
+                )
+                return@launch
+            }
+
             val outcome = runCatching {
                 val bytes = FoodImageProcessor.compressAndResize(bmp)
                 recognitionService.analyzeFoodImage(bytes)
