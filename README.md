@@ -1,6 +1,6 @@
 # PACEUP — Fitness, Health & Lifestyle Ecosystem
 
-**Current Release:** `9.0.0` (`versionCode: 42`)  
+**Current Release:** `10.0.0` (`versionCode: 43`)  
 **Package ID:** `com.jd.fitness`  
 **Repository:** https://github.com/Vnagajagadeesh/PACEUP
 
