@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.jd.fitness.data.intelligence.PaceUpInsightsEngine
 import com.jd.fitness.data.intelligence.PaceUpLifestyleIntelligence
 import com.jd.fitness.data.intelligence.PaceUpUserContext
 import com.jd.fitness.ui.components.PaceUpMetricTile
@@ -105,7 +106,7 @@ fun LifestyleHubScreen(
             }
 
             item {
-                val recs = PaceUpLifestyleIntelligence.analyze(
+                val unified = PaceUpInsightsEngine.buildUnifiedDailySummary(
                     PaceUpUserContext(
                         todaySteps = state.todaySteps,
                         stepGoal = state.preferences.stepGoal.coerceAtLeast(1),
@@ -118,13 +119,11 @@ fun LifestyleHubScreen(
                         workoutsLast7Days = 0
                     )
                 )
-                if (recs.isNotEmpty()) {
-                    val top = recs.first()
-                    PaceUpSurface {
-                        Text(top.title, style = MaterialTheme.typography.titleMedium)
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(top.explanation, style = MaterialTheme.typography.bodyMedium, color = extra.textMuted)
-                    }
+                PaceUpSurface {
+                    Text("Daily Lifestyle Summary • Momentum ${unified.momentumScore}/100", style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("${unified.stepsSummary} • ${unified.habitSummary}", style = MaterialTheme.typography.bodyMedium, color = extra.textMuted)
+                    Text("Priority: ${unified.topPriority}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 }
             }
 

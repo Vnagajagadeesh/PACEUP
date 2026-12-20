@@ -231,6 +231,14 @@ object PaceUpLifestyleIntelligence {
     }
 }
 
+data class PaceUpUnifiedDailySummary(
+    val stepsSummary: String,
+    val nutritionSummary: String,
+    val habitSummary: String,
+    val topPriority: String,
+    val momentumScore: Int
+)
+
 object PaceUpInsightsEngine {
     fun generateSummary(ctx: PaceUpUserContext): String = PaceUpContextEngine.summarizeReadiness(ctx)
 
@@ -246,6 +254,20 @@ object PaceUpInsightsEngine {
         val calRemaining = (ctx.calorieGoal - ctx.caloriesConsumed).coerceAtLeast(0)
         val waterRemaining = (ctx.waterGoalMl - ctx.waterMl).coerceAtLeast(0)
         return "Momentum $momentum/100 • $calRemaining kcal left • $waterRemaining ml water left"
+    }
+
+    fun buildUnifiedDailySummary(ctx: PaceUpUserContext): PaceUpUnifiedDailySummary {
+        val stepsTxt = "${ctx.todaySteps}/${ctx.stepGoal} steps"
+        val nutTxt = if (ctx.caloriesConsumed > 0) "${ctx.caloriesConsumed}/${ctx.calorieGoal} kcal" else "No meals logged"
+        val habitTxt = if (ctx.totalHabits > 0) "${ctx.completedHabits}/${ctx.totalHabits} habits" else "No habits configured"
+        val topRec = PaceUpRecommendationEngine.buildRecommendations(ctx).firstOrNull()?.title ?: "Stay consistent today"
+        return PaceUpUnifiedDailySummary(
+            stepsSummary = stepsTxt,
+            nutritionSummary = nutTxt,
+            habitSummary = habitTxt,
+            topPriority = topRec,
+            momentumScore = computeWeeklyMomentum(ctx)
+        )
     }
 }
 
