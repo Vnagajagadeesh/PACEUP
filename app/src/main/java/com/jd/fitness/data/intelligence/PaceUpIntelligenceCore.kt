@@ -210,6 +210,13 @@ data class PaceUpSmartGoalSuggestion(
     val reason: String
 )
 
+enum class PaceUpGoalStatus {
+    ACTIVE,
+    PAUSED,
+    COMPLETED,
+    OVERDUE
+}
+
 data class PaceUpGoalProgress(
     val currentValue: Int,
     val targetValue: Int,
@@ -263,6 +270,20 @@ object PaceUpLifestyleIntelligence {
             else -> 0
         }
         return evaluateGoalProgress(current, targetValue, isPaused)
+    }
+
+    fun classifyGoalStatus(
+        currentValue: Int,
+        targetValue: Int,
+        isPaused: Boolean,
+        isOverdue: Boolean
+    ): PaceUpGoalStatus {
+        return when {
+            isPaused -> PaceUpGoalStatus.PAUSED
+            targetValue > 0 && currentValue >= targetValue -> PaceUpGoalStatus.COMPLETED
+            isOverdue -> PaceUpGoalStatus.OVERDUE
+            else -> PaceUpGoalStatus.ACTIVE
+        }
     }
     fun computeHabitConsistencyPct(completed: Int, total: Int): Int {
         if (total <= 0) return 0
