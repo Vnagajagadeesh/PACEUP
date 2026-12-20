@@ -3,6 +3,9 @@ package com.jd.fitness.ui.screens.dashboard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jd.fitness.data.health.HealthConnectManager
+import com.jd.fitness.data.intelligence.PaceUpEcosystemSnapshot
+import com.jd.fitness.data.intelligence.PaceUpIntelligenceEngine
+import com.jd.fitness.data.intelligence.PaceUpUserContext
 import com.jd.fitness.data.local.entity.CoachInsightEntity
 import com.jd.fitness.data.local.entity.FastingEntity
 import com.jd.fitness.data.local.entity.HabitEntity
@@ -41,7 +44,28 @@ data class DashboardUiState(
     val todayRecovery: RecoveryEntity? = null,
     val unlockedMilestonesCount: Int = 0,
     val latestWeeklyReport: WeeklyReportEntity? = null
-)
+) {
+    fun buildEcosystemSnapshot(): PaceUpEcosystemSnapshot {
+        val completedHabits = habits.count { it.second }
+        val totalHabits = habits.size
+        val ctx = PaceUpUserContext(
+            todaySteps = todaySteps,
+            stepGoal = preferences.stepGoal,
+            caloriesConsumed = 0,
+            calorieGoal = 2000,
+            proteinG = 0f,
+            waterMl = 0,
+            waterGoalMl = 2500,
+            workoutsLast7Days = if (todayRecovery?.workoutDone == true) 1 else 0,
+            completedHabits = completedHabits,
+            totalHabits = totalHabits
+        )
+        return PaceUpIntelligenceEngine.buildEcosystemSnapshot(
+            ctx = ctx,
+            recoveryScore = todayRecovery?.let { (it.sleepHours * 12f).toInt().coerceIn(0, 100) }
+        )
+    }
+}
 
 class DashboardViewModel(
     private val repository: FitnessRepository,
